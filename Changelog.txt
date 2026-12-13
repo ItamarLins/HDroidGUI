@@ -1,4 +1,23 @@
 
+2026-12-13 19:57 UTC-0300 ItamarLins <itamarlins@gmail.com>
+  * build.gradle.kts
+  * hdroidgui/
+  * demo/
+    * Migrated the Android interface to Kotlin and added a Gradle demo.
+    * Target Android 17 (API 37), with Android 7 (API 24) as the minimum.
+  * scripts/build-harbour.sh
+  * src/prg/h4droid.c
+    * Integrated the Harbour 3.2.0 build with NDK r30, four Android ABIs,
+      16 KB page alignment, and optional LetoDBf client support.
+    * Updated the JNI bridge for UTF-8 strings and Harbour module loading.
+  * src/include/hdcontrols.ch
+  * src/prg/hdcontrols.prg
+  * src/prg/hdwidget.prg
+    * Added combo boxes, radio groups, switches, sliders, progress bars,
+      date and time pickers, tabs, scroll containers, and edit input types.
+  * src/prg/hdmain.prg
+    * Added a callback for requesting Android 17 local network permission.
+
 2021-10-21 19:50 UTC+0300 Alexander Kresin <alex@belacy.ru>
   * jni/Android.mk
   * jni/Application.mk

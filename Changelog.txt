@@ -1,4 +1,15 @@
 
+2026-12-13 20:15 UTC-0300 ItamarLins <itamarlins@gmail.com>
+  * demo/src/dbf/
+    * Added a standalone Browse example that creates a local DBF with
+      four sample products and works offline.
+  * demo/src/rest/
+  * demo/src/main/kotlin/su/harbour/hDroidGUI/demo/RestProducts.kt
+    * Added a standalone Browse example that loads JSON over HTTPS in
+      Kotlin and saves the configurable API URL.
+  * demo/build.gradle.kts
+    * Added separate DBF and REST APK variants for Android 7.0 and later.
+
 2026-12-13 19:57 UTC-0300 ItamarLins <itamarlins@gmail.com>
   * build.gradle.kts
   * hdroidgui/

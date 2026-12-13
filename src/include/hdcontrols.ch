@@ -1,0 +1,34 @@
+#ifndef __HD_CONTROLS_CH
+#define __HD_CONTROLS_CH
+
+#xcommand COMBOBOX <o> ITEMS <a> [ VALUE <v> ] [ ON CHANGE <b> ] ;
+   => <o> := HDControl():New( "cmb", <(o)>, NIL, <a>, <v>, <b> )
+
+#xcommand RADIOGROUP <o> ITEMS <a> [ VALUE <v> ] [ ON CHANGE <b> ] ;
+   => <o> := HDControl():New( "rad", <(o)>, NIL, <a>, <v>, <b> )
+
+#xcommand SWITCH <o> [ TEXT <t> ] [ VALUE <v> ] [ ON CHANGE <b> ] ;
+   => <o> := HDControl():New( "swi", <(o)>, <t>, NIL, <v>, <b> )
+
+#xcommand SLIDER <o> [ MAX <m> ] [ VALUE <v> ] [ ON CHANGE <b> ] ;
+   => <o> := HDControl():New( "sld", <(o)>, NIL, NIL, <v>, <b>, <m> )
+
+#xcommand PROGRESSBAR <o> [ MAX <m> ] [ VALUE <v> ] ;
+   => <o> := HDControl():New( "prg", <(o)>, NIL, NIL, <v>, NIL, <m> )
+
+#xcommand DATEPICKER <o> [ TEXT <t> ] [ VALUE <v> ] [ ON CHANGE <b> ] ;
+   => <o> := HDControl():New( "dat", <(o)>, <t>, NIL, <v>, <b> )
+
+#xcommand TIMEPICKER <o> [ TEXT <t> ] [ VALUE <v> ] [ ON CHANGE <b> ] ;
+   => <o> := HDControl():New( "tim", <(o)>, <t>, NIL, <v>, <b> )
+
+#xcommand BEGIN TABS <o> ITEMS <a> [ VALUE <v> ] [ ON CHANGE <b> ] ;
+   => <o> := HDControl():New( "tab", <(o)>, NIL, <a>, <v>, <b> ):Begin()
+
+#xcommand END TABS <o> => <o>:End()
+
+#xcommand BEGIN SCROLL <o> => <o> := HDControl():New( "scr", <(o)> ):Begin()
+
+#xcommand END SCROLL <o> => <o>:End()
+
+#endif

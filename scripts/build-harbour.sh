@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+project=$(cd "$(dirname "$0")/.." && pwd)
+version=3.2.0
+revision=a7e5dd2b8c6b53d44c69b351f5fddf9c87854ada
+ndk_version=30.0.16248370
+ndk=${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}
+if [[ -z "$ndk" && -n ${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}} ]]; then
+    ndk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/ndk/$ndk_version"
+fi
+[[ -n "$ndk" && -f "$ndk/source.properties" ]] || {
+    echo "Defina ANDROID_NDK_HOME para o NDK $ndk_version." >&2
+    exit 1
+}
+ndk=$(cd "$ndk" && pwd)
+grep -Eq "^Pkg\.Revision[[:space:]]*=[[:space:]]*$ndk_version[[:space:]]*$" "$ndk/source.properties" || {
+    echo "NDK esperado: $ndk_version ($ndk)." >&2
+    exit 1
+}
+
+case $(uname -s) in
+    Linux) tag=linux-x86_64; host_platform=linux; host_compiler=gcc; make_command=make ;;
+    Darwin) tag=darwin-x86_64; host_platform=darwin; host_compiler=clang; make_command=gmake ;;
+    *) echo "Execute com Linux, macOS ou WSL." >&2; exit 1 ;;
+esac
+tools="$ndk/toolchains/llvm/prebuilt/$tag/bin"
+work=${HDROID_NATIVE_BUILD_DIR:-"$project/hdroidgui/build/harbour"}
+[[ "$ndk:$work:$project" != *[[:space:]]* ]] || {
+    echo "O build do Harbour requer caminhos sem espaços." >&2
+    exit 1
+}
+mkdir -p "$work"
+work=$(cd "$work" && pwd)
+output="$work/jniLibs"
+jobs=${JOBS:-4}
+source="${HARBOUR_SOURCE:-"$work/source"}"
+if [[ ! -d "$source" ]]; then
+    git clone --depth 1 --branch "v$version" https://github.com/harbour/core.git "$source"
+fi
+[[ $(git -C "$source" rev-parse HEAD) == "$revision" ]] || {
+    echo "HARBOUR_SOURCE deve apontar para o checkout oficial v$version ($revision)." >&2
+    exit 1
+}
+host="$work/host"
+prepare_source() {
+    mkdir -p "$1"
+    if [[ ! -f "$1/.hdroid-source" ]]; then
+        git -C "$source" archive "$revision" | tar -xf - -C "$1"
+        touch "$1/.hdroid-source"
+    fi
+}
+prepare_source "$host"
+"$make_command" -C "$host/src" -j"$jobs" HB_PLATFORM="$host_platform" \
+    HB_COMPILER="$host_compiler" HB_BUILD_PARTS=compiler HB_BUILD_DYN=no HB_BUILD_3RDEXT=no
+host_bin="$host/bin/$host_platform/$host_compiler"
+shopt -s nullglob
+mkdir -p "$work/generated"
+generated=()
+for input in "$project"/src/prg/*.prg; do
+    generated_c="$work/generated/$(basename "${input%.prg}").c"
+    "$host_bin/harbour" "$input" -n -q -w2 -i"$host/include" -i"$project/src/include" -o"$generated_c"
+    generated+=("$generated_c")
+done
+
+bridge=("$project/src/prg/h4droid.c")
+if [[ -n ${LETO_SOURCE:-} ]]; then
+    leto=$(cd "$LETO_SOURCE" && pwd)
+    if [[ ! -f "$leto/rddleto.hbp" ]]; then
+        echo "LETO_SOURCE deve indicar a raiz dos fontes do LetoDBf." >&2
+        exit 1
+    fi
+    "$host_bin/harbour" "$leto/source/client/rddsys.prg" -n -q -i"$host/include" -i"$leto/include" \
+        -o"$work/generated/rddleto.c"
+    bridge+=(-I"$leto/include" -I"$leto/source/3rd/lz4/lib" -DUSE_LZ4=1 -DUSE_PMURHASH=1
+        "$work/generated/rddleto.c" "$leto"/source/client/{letocl,leto1,letomgmn,letosqlt}.c
+        "$leto"/source/common/{blowfish,common_c,lz4net,PMurHash}.c "$leto/source/3rd/lz4/lib/lz4.c")
+fi
+
+prepare_extras() {
+    local target=$1
+    local module="$target/src/androidextras"
+    mkdir -p "$module"
+    cp "$project/scripts/harbour-extras/Makefile" "$module/Makefile"
+    cp -p "$target"/contrib/hbtip/*.{c,prg,ch} "$module/"
+    cp -p "$target"/contrib/hbnetio/{netiocli.c,netio.h,hbnetio.ch} "$module/"
+    cp -p "$target"/contrib/hbssl/{hbssl.ch,hbssl.hbx} "$module/"
+    if ! grep -q '^      DYNDIRLIST_BASE += src/androidextras$' "$target/src/Makefile"; then
+        sed -e 's|^      export DYNDIRLIST_BASE$|      DYNDIRLIST_BASE += src/androidextras\
+      export DYNDIRLIST_BASE|' \
+            -e 's|^         DIRS += dynlib{|         DIRS += androidextras dynlib{androidextras,|' \
+            "$target/src/Makefile" > "$target/src/Makefile.hdroid"
+        mv "$target/src/Makefile.hdroid" "$target/src/Makefile"
+    fi
+    if ! grep -q '^HB_DYN_LIBS += hbandroidextras$' "$target/config/lib.mk"; then
+        sed '/^# Added only for hbpp/i\
+HB_DYN_LIBS += hbandroidextras\
+' "$target/config/lib.mk" > "$target/config/lib.mk.hdroid"
+        mv "$target/config/lib.mk.hdroid" "$target/config/lib.mk"
+        touch "$module/"*.c "$module/"*.prg
+    fi
+}
+
+api=24
+abis=(arm64-v8a armeabi-v7a x86_64 x86)
+if (( $# > 0 )); then
+    abis=("$@")
+fi
+for abi in "${abis[@]}"; do
+    case $abi in
+        arm64-v8a) triple=aarch64-linux-android; cpu=arm64 ;;
+        armeabi-v7a) triple=armv7a-linux-androideabi; cpu=arm ;;
+        x86_64) triple=x86_64-linux-android; cpu=x86_64 ;;
+        x86) triple=i686-linux-android; cpu=x86 ;;
+        *) echo "ABI inválida: $abi" >&2; exit 1 ;;
+    esac
+    target="$work/$abi"
+    cc="$tools/$triple$api-clang"
+    prepare_source "$target"
+    prepare_extras "$target"
+    "$make_command" -C "$target/src" -j"$jobs" HB_PLATFORM=android HB_COMPILER=clang HB_CPU="$cpu" \
+        HB_BUILD_PARTS=lib HB_BUILD_3RDEXT=no HB_BUILD_DYN=yes HB_BUILD_STRIP=no \
+        HB_HOST_BIN="$host_bin" HB_MT=yes CC="$cc" DY="$cc" LD="$cc" AR="$tools/llvm-ar" \
+        HB_USER_PRGFLAGS="-i$target/src/androidextras" \
+        HB_USER_DFLAGS="-Wl,--no-undefined,-z,max-page-size=16384"
+    harbour=$(find "$target/lib" "$target/bin" -name libharbour.so -type f -print 2>/dev/null | sed -n '1p') || true
+    [[ -s "$harbour" ]] || { echo "libharbour.so ausente para $abi." >&2; exit 1; }
+    mkdir -p "$output/$abi"
+    install -m 755 "$harbour" "$output/$abi/libharbour.so"
+    "$cc" -shared -fPIC -O2 -I"$target/include" "${bridge[@]}" \
+        "${generated[@]}" -L"$output/$abi" -lharbour \
+        -Wl,--no-undefined,-z,max-page-size=16384,-soname,libh4droid.so \
+        -o "$output/$abi/libh4droid.so"
+done

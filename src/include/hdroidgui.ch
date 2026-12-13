@@ -132,6 +132,7 @@
 #xcommand EDITBOX <oEdit>                   ;
              [ TEXT <cText> ]               ;
              [ HINT <cHint> ]               ;
+             [ INPUTTYPE <cInputType> ]     ;
              [<lPass: PASSWORD>]            ;
              [ SIZE <width>, <height> ]     ;
              [ TEXTCOLOR <tcolor> ]         ;
@@ -139,7 +140,7 @@
              [ FONT <oFont> ]               ;
              [ ON KEYDOWN <bKeyDown>]       ;
           => ;
-   <oEdit> := HDEdit():New( <(oEdit)>,<cText>,<width>,<height>,<tcolor>,<bcolor>,<oFont>,<cHint>,<.lPass.>,<bKeyDown> )
+   <oEdit> := HDEdit():New( <(oEdit)>,<cText>,<width>,<height>,<tcolor>,<bcolor>,<oFont>,<cHint>,<.lPass.>,<bKeyDown>,<cInputType> )
 
 #xcommand CHECKBOX <oChe>                   ;
              [ TEXT <cText> ]               ;
@@ -227,3 +228,5 @@
                 [TEXTCOLOR <tcolor>]      ;
           => ;
     <ostyle> := HDStyle():New( {<colors>}, <norient>, {<corners>}, <tcolor> )
+
+#include "hdcontrols.ch"

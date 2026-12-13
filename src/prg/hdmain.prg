@@ -2,10 +2,11 @@
  * HDroidGUI - Harbour for Android GUI framework
  * 
  */
-#include "hdext.ch"
 #include "hdroidgui.ch"
 
 MEMVAR hrbHandle
+
+STATIC bLocalNetwork
 
 FUNCTION event_Menu( cName )
 
@@ -142,6 +143,28 @@ FUNCTION hd_cpFromAsset( cFileIn, cFileOut )
 
 FUNCTION hd_getSysDir( cType )
    RETURN hd_calljava_s_s( Iif( Empty(cType),"ext",cType ), "getSysDir" )
+
+FUNCTION hd_RequestLocalNetwork( bResult )
+
+   IF !HB_ISBLOCK( bResult ) .OR. bLocalNetwork != NIL
+      RETURN .F.
+   ENDIF
+
+   bLocalNetwork := bResult
+   hd_calljava_s_v( "", "requestLocalNetwork" )
+
+   RETURN .T.
+
+FUNCTION cb_LocalNetwork( cResult )
+
+   LOCAL bResult := bLocalNetwork
+
+   bLocalNetwork := NIL
+   IF HB_ISBLOCK( bResult )
+      Eval( bResult, cResult == "1" )
+   ENDIF
+
+   RETURN ""
 
 FUNCTION hd_LockOrient()
    RETURN hd_calljava_s_v( "lock:" )
@@ -392,7 +415,7 @@ FUNCTION hd_CloseAct( cId )
 #include "error.ch"
 STATIC FUNCTION DefError( oError )
 
-   LOCAL cMessage, cDOSError, aOptions, nChoice, n
+   LOCAL cMessage, cDOSError, n
 
    // By default, division by zero results in zero
    IF oError:genCode == EG_ZERODIV .AND. oError:canSubstitute
@@ -416,7 +439,8 @@ STATIC FUNCTION DefError( oError )
       RETURN .F.
    ENDIF
 
-   cMessage := ErrorMessage( oError )
+   cMessage := hb_ValToStr( oError:subsystem ) + "/" + hb_ValToStr( oError:subCode ) + ;
+      " " + hb_ValToStr( oError:description ) + " " + hb_ValToStr( oError:operation )
    IF ! Empty( oError:osCode )
       cDOSError := hb_StrFormat( "(DOS Error %1$d)", oError:osCode )
    ENDIF

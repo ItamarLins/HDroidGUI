@@ -1,32 +1,78 @@
 # HDroidGUI
-Android GUI framework for Harbour
 
-###The structure of HDroidGUI distribution:
-* _buildall.bat, buildall.sh_ - command scripts for the whole framework cross-compiling, bat - if you do it under Windows, sh - if under Linux.
-* _clear.bat, clear.sh_ - command scripts for deleting the results of compiling.
-* _comp.bat, comp.sh_ - command scripts for compiling of "Java" - code of the framework.
-* _ndkBuild.bat, ndkbuild.sh_ - command scripts for compiling of "C" and "Harbour" - framework code.
-* _setenv.bat, setenv.sh_ - command scripts to set the environment variable to compile the framework, you need to edit it - set the paths, which are correct for your system.
-* _jni/Android.mk, jni/Application.mk_ - makefiles to build dynamic libraries ("so") of the "native" part of the framework.
-* _jni/libharbour.so_ - prebuilt Harbour dynamic library, which is used to create dynamic libraries of the "native" part of the framework.
-* _static/jni/Android.mk, static/jni/Application.mk_ - makefiles to build static library of the "native" part of the framework.
-* _src/_ - the directory for the framrwork sources.
-* _src/include/*_ - header files for Harbour-code.
-* _src/prg/*_ - Harbour and C sources.
-* _src/su/harbour/hDroidGUI/*_ - Java sources.
-* _utils/newproject.prg_ - a source file of an utility for creating a new project.
+Interface Android em Kotlin para aplicações Harbour. O projeto compila e empacota
+a ponte JNI e o runtime Harbour 3.2.0 que antes vinha do libharbour4a.
+Os fontes PRG, os comandos de `hdroidgui.ch` e o ponto de entrada
+`HDroidMain()` continuam disponíveis para os aplicativos Harbour.
 
-###HDroidGUI compiled files (binaries) - (the result of buildall work):
-* _lib/armeabi/libh4droid.so, lib/armeabi/libharbour.so* _ - dynamic libraries of the "native" part of the framework.
-* _lib/libh4droida.a_ - static library of the "native" part of the framework.
-* _libs/su/harbour/hDroidGUI/*_ - compiled Java classes.
+## Compilar
 
-<b> Attention! Since October 6, 2023, we have been forced to use two-factor identification in order to 
-   log in to github.com under your account. I can still do <i>git push</i> from the command line, but I can't
-   use other services, for example, to answer questions. That's why I'm opening new projects on 
-   https://gitflic.ru /, Sourceforge, or somewhere else. Follow the news on my website http://www.kresin.ru/
+Use JDK 17, Git, GNU Make e um compilador C de ambiente (GCC no Linux ou
+Clang no macOS). No Windows, execute o build nativo no WSL com o NDK Linux.
+Instale a plataforma Android 17 (API 37) e o NDK 30.0.16248370 pelo SDK
+Manager. Defina `ANDROID_HOME` para o SDK ou use `local.properties` no
+Android Studio. Para indicar um NDK fora da pasta padrão do SDK, use
+`ANDROID_NDK_HOME`.
 
-   Внимание! С 6 октября 2023 года нас вынуждили использовать двухфакторную идентификацию для того, чтобы 
-   входить на github.com под своим аккаунтом. Я пока могу делать <i>git push<i> из командной строки, но не могу
-   использовать другие сервисы, например, отвечать на вопросы. Поэтому новые проекты я открываю на 
-   https://gitflic.ru/, Sourceforge, или где-то еще. Следите за новостями на моем сайте http://www.kresin.ru/ </b>
+```sh
+./gradlew :hdroidgui:assembleRelease :demo:assembleDebug
+```
+
+O APK de demonstração fica em `demo/build/outputs/apk/debug/demo-debug.apk`.
+A biblioteca AAR fica em `hdroidgui/build/outputs/aar/`. O Android mínimo é
+7.0 (API 24). A biblioteca inclui arm64-v8a, armeabi-v7a, x86_64 e x86.
+Para compilar apenas a arquitetura do aparelho usado no teste, passe
+`-PhdroidAbis=arm64-v8a`.
+
+O build baixa a revisão oficial fixa do Harbour. Para usar um checkout
+local dessa mesma revisão, defina `HARBOUR_SOURCE`. O script `./ndkbuild.sh`
+gera somente as bibliotecas nativas em `hdroidgui/build/harbour/jniLibs/`.
+Para limitar o paralelismo nativo, use `JOBS`. Os módulos TIP e cliente
+NETIO usam os fontes da mesma versão do Harbour. O suporte a SSL no TIP
+depende do HBSSL. Para incluir o cliente RDD LetoDBf no AAR, defina `LETO_SOURCE` para
+a raiz de um checkout do LetoDBf, por exemplo `$HOME/dev/LetoDBf`, antes
+de compilar. O build usa apenas os fontes do cliente e as dependências
+compartilhadas dele.
+
+## Usar em um aplicativo
+
+O gerador em `utils/newproject.prg` e os makefiles em `jni/` e `static/`
+pertencem ao build antigo. Use o módulo Gradle `:demo` como modelo para
+novos aplicativos.
+
+O módulo `:demo` mostra como estender `HDActivity`, compilar um PRG para
+`main.hrb` e empacotá-lo em `assets`. Use o compilador Harbour 3.2.0
+produzido no build também para gerar os módulos HRB do aplicativo.
+
+Os novos comandos estão incluídos por `hdroidgui.ch`:
+
+| Comando | Valor retornado por `GetValue()` |
+| --- | --- |
+| `COMBOBOX ... ITEMS ...`, `RADIOGROUP ... ITEMS ...` | Índice a partir de 1, ou 0 sem seleção |
+| `SWITCH ...` | Valor lógico |
+| `SLIDER ... MAX ...`, `PROGRESSBAR ... MAX ...` | Inteiro |
+| `DATEPICKER ...` | Data no formato AAAA-MM-DD |
+| `TIMEPICKER ...` | Hora no formato HH:MM |
+| `BEGIN TABS ... ITEMS ...` / `END TABS ...` | Índice da aba a partir de 1 |
+| `BEGIN SCROLL ...` / `END SCROLL ...` | Área de rolagem com um layout filho |
+
+O `EDITBOX` aceita `INPUTTYPE` com `"email"`, `"number"`, `"decimal"`,
+`"phone"` ou `"multi"`.
+
+Nos controles que aceitam `ON CHANGE`, o bloco recebe o controle e o valor.
+As guias recebem um layout por título. Os caminhos devolvidos por
+`hd_getSysDir()` ficam no armazenamento do aplicativo.
+
+```harbour
+COMBOBOX oModo ITEMS { "Balcão", "Entrega" } VALUE 1 ;
+   ON CHANGE { |o, n| hd_Toast( hb_ntos( n ) ) }
+SLIDER oVolume MAX 100 VALUE 25
+```
+
+### Acesso à rede local
+
+Se o seu aplicativo Android 17 usar servidores na LAN, declare
+`android.permission.ACCESS_LOCAL_NETWORK` no manifesto do aplicativo.
+Chame `hd_RequestLocalNetwork( {|lLiberado| ... } )` a partir de uma ação
+do usuário e abra a conexão dentro do bloco quando `lLiberado` for
+verdadeiro. O sistema mostra o pedido quando necessário.

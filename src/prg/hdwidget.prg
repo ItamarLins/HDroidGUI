@@ -283,21 +283,22 @@ METHOD ToArray( arr ) CLASS HDButton
 
 CLASS HDEdit INHERIT HDWidget
 
-   DATA cHint
+   DATA cHint, cInputType
    DATA lPass      INIT .F.
    DATA bKeyDown
 
-   METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, cHint, lPass, bKeyDown )
+   METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, cHint, lPass, bKeyDown, cInputType )
    METHOD getCursorPos( n )
    METHOD setCursorPos( nPos )
    METHOD ToArray( arr )
 
 ENDCLASS
 
-METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, cHint, lPass, bKeyDown ) CLASS HDEdit
+METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, cHint, lPass, bKeyDown, cInputType ) CLASS HDEdit
 
    ::Super:New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont )
    ::cHint := cHint
+   ::cInputType := cInputType
    IF Valtype( lPass ) == "L"
       ::lPass := lPass
    ENDIF
@@ -326,6 +327,9 @@ METHOD ToArray( arr ) CLASS HDEdit
    Aadd( arr, "edi:" + ::objname )
    IF ::cHint != Nil
       Aadd( arr, "hint:" + ::cHint )
+   ENDIF
+   IF HB_ISCHAR( ::cInputType )
+      Aadd( arr, "input:" + Lower( ::cInputType ) )
    ENDIF
    IF ::lPass
       Aadd( arr, "pass:" )

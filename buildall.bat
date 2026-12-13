@@ -1,12 +1,6 @@
-@call setenv
-@call clear
-@call ndkBuild
-@if exist lib\%NDK_TARGET%\libh4droid.so goto comp
-@echo Errors while compiling C sources
-@pause
-@goto end
-
-:comp
-@call comp
-
-:end
+@echo off
+pushd "%~dp0"
+wsl sh ./buildall.sh %*
+set "BUILD_RESULT=%ERRORLEVEL%"
+popd
+exit /b %BUILD_RESULT%

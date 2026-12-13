@@ -1,0 +1,54 @@
+plugins {
+    id("com.android.library")
+}
+
+abstract class BuildHarbour : Exec() {
+    @get:OutputDirectory
+    abstract val generatedDirectory: DirectoryProperty
+}
+
+val nativeDir = layout.buildDirectory.dir("harbour")
+val jniLibs = nativeDir.map { it.dir("jniLibs") }
+val androidAbis = providers.gradleProperty("hdroidAbis")
+    .orElse("arm64-v8a,armeabi-v7a,x86_64,x86").map { it.split(',') }
+val sdkDirectory = androidComponents.sdkComponents.sdkDirectory
+val letoSource = providers.environmentVariable("LETO_SOURCE").orElse("")
+
+val buildHarbour by tasks.registering(BuildHarbour::class) {
+    val script = rootProject.file("scripts/build-harbour.sh")
+    inputs.file(script)
+    inputs.dir(rootProject.file("scripts/harbour-extras"))
+    inputs.dir(rootProject.file("src/prg"))
+    inputs.dir(rootProject.file("src/include"))
+    inputs.property("abis", androidAbis)
+    inputs.property("letoSource", letoSource)
+    val leto = letoSource.get()
+    if (leto.isNotEmpty()) {
+        inputs.files(fileTree(leto) {
+            include("include/**", "source/client/**", "source/common/**", "source/3rd/lz4/lib/**")
+        })
+    }
+    generatedDirectory.set(jniLibs)
+    outputs.dir(nativeDir.map { it.dir("host/bin") })
+    doFirst {
+        environment("ANDROID_HOME", sdkDirectory.get().asFile.absolutePath)
+        environment("HDROID_NATIVE_BUILD_DIR", nativeDir.get().asFile.absolutePath)
+        commandLine(listOf(script.absolutePath) + androidAbis.get())
+    }
+}
+
+android {
+    namespace = "su.harbour.hDroidGUI"
+    compileSdk { version = release(37) }
+    buildToolsVersion = "37.0.0"
+    ndkVersion = "30.0.16248370"
+    defaultConfig {
+        minSdk = 24
+        consumerProguardFiles("consumer-rules.pro")
+        ndk.abiFilters.addAll(androidAbis.get())
+    }
+}
+
+androidComponents.onVariants { variant ->
+    variant.sources.jniLibs?.addGeneratedSourceDirectory(buildHarbour, BuildHarbour::generatedDirectory)
+}

@@ -7,7 +7,25 @@ android {
     compileSdk { version = release(37) }
     buildToolsVersion = "37.0.0"
     ndkVersion = "30.0.16248370"
+    flavorDimensions += "example"
+    buildFeatures { resValues = true }
+    productFlavors {
+        create("completa") {
+            dimension = "example"
+        }
+        create("dbf") {
+            dimension = "example"
+            applicationIdSuffix = ".dbf"
+            resValue("string", "app_name", "HDroidGUI Browse DBF")
+        }
+        create("rest") {
+            dimension = "example"
+            applicationIdSuffix = ".rest"
+            resValue("string", "app_name", "HDroidGUI Browse HTTPS")
+        }
+    }
     defaultConfig {
+        resValue("string", "app_name", "HDroidGUI")
         applicationId = namespace
         minSdk = 24
         targetSdk = 37
@@ -24,21 +42,28 @@ abstract class CompileDemo : Exec() {
 }
 
 val native = project(":hdroidgui").layout.buildDirectory.dir("harbour")
-val assets = layout.buildDirectory.dir("generated/harbourAssets")
-val compileDemo by tasks.registering(CompileDemo::class) {
-    dependsOn(":hdroidgui:buildHarbour")
-    val source = file("src/main/harbour/main.prg")
-    inputs.file(source)
-    inputs.dir(rootProject.file("src/include"))
-    generatedDirectory.set(assets)
-    doFirst {
-        val host = native.get().dir("host").asFile
-        val executable = host.resolve("bin").walkTopDown().first { it.isFile && it.name == "harbour" }
-        val dest = assets.get().asFile.apply { mkdirs() }
-        commandLine(executable, source, "-gh", "-n", "-q", "-i${host.resolve("include")}",
-            "-i${rootProject.file("src/include")}", "-o${dest.resolve("main.hrb")}")
-    }
-}
 androidComponents.onVariants { variant ->
+    val example = variant.productFlavors.single { it.first == "example" }.second
+    val sourceDir = if (example == "completa") "main" else example
+    val source = file("src/$sourceDir/harbour/main.prg")
+    val exampleIncludes = listOf(file("src/dbf/harbour"), file("src/rest/harbour"))
+    val assets = layout.buildDirectory.dir("generated/harbourAssets/${variant.name}")
+    val taskName = "compile${variant.name.replaceFirstChar { it.uppercaseChar() }}Harbour"
+
+    val compileDemo = tasks.register<CompileDemo>(taskName) {
+        dependsOn(":hdroidgui:buildHarbour")
+        inputs.file(source)
+        exampleIncludes.forEach { inputs.dir(it) }
+        inputs.dir(rootProject.file("src/include"))
+        generatedDirectory.set(assets)
+        doFirst {
+            val host = native.get().dir("host").asFile
+            val executable = host.resolve("bin").walkTopDown().first { it.isFile && it.name == "harbour" }
+            val dest = assets.get().asFile.apply { mkdirs() }
+            commandLine(listOf(executable, source, "-gh", "-n", "-q",
+                "-i${host.resolve("include")}", "-i${rootProject.file("src/include")}",
+                "-o${dest.resolve("main.hrb")}") + exampleIncludes.map { "-i$it" })
+        }
+    }
     variant.sources.assets?.addGeneratedSourceDirectory(compileDemo, CompileDemo::generatedDirectory)
 }

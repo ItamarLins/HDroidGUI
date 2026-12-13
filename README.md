@@ -18,7 +18,7 @@ Android Studio. Para indicar um NDK fora da pasta padrão do SDK, use
 ./gradlew :hdroidgui:assembleRelease :demo:assembleDebug
 ```
 
-O APK de demonstração fica em `demo/build/outputs/apk/debug/demo-debug.apk`.
+O APK de demonstração fica em `demo/build/outputs/apk/completa/debug/demo-completa-debug.apk`.
 A biblioteca AAR fica em `hdroidgui/build/outputs/aar/`. O Android mínimo é
 7.0 (API 24). A biblioteca inclui arm64-v8a, armeabi-v7a, x86_64 e x86.
 Para compilar apenas a arquitetura do aparelho usado no teste, passe
@@ -76,3 +76,15 @@ Se o seu aplicativo Android 17 usar servidores na LAN, declare
 Chame `hd_RequestLocalNetwork( {|lLiberado| ... } )` a partir de uma ação
 do usuário e abra a conexão dentro do bloco quando `lLiberado` for
 verdadeiro. O sistema mostra o pedido quando necessário.
+
+## Exemplos de Browse
+
+- [DBF local](demo/src/dbf/harbour/main.prg) cria e abre um DBF com quatro
+  produtos. Gere o APK com `./gradlew :demo:assembleDbfDebug`.
+- [API HTTPS](demo/src/rest/harbour/main.prg) consulta a URL configurada,
+  inicialmente preenchida com DummyJSON. Aceita uma lista de produtos ou
+  um objeto com `items` ou `products`. Gere o APK com
+  `./gradlew :demo:assembleRestDebug`.
+
+Os dois APKs têm identificadores próprios e podem ser instalados lado a
+lado com a demo completa. O Android mínimo é 7.0.

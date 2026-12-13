@@ -191,6 +191,7 @@ class Harbour(context: Context) {
             val tag = parts.getOrElse(1) { "" }
             val value = parts.getOrElse(2) { "" }
             when (parts[0]) {
+                "app" -> screen.onHarbourCommand(tag, value)
                 "finish" -> screen.finish()
                 "exit" -> { timers.keys.toList().forEach { timer("kill:$it") }; screen.finishAffinity() }
                 "lock" -> screen.requestedOrientation =

@@ -104,6 +104,8 @@ open class HDActivity : Activity() {
         if (!windowInitialized || Harbour.call("EVENT_BACK", "/") != "0") finish()
     }
 
+    open fun onHarbourCommand(command: String, argument: String) = Unit
+
     internal fun launchIntent(intent: Intent) {
         try {
             startActivity(intent)

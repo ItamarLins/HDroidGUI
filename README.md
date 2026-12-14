@@ -90,3 +90,23 @@ verdadeiro. O sistema mostra o pedido quando necessário.
 
 Os dois APKs têm identificadores próprios e podem ser instalados lado a
 lado com a demo completa. O Android mínimo é 7.0.
+
+## Campos GET
+
+A aba **GET** da demo completa mostra variável vinculada, máscara, condição
+de entrada (`WHEN`), validação de saída (`VALID`) e `:Refresh()`. Gere a
+demo com `./gradlew :demo:assembleCompletaDebug`.
+
+```harbour
+LOCAL cCodigo := "123456", oCodigo
+
+GET oCodigo VAR cCodigo PICTURE "@R 999-999" INPUTTYPE "number" ;
+   WHEN {|| .T. } VALID {|cValor| Len( AllTrim( cValor ) ) == 6 }
+```
+
+O campo apresenta a máscara ao sair da edição. Durante a edição, aceita os
+caracteres do valor e valida as posições da máscara antes de gravar. Com
+`@R`, o exemplo exibe `123-456` e vincula `123456`. O bloco `VALID`
+recebe o valor convertido e o controle. Se retornar `.F.`, o campo
+mantém o foco e restaura o valor anterior na variável. Para exibir uma
+mudança feita diretamente na variável, chame `oCodigo:Refresh()`.

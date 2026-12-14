@@ -18,6 +18,11 @@ android {
             applicationIdSuffix = ".dbf"
             resValue("string", "app_name", "HDroidGUI Browse DBF")
         }
+        create("sci") {
+            dimension = "example"
+            applicationId = "br.com.sci.android"
+            resValue("string", "app_name", "SCI Android")
+        }
         create("rest") {
             dimension = "example"
             applicationIdSuffix = ".rest"
@@ -34,7 +39,10 @@ android {
     }
 }
 
-dependencies { implementation(project(":hdroidgui")) }
+dependencies {
+    implementation(project(":hdroidgui"))
+    add("sciImplementation", "com.journeyapps:zxing-android-embedded:4.3.0")
+}
 
 abstract class CompileDemo : Exec() {
     @get:OutputDirectory

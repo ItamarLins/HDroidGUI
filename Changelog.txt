@@ -1,4 +1,14 @@
 
+2026-12-14 00:34 UTC-0300 ItamarLins <3923502+ItamarLins@users.noreply.github.com>
+  * src/include/hdcontrols.ch
+  * src/prg/hdget.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BoundGet.kt
+    * Added a Harbour-bound GET text field with PICTURE masks, WHEN and
+      VALID callbacks, and Refresh() to reload the bound value.
+  * demo/src/main/harbour/main.prg
+    * Added a GET tab showing a masked code, conditional editing,
+      price validation, and updates from Harbour variables.
+
 2026-12-13 20:15 UTC-0300 ItamarLins <itamarlins@gmail.com>
   * demo/src/dbf/
     * Added a standalone Browse example that creates a local DBF with

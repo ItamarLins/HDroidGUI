@@ -31,4 +31,10 @@
 
 #xcommand END SCROLL <o> => <o>:End()
 
+#xcommand GET <o> VAR <vari> [ HINT <cHint> ] [ SIZE <nWidth>, <nHeight> ] ;
+   [ PICTURE <cPicture> ] [ WHEN <bWhen> ] [ VALID <bValid> ] ;
+   [ <lPassword: PASSWORD> ] [ INPUTTYPE <cInputType> ] ;
+   => <o> := HDBoundEdit():New( <(o)>, {|xValue, lWrite| Iif( xValue == NIL .AND. !hb_defaultValue( lWrite, .F. ), <vari>, <vari> := xValue ) }, ;
+      <cPicture>, <bWhen>, <bValid>, <cHint>, <nWidth>, <nHeight>, <.lPassword.>, <cInputType> )
+
 #endif

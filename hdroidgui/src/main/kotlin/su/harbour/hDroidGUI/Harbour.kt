@@ -210,6 +210,7 @@ class Harbour(context: Context) {
                 else -> {
                     val view = findWidget(tag) ?: return
                     when (parts[0]) {
+                        "getrefresh" -> (view as? BoundGet)?.refresh(value)
                         "settxt" -> (view as? TextView)?.text = screen.renderer.text(value)
                         "setimg" -> (view as? ImageView)?.let { screen.renderer.image(it, value) }
                         "setval" -> if (view is CompoundButton) view.isChecked = value == "1"
@@ -250,7 +251,9 @@ class Harbour(context: Context) {
         }
 
         private fun findWidget(tag: String): View? =
-            active.asReversed().firstNotNullOfOrNull { it.root?.findViewWithTag<View>(tag) }
+            active.asReversed().firstNotNullOfOrNull {
+                it.renderer.dialogWidget(tag) ?: it.root?.findViewWithTag<View>(tag)
+            }
 
         internal fun json(value: String): JSONArray? = runCatching { JSONArray(value) }.getOrNull()
     }

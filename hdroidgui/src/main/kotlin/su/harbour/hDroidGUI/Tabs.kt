@@ -14,6 +14,7 @@ internal class Tabs(context: Context) : LinearLayout(context) {
     var selected = 0
         private set
     var onChange: (() -> Unit)? = null
+    var canChange: (() -> Boolean)? = null
 
     init {
         orientation = VERTICAL
@@ -25,6 +26,10 @@ internal class Tabs(context: Context) : LinearLayout(context) {
         bar.setOnCheckedChangeListener { _, id ->
             val position = bar.indexOfChild(bar.findViewById<RadioButton>(id)) + 1
             if (position in 1..pages.childCount && position != selected) {
+                if (selected > 0 && canChange?.invoke() == false) {
+                    select(selected)
+                    return@setOnCheckedChangeListener
+                }
                 for (index in 0 until pages.childCount) {
                     pages.getChildAt(index).visibility = if (index + 1 == position) View.VISIBLE else View.GONE
                 }

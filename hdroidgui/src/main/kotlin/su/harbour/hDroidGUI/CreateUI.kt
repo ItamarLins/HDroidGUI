@@ -29,6 +29,7 @@ import kotlin.math.roundToInt
 internal class CreateUI(internal val screen: HDActivity) {
     private val styles = mutableMapOf<String, JSONArray>()
     private var dialog: AlertDialog? = null
+    private val gets = GetFocus()
     private val muted = mutableSetOf<View>()
     private val values = mutableMapOf<View, String>()
     private val density = screen.resources.displayMetrics.density
@@ -51,6 +52,11 @@ internal class CreateUI(internal val screen: HDActivity) {
         rootPadding = intArrayOf(root.paddingLeft, root.paddingTop, root.paddingRight, root.paddingBottom)
         return root
     }
+
+    fun dialogWidget(tag: String): View? =
+        dialog?.takeIf { it.isShowing }?.window?.decorView?.findViewWithTag(tag)
+
+    fun commitGet(): Boolean = gets.commitActive()
 
     fun showDialog(spec: String) {
         val data = Harbour.json(spec) ?: return
@@ -78,23 +84,38 @@ internal class CreateUI(internal val screen: HDActivity) {
             Harbour.call("EVENT_BTNCLICK", tag + result)
         }
         if (buttons.size <= 3) {
-            buttons.forEachIndexed { index, (tag, title) ->
+            buttons.forEachIndexed { index, (_, title) ->
                 when (index) {
-                    0 -> builder.setNegativeButton(title) { _, _ -> submit(tag) }
-                    1 -> builder.setNeutralButton(title) { _, _ -> submit(tag) }
-                    2 -> builder.setPositiveButton(title) { _, _ -> submit(tag) }
+                    0 -> builder.setNegativeButton(title, null)
+                    1 -> builder.setNeutralButton(title, null)
+                    2 -> builder.setPositiveButton(title, null)
                 }
             }
         } else {
             buttons.forEach { (tag, title) ->
                 body.addView(Button(screen).apply {
                     text = title
-                    setOnClickListener { dialog?.dismiss(); submit(tag) }
+                    setOnClickListener { if (commitGet()) { dialog?.dismiss(); submit(tag) } }
                 })
             }
         }
-        dialog = builder.setView(ScrollView(screen).apply { addView(body) })
-            .setCancelable(false).show()
+        val popup = builder.setView(ScrollView(screen).apply { addView(body) })
+            .setCancelable(false).create()
+        dialog = popup
+        if (buttons.size <= 3) {
+            popup.setOnShowListener {
+                val roles = listOf(AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL, AlertDialog.BUTTON_POSITIVE)
+                buttons.forEachIndexed { index, (tag, _) ->
+                    popup.getButton(roles[index]).setOnClickListener {
+                        if (commitGet()) {
+                            popup.dismiss()
+                            submit(tag)
+                        }
+                    }
+                }
+            }
+        }
+        popup.show()
     }
 
     private fun make(data: JSONArray): View? {
@@ -111,9 +132,9 @@ internal class CreateUI(internal val screen: HDActivity) {
             }
             "txt" -> TextView(screen)
             "btn" -> Button(screen).apply {
-                if ("bcli" in p) setOnClickListener { Harbour.call("EVENT_BTNCLICK", tag) }
+                if ("bcli" in p) setOnClickListener { if (commitGet()) Harbour.call("EVENT_BTNCLICK", tag) }
             }
-            "edi" -> EditText(screen).apply {
+            "edi", "get" -> (if (kind == "get") BoundGet(screen, tag, gets) else EditText(screen)).apply {
                 hint = text(p["hint"].orEmpty())
                 inputType = InputType.TYPE_CLASS_TEXT or when {
                     "pass" in p -> InputType.TYPE_TEXT_VARIATION_PASSWORD
@@ -126,7 +147,15 @@ internal class CreateUI(internal val screen: HDActivity) {
                     "decimal" -> inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
                     "phone" -> inputType = InputType.TYPE_CLASS_PHONE
                 }
-                if ("bkey" in p) setOnKeyListener { _, code, event ->
+                if (this is BoundGet) {
+                    setSingleLine(true)
+                    if (p["input"] == "decimal" && "pass" !in p) {
+                        keyListener = android.text.method.DigitsKeyListener.getInstance("0123456789.,+-")
+                        setRawInputType(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or
+                            InputType.TYPE_NUMBER_FLAG_SIGNED)
+                    }
+                    enableFormNavigation()
+                } else if ("bkey" in p) setOnKeyListener { _, code, event ->
                     event.action == KeyEvent.ACTION_DOWN && Harbour.call("EVENT_KEYDOWN", "$tag:$code") == "1"
                 }
             }
@@ -240,7 +269,7 @@ internal class CreateUI(internal val screen: HDActivity) {
     }
 
     private fun tabs(tag: String, p: Map<String, String>, children: JSONArray?): Tabs {
-        val result = Tabs(screen)
+        val result = Tabs(screen).apply { canChange = ::commitGet }
         val pages = children?.let(::arrays).orEmpty()
         val titles = options(p)
         pages.forEachIndexed { index, page ->

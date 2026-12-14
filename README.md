@@ -5,6 +5,8 @@ a ponte JNI e o runtime Harbour 3.2.0 que antes vinha do libharbour4a.
 Os fontes PRG, os comandos de `hdroidgui.ch` e o ponto de entrada
 `HDroidMain()` continuam disponíveis para os aplicativos Harbour.
 
+[Controles do HDroidGUI e portabilidade da HwGUI GTK4/WinAPI](docs/controles-hdroidgui.md)
+
 ## Compilar
 
 Use JDK 17, Git, GNU Make e um compilador C de ambiente (GCC no Linux ou

@@ -114,14 +114,17 @@ METHOD ToArray( arr ) CLASS HDControl
 
 FUNCTION event_Change( cCommand )
 
-   LOCAL oWindow := hd_getCurrWindow(), oItem
+   LOCAL oWindow := hd_getCurrWindow(), oItem, xValue
    LOCAL cName := hb_TokenGet( cCommand, 1, ":" )
 
    IF oWindow != NIL
       oItem := oWindow:FindByName( cName )
       IF oItem != NIL .AND. __objHasMsg( oItem, "BCHANGE" ) .AND. HB_ISBLOCK( oItem:bChange )
-         oItem:xValue := oItem:GetValue()
-         Eval( oItem:bChange, oItem, oItem:xValue )
+         xValue := oItem:GetValue()
+         IF __objHasMsg( oItem, "XVALUE" )
+            oItem:xValue := xValue
+         ENDIF
+         Eval( oItem:bChange, oItem, xValue )
       ENDIF
    ENDIF
 

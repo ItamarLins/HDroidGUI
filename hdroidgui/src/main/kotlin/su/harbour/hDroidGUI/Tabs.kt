@@ -42,7 +42,13 @@ internal class Tabs(context: Context) : LinearLayout(context) {
     fun add(label: String, page: View) {
         pages.addView(page)
         page.visibility = View.GONE
-        bar.addView(RadioButton(context).apply { id = View.generateViewId(); text = label })
+        bar.addView(RadioButton(context).apply {
+            id = View.generateViewId()
+            text = label
+            // Tab changes are activated by touch; keyboard traversal stays in the active page.
+            isFocusable = false
+            isFocusableInTouchMode = false
+        })
     }
 
     fun select(position: Int) {

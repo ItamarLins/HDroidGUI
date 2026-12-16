@@ -1,5 +1,13 @@
 
 2026-12-16  ItamarLins <itamarlins@gmail.com>
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/Tabs.kt
+    * Keep tab headers out of keyboard focus traversal so Tab stays in the
+      active page instead of selecting the next tab.
+  * src/prg/hdcontrols.prg
+    * Update xValue in event_Change() only when the control declares it,
+      avoiding a Harbour error when a bound checkbox changes.
+
+2026-12-16  ItamarLins <itamarlins@gmail.com>
   * src/include/hdcontrols.ch
   * src/prg/hdget.prg
   * src/prg/hdwidget.prg

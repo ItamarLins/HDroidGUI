@@ -159,7 +159,10 @@ internal class CreateUI(internal val screen: HDActivity) {
                     event.action == KeyEvent.ACTION_DOWN && Harbour.call("EVENT_KEYDOWN", "$tag:$code") == "1"
                 }
             }
-            "che" -> CheckBox(screen).apply { isChecked = p["v"] == "1" }
+            "che" -> CheckBox(screen).apply {
+                isChecked = p["v"] == "1"
+                if ("chg" in p) setOnCheckedChangeListener { view, _ -> changed(view, tag) }
+            }
             "swi" -> Switch(screen).apply { isChecked = p["v"] == "1" }
             "cmb" -> spinner(tag, p)
             "rad" -> RadioGroup(screen).apply {

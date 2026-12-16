@@ -56,8 +56,9 @@ FUNCTION HDroidMain( lFirst )
 
 STATIC PROCEDURE DemoGet()
    LOCAL cNome := "Produto demo", cCodigo := "123456", nPreco := 15.90
-   LOCAL lEditar := .F.
-   LOCAL oNome, oCodigo, oPreco, oPermitir, oRefresh, oMostrar, oInfo
+   LOCAL lEditar := .F., lAtivo := .F., nStatus := 1, nVisibilidade := 1
+   LOCAL oNome, oCodigo, oPreco, oAtivo, oStatus, oVisibilidade
+   LOCAL oPermitir, oRefresh, oMostrar, oInfo
 
    GET oNome VAR cNome HINT "Nome" PICTURE "@!" ;
       VALID {|cValor| DemoGetValid( !Empty( cValor ), oInfo, "Informe o nome." ) }
@@ -66,12 +67,24 @@ STATIC PROCEDURE DemoGet()
       VALID {|cValor| DemoGetValid( Len( AllTrim( cValor ) ) == 6, oInfo, "Informe seis dígitos." ) }
    GET oPreco VAR nPreco HINT "Preço" PICTURE "@E 999,999.99" ;
       VALID {|nValor| DemoGetValid( nValor > 0, oInfo, "O preço deve ser maior que zero." ) }
+   GET CHECKBOX oAtivo VAR lAtivo TEXT "Produto ativo" ;
+      WHEN {|| DemoGetValid( lEditar, oInfo, "Toque em Liberar código para editar." ) } ;
+      VALID {|lValor| DemoGetValid( lValor, oInfo, "O produto precisa permanecer ativo." ) }
+   GET COMBOBOX oStatus VAR nStatus ITEMS { "Rascunho", "Liberado", "Bloqueado" } ;
+      WHEN {|| DemoGetValid( lEditar, oInfo, "Toque em Liberar código para editar." ) } ;
+      VALID {|nValor| DemoGetValid( nValor > 1, oInfo, "Escolha um status diferente de Rascunho." ) }
+   GET RADIOGROUP oVisibilidade VAR nVisibilidade ITEMS { "Público", "Privado" } ;
+      VALID {|nValor| DemoGetValid( nValor == 1, oInfo, "Este exemplo exige visibilidade pública." ) }
    BUTTON oPermitir TEXT "Liberar código" ON CLICK {|| lEditar := .T., oInfo:SetText( "Código liberado." ) }
    BUTTON oRefresh TEXT "Alterar variáveis e atualizar" ON CLICK {|| cNome := "Novo produto", ;
-      cCodigo := "987654", nPreco := 29.75, oNome:Refresh(), oCodigo:Refresh(), oPreco:Refresh() }
+      cCodigo := "987654", nPreco := 29.75, lAtivo := .T., nStatus := 2, ;
+      nVisibilidade := 1, oNome:Refresh(), oCodigo:Refresh(), oPreco:Refresh(), ;
+      oAtivo:Refresh(), oStatus:Refresh(), oVisibilidade:Refresh() }
    BUTTON oMostrar TEXT "Mostrar valores" ON CLICK {|| oInfo:SetText( cNome + " · " + cCodigo + ;
-      " · R$ " + AllTrim( Transform( nPreco, "@E 999,999.99" ) ) ) }
-   TEXTVIEW oInfo TEXT "O código começa bloqueado. O preço precisa ser maior que zero."
+      " · R$ " + AllTrim( Transform( nPreco, "@E 999,999.99" ) ) + ;
+      " · Ativo: " + Iif( lAtivo, "Sim", "Não" ) + " · Status: " + ;
+      hb_ntos( nStatus ) + " · Visibilidade: " + hb_ntos( nVisibilidade ) ) }
+   TEXTVIEW oInfo TEXT "GET de texto, checkbox, combo e radiogrupo: teste WHEN, VALID e Refresh()."
 
    RETURN
 

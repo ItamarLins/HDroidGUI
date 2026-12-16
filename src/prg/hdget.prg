@@ -14,6 +14,138 @@ CLASS HDBoundEdit INHERIT HDEdit
 
 ENDCLASS
 
+CLASS HDBoundCheck INHERIT HDCheckBox
+
+   DATA bSetGet, bWhen, bValid, xCommitted
+
+   METHOD New( cName, bSetGet, cText, bWhen, bValid )
+   METHOD GetValue()
+   METHOD Value( lValue ) SETGET
+   METHOD Refresh()
+   METHOD CommitChange( lValue )
+
+ENDCLASS
+
+CLASS HDBoundSelect INHERIT HDControl
+
+   DATA bSetGet, bWhen, bValid, xCommitted
+
+   METHOD New( cKind, cName, bSetGet, aOptions, bWhen, bValid )
+   METHOD SetValue( xValue )
+   METHOD Refresh()
+   METHOD CommitChange( xValue )
+
+ENDCLASS
+
+METHOD New( cName, bSetGet, cText, bWhen, bValid ) CLASS HDBoundCheck
+
+   ::bSetGet := bSetGet
+   ::bWhen := bWhen
+   ::bValid := bValid
+   ::xCommitted := Eval( bSetGet )
+   ::bChange := {|oCheck, lValue| oCheck:CommitChange( lValue ) }
+   ::Super:New( cName, cText, NIL, NIL, NIL, NIL, NIL, ::xCommitted )
+
+   RETURN Self
+
+METHOD GetValue() CLASS HDBoundCheck
+
+   RETURN ::Super:Value()
+
+METHOD Value( lValue ) CLASS HDBoundCheck
+
+   IF lValue == NIL
+      RETURN ::GetValue()
+   ENDIF
+
+   Eval( ::bSetGet, lValue )
+   ::xCommitted := lValue
+   ::xValue := lValue
+
+   RETURN ::Super:Value( lValue )
+
+METHOD Refresh() CLASS HDBoundCheck
+
+   ::xCommitted := Eval( ::bSetGet )
+   ::xValue := ::xCommitted
+   ::Super:Value( ::xCommitted )
+
+   RETURN Self
+
+METHOD CommitChange( lValue ) CLASS HDBoundCheck
+
+   LOCAL lOld := ::xCommitted
+
+   IF HB_ISBLOCK( ::bWhen ) .AND. Eval( ::bWhen, lOld, Self ) == .F.
+      ::xValue := lOld
+      ::Super:Value( lOld )
+      RETURN .F.
+   ENDIF
+
+   Eval( ::bSetGet, lValue )
+   IF HB_ISBLOCK( ::bValid ) .AND. Eval( ::bValid, lValue, Self ) == .F.
+      Eval( ::bSetGet, lOld, .T. )
+      ::xValue := lOld
+      ::Super:Value( lOld )
+      RETURN .F.
+   ENDIF
+
+   ::xValue := lValue
+   ::xCommitted := lValue
+
+   RETURN .T.
+
+METHOD New( cKind, cName, bSetGet, aOptions, bWhen, bValid ) CLASS HDBoundSelect
+
+   ::bSetGet := bSetGet
+   ::bWhen := bWhen
+   ::bValid := bValid
+   ::xCommitted := Eval( bSetGet )
+   ::Super:New( cKind, cName, NIL, aOptions, ::xCommitted, ;
+      {|oControl, xValue| oControl:CommitChange( xValue ) } )
+
+   RETURN Self
+
+METHOD SetValue( xValue ) CLASS HDBoundSelect
+
+   Eval( ::bSetGet, xValue )
+   ::xCommitted := xValue
+   ::xValue := xValue
+   ::Super:SetValue( xValue )
+
+   RETURN xValue
+
+METHOD Refresh() CLASS HDBoundSelect
+
+   ::xCommitted := Eval( ::bSetGet )
+   ::xValue := ::xCommitted
+   ::Super:SetValue( ::xCommitted )
+
+   RETURN Self
+
+METHOD CommitChange( xValue ) CLASS HDBoundSelect
+
+   LOCAL xOld := ::xCommitted
+
+   IF HB_ISBLOCK( ::bWhen ) .AND. Eval( ::bWhen, xOld, Self ) == .F.
+      ::xValue := xOld
+      ::Super:SetValue( xOld )
+      RETURN .F.
+   ENDIF
+
+   Eval( ::bSetGet, xValue )
+   IF HB_ISBLOCK( ::bValid ) .AND. Eval( ::bValid, xValue, Self ) == .F.
+      Eval( ::bSetGet, xOld, .T. )
+      ::xValue := xOld
+      ::Super:SetValue( xOld )
+      RETURN .F.
+   ENDIF
+
+   ::xValue := xValue
+   ::xCommitted := xValue
+
+   RETURN .T.
+
 METHOD New( cName, bSetGet, cPicture, bWhen, bValid, cHint, nWidth, nHeight, lPassword, cInputType ) CLASS HDBoundEdit
 
    LOCAL xValue := Eval( bSetGet ), nSpace

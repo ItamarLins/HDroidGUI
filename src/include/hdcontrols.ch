@@ -22,6 +22,15 @@
 #xcommand TIMEPICKER <o> [ TEXT <t> ] [ VALUE <v> ] [ ON CHANGE <b> ] ;
    => <o> := HDControl():New( "tim", <(o)>, <t>, NIL, <v>, <b> )
 
+#xcommand GET CHECKBOX <o> VAR <vari> [ TEXT <t> ] [ WHEN <w> ] [ VALID <v> ] ;
+   => <o> := HDBoundCheck():New( <(o)>, {|xValue, lWrite| Iif( xValue == NIL .AND. !hb_defaultValue( lWrite, .F. ), <vari>, <vari> := xValue ) }, <t>, <w>, <v> )
+
+#xcommand GET COMBOBOX <o> VAR <vari> ITEMS <a> [ WHEN <w> ] [ VALID <v> ] ;
+   => <o> := HDBoundSelect():New( "cmb", <(o)>, {|xValue, lWrite| Iif( xValue == NIL .AND. !hb_defaultValue( lWrite, .F. ), <vari>, <vari> := xValue ) }, <a>, <w>, <v> )
+
+#xcommand GET RADIOGROUP <o> VAR <vari> ITEMS <a> [ WHEN <w> ] [ VALID <v> ] ;
+   => <o> := HDBoundSelect():New( "rad", <(o)>, {|xValue, lWrite| Iif( xValue == NIL .AND. !hb_defaultValue( lWrite, .F. ), <vari>, <vari> := xValue ) }, <a>, <w>, <v> )
+
 #xcommand BEGIN TABS <o> ITEMS <a> [ VALUE <v> ] [ ON CHANGE <b> ] ;
    => <o> := HDControl():New( "tab", <(o)>, NIL, <a>, <v>, <b> ):Begin()
 

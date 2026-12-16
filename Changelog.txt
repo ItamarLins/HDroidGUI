@@ -1,4 +1,15 @@
 
+2026-12-16  ItamarLins <itamarlins@gmail.com>
+  * src/include/hdcontrols.ch
+  * src/prg/hdget.prg
+  * src/prg/hdwidget.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/CreateUI.kt
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/Harbour.kt
+  * demo/src/main/harbour/main.prg
+  * docs/controles-hdroidgui.md
+    * Added variable-bound GET CHECKBOX, COMBOBOX and RADIOGROUP with WHEN,
+      VALID, Refresh(), and a selection-controls example in the demo.
+
 2026-12-14 00:34 UTC-0300 ItamarLins <3923502+ItamarLins@users.noreply.github.com>
   * src/include/hdcontrols.ch
   * src/prg/hdget.prg

@@ -213,7 +213,9 @@ class Harbour(context: Context) {
                         "getrefresh" -> (view as? BoundGet)?.refresh(value)
                         "settxt" -> (view as? TextView)?.text = screen.renderer.text(value)
                         "setimg" -> (view as? ImageView)?.let { screen.renderer.image(it, value) }
-                        "setval" -> if (view is CompoundButton) view.isChecked = value == "1"
+                        "setval" -> if (view is CompoundButton) screen.renderer.withoutEvents(view) {
+                            view.isChecked = value == "1"
+                        }
                                     else screen.renderer.withoutEvents(view) { screen.renderer.setValue(view, value) }
                         "setsels" -> (view as? EditText)?.let {
                             value.toIntOrNull()?.let { position -> it.setSelection(position.coerceIn(0, it.length())) }

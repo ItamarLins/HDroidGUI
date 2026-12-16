@@ -344,9 +344,11 @@ METHOD ToArray( arr ) CLASS HDEdit
 CLASS HDCheckBox INHERIT HDWidget
 
    DATA lValue  INIT .F.
+   DATA bChange
 
    METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, lInit )
    METHOD Value( lValue ) SETGET
+   METHOD GetValue()
    METHOD ToArray( arr )
 
 ENDCLASS
@@ -372,6 +374,10 @@ METHOD Value( lValue ) CLASS HDCheckBox
 
    RETURN ( ::lValue := ( hd_calljava_s_s( "getval:" + ::objname + ":" ) == "1" ) )
 
+METHOD GetValue() CLASS HDCheckBox
+
+   RETURN ::Value()
+
 METHOD ToArray( arr ) CLASS HDCheckBox
 
    IF arr == Nil
@@ -381,6 +387,9 @@ METHOD ToArray( arr ) CLASS HDCheckBox
    Aadd( arr, "che:" + ::objname )
    IF ::lValue
       Aadd( arr, "v:1" )
+   ENDIF
+   IF HB_ISBLOCK( ::bChange )
+      Aadd( arr, "chg:1" )
    ENDIF
 
    RETURN ::Super:ToArray( arr )

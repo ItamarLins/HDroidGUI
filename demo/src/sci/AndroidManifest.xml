@@ -2,6 +2,8 @@
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <application android:networkSecurityConfig="@xml/sci_network_security">
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode_ui" />
         <activity android:name=".MainActivity" tools:node="remove" />
         <activity android:name=".SciActivity" android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden">

@@ -41,7 +41,7 @@ android {
 
 dependencies {
     implementation(project(":hdroidgui"))
-    add("sciImplementation", "com.journeyapps:zxing-android-embedded:4.3.0")
+    add("sciImplementation", "com.google.android.gms:play-services-code-scanner:16.1.0")
 }
 
 abstract class CompileDemo : Exec() {

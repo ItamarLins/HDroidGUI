@@ -1,11 +1,13 @@
 package su.harbour.hDroidGUI.demo
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import com.google.zxing.integration.android.IntentIntegrator
 import android.view.inputmethod.InputMethodManager
+import com.google.android.gms.common.moduleinstall.ModuleInstall
+import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import org.json.JSONArray
 import org.json.JSONException
 import su.harbour.hDroidGUI.HDActivity
@@ -61,39 +63,54 @@ class SciActivity : HDActivity() {
         }
     }
 
-    @Suppress("DEPRECATION")
     private fun openBarcodeScanner() {
         if (!packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
             call("SCISTOCKSTATUS", "Câmera indisponível. Digite o código de barras.")
             return
         }
-        try {
-            scanning = true
-            IntentIntegrator(this)
-                .setDesiredBarcodeFormats(IntentIntegrator.ONE_D_CODE_TYPES)
-                .setPrompt("Enquadre o código de barras do produto")
-                .setOrientationLocked(false)
-                .setBeepEnabled(false)
-                .initiateScan()
-        } catch (_: ActivityNotFoundException) {
-            scanning = false
-            call("SCISTOCKSTATUS", "Não foi possível abrir o leitor. Digite o código de barras.")
-        }
-    }
-
-    @Deprecated("Resultado da atividade do leitor de código de barras")
-    @Suppress("DEPRECATION")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        val result = IntentIntegrator.parseActivityResult(requestCode, resultCode, data) ?: return
-        scanning = false
-        val code = result.contents?.trim() ?: return
-        if (!isBarcode(code)) {
-            call("SCISTOCKSTATUS", "O código lido deve ter de 1 a 14 dígitos.")
-            return
-        }
-        call("SCISCANNEDCODE", code)
-        loadStock(SciWeb.Search(code, barcode = true))
+        scanning = true
+        val options = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(
+                Barcode.FORMAT_EAN_13,
+                Barcode.FORMAT_EAN_8,
+                Barcode.FORMAT_UPC_A,
+                Barcode.FORMAT_UPC_E,
+                Barcode.FORMAT_CODE_128,
+                Barcode.FORMAT_CODE_39,
+                Barcode.FORMAT_ITF,
+                Barcode.FORMAT_CODABAR
+            )
+            .enableAutoZoom()
+            .build()
+        val scanner = GmsBarcodeScanning.getClient(this, options)
+        call("SCISTOCKSTATUS", "Preparando o leitor Google…")
+        ModuleInstall.getClient(this)
+            .installModules(ModuleInstallRequest.newBuilder().addApi(scanner).build())
+            .addOnSuccessListener {
+                scanner.startScan()
+                    .addOnSuccessListener { barcode ->
+                        scanning = false
+                        val code = barcode.rawValue?.trim()
+                        if (code.isNullOrEmpty()) return@addOnSuccessListener
+                        if (!isBarcode(code)) {
+                            call("SCISTOCKSTATUS", "O código lido deve ter de 1 a 14 dígitos.")
+                            return@addOnSuccessListener
+                        }
+                        call("SCISCANNEDCODE", code)
+                        loadStock(SciWeb.Search(code, barcode = true))
+                    }
+                    .addOnCanceledListener {
+                        scanning = false
+                    }
+                    .addOnFailureListener { error ->
+                        scanning = false
+                        call("SCISTOCKSTATUS", "Falha no leitor Google: ${error.localizedMessage ?: error.javaClass.simpleName}")
+                    }
+            }
+            .addOnFailureListener { error ->
+                scanning = false
+                call("SCISTOCKSTATUS", "Falha ao preparar o leitor Google: ${error.localizedMessage ?: error.javaClass.simpleName}")
+            }
     }
 
     private fun isBarcode(code: String) = code.matches(Regex("[0-9]{1,14}"))

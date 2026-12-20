@@ -1,4 +1,22 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/prg/hdbrowse.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
+    Add opt-in incremental prefix search with a custom lookup callback.
+  * demo/src/dbf/harbour/browse_dbf.prg
+  * demo/src/rest/harbour/browse_rest.prg
+  * docs/controles-hdroidgui.md
+    Demonstrate and document browse search in DBF and REST.
+  * tests/browse_dbf_test.prg
+    Cover prefix, filtered and custom searches.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/prg/hdbrowse.prg
+    Fix DBF browse navigation, filtered refresh and row caching.
+    Use the header font when serializing the browse.
+  * tests/browse_dbf_test.prg
+    Cover navigation and filters with 6,000 DBF records.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
   * scripts/xml-to-prg.py
     Import HwGUI page and PageSheet structures into HDroidGUI tabs.
     Validate page numbering and report unsupported controls.

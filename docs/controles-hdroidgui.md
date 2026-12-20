@@ -179,3 +179,53 @@ não são importados.
 O exemplo `utils/designer/samples/test_bmp.xml` da HwGUI usa essa estrutura,
 mas contém também menu, browse, tree e calendário ainda não importados.
 O conversor informa a classe não suportada e interrompe a conversão.
+
+## Navegação de BROWSE com DBF
+
+`GoTo(n)` usa índices de linha a partir de 1. `Refresh()` reconstrói o
+filtro e procura preservar o registro corrente quando ele ainda pertence
+ao resultado. `RefreshRow(n)` invalida a linha em cache.
+
+Filtros por expressão Harbour percorrem o DBF para montar a lista de
+registros. Em bases grandes, essa operação pode custar tempo e memória,
+especialmente pela rede.
+
+Para executar o teste de navegação com DBFCDX no computador:
+
+```bash
+hbmk2 tests/browse_dbf_test.prg src/prg/hdbrowse.prg -o/tmp/test-browse
+/tmp/test-browse
+```
+
+## Busca incremental no BROWSE
+
+Ative antes de mostrar a tela, após criar o browse.
+
+```harbour
+oBrowse:EnableSearch( 2, NIL, "Buscar descrição..." )
+```
+
+O primeiro argumento é a coluna, contando a partir de 1. A busca padrão
+compara o início do texto sem diferenciar maiúsculas e minúsculas conforme
+a página de código Harbour. A primeira ocorrência é selecionada.
+Sem resultado, o registro corrente é preservado.
+
+A busca padrão percorre as linhas. Para DBFs grandes ou remotos, forneça um
+bloco que retorne a posição da linha ou zero quando não encontrar. O bloco
+recebe o browse e o prefixo em maiúsculas. Exemplo para um DBF sem filtro
+adicional, com a ordem ativa criada por `Upper(DESCRICAO)`.
+
+```harbour
+oBrowse:EnableSearch( 2, {|o, cPrefixo| BuscarProduto( cPrefixo ) }, "Buscar descrição..." )
+
+STATIC FUNCTION BuscarProduto( cPrefixo )
+   IF PRODUTOS->( dbSeek( cPrefixo ) )
+      RETURN PRODUTOS->( OrdKeyNo() )
+   ENDIF
+   RETURN 0
+```
+
+A posição retornada deve corresponder à linha exibida. Com filtro próprio
+do browse, converta a posição do índice para a linha filtrada. A busca é
+executada no fluxo da interface, após 250 ms sem digitação. Evite varreduras
+pela rede no bloco de busca.

@@ -1,5 +1,8 @@
 package su.harbour.hDroidGUI
 
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.EditText
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -55,6 +58,40 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
         }
         section.addView(row, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
     }
+    var selectedSearchRow = -1
+    if ("srch" in config) {
+        val search = EditText(screen).apply {
+            hint = this@browse.text(config["srch"].orEmpty())
+            isSingleLine = true
+        }
+        val runSearch = object : Runnable {
+            override fun run() {
+                val query = search.text.toString().trim()
+                if (query.isEmpty()) {
+                    selectedSearchRow = -1
+                    (list.adapter as? BaseAdapter)?.notifyDataSetChanged()
+                    return
+                }
+                if (!search.isShown || !commitGet()) return
+                val row = Harbour.call("CB_BROWSE", "src:$tag:$query").toIntOrNull() ?: 0
+                selectedSearchRow = if (row in 1..(list.adapter?.count ?: 0)) row - 1 else -1
+                (list.adapter as? BaseAdapter)?.notifyDataSetChanged()
+                if (selectedSearchRow >= 0) {
+                    list.setItemChecked(row - 1, true)
+                    list.setSelection(row - 1)
+                }
+            }
+        }
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                search.removeCallbacks(runSearch)
+                search.postDelayed(runSearch, 250)
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+        section.addView(search, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+    }
     labels("hd")
     section.addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
     labels("ft")
@@ -76,6 +113,13 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
                     font(cell, config["f"])
                     color(rowSettings["ct"].orEmpty())?.let(cell::setTextColor)
                     addView(cell, spacing(column))
+                }
+            }
+            if ("srch" in config) {
+                if (position == selectedSearchRow) row.setBackgroundColor(0xFF285780.toInt())
+                else {
+                    row.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                    rowSettings["stl"]?.let { applyStyle(row, it) }
                 }
             }
             val item = getItem(position)

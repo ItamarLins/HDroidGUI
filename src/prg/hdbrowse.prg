@@ -44,6 +44,12 @@ CLASS HDBrowse INHERIT HDWidget
 
    DATA bRowcount
    DATA bClick, bLong, bCheck
+   DATA lSearch INIT .F.
+   DATA nSearchColumn INIT 1
+   DATA bSearch, cSearchHint
+
+   METHOD EnableSearch( nColumn, bSearch, cHint )
+   METHOD Search( cText )
 
    METHOD New( cName, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bClick )
    METHOD AddColumn( oColumn )
@@ -65,6 +71,45 @@ METHOD New( cName, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bClick ) CL
    ::bClick   := bClick
 
    RETURN Self
+
+METHOD EnableSearch( nColumn, bSearch, cHint ) CLASS HDBrowse
+
+   ::lSearch := .T.
+   ::nSearchColumn := hb_defaultValue( nColumn, 1 )
+   ::bSearch := bSearch
+   ::cSearchHint := hb_defaultValue( cHint, "Buscar..." )
+   RETURN Self
+
+METHOD Search( cText ) CLASS HDBrowse
+
+   LOCAL n, nFound := 0, nOld := ::nCurrent, nCount := ::RowCount(), xValue
+   LOCAL cPrefix
+
+   IF !HB_ISCHAR( cText ) .OR. Empty( AllTrim( cText ) ) .OR. nCount == 0
+      RETURN 0
+   ENDIF
+   cPrefix := Upper( AllTrim( cText ) )
+   IF HB_ISBLOCK( ::bSearch )
+      nFound := Eval( ::bSearch, Self, cPrefix )
+   ELSEIF HB_ISNUMERIC( ::nSearchColumn ) .AND. ;
+      ::nSearchColumn >= 1 .AND. ::nSearchColumn <= Len( ::aColumns )
+      FOR n := 1 TO nCount
+         ::GoTo( n )
+         xValue := Eval( ::aColumns[::nSearchColumn]:block, Self, ::nSearchColumn )
+         IF Left( Upper( AllTrim( hb_ValToStr( xValue ) ) ), Len( cPrefix ) ) == cPrefix
+            nFound := n
+            EXIT
+         ENDIF
+      NEXT
+   ENDIF
+   IF !HB_ISNUMERIC( nFound ) .OR. nFound < 1 .OR. nFound > nCount
+      IF nOld >= 1 .AND. nOld <= nCount
+         ::GoTo( nOld )
+      ENDIF
+      RETURN 0
+   ENDIF
+   ::GoTo( nFound )
+   RETURN nFound
 
 METHOD AddColumn( oColumn ) CLASS HDBrowse
 
@@ -111,6 +156,9 @@ METHOD ToArray( arr ) CLASS HDBrowse
    ENDIF
 
    Aadd( arr, "brw:" + ::objname )
+   IF ::lSearch
+      Aadd( arr, "srch:" + hb_defaultValue( ::cSearchHint, "Buscar..." ) )
+   ENDIF
    IF !Empty( ::lHScroll )
       Aadd( arr, "hscroll:t" )
    ENDIF
@@ -160,8 +208,8 @@ METHOD ToArray( arr ) CLASS HDBrowse
       Aadd( arr, "ftct:" + Iif( Valtype(::FootTColor)=="C", ::FootTColor, hd_ColorN2C(::FootTColor) ) )
    ENDIF
    IF ::oFontHead != Nil
-      Aadd( arr, "hdf:" + Ltrim(Str(::oFont:typeface)) + "/" + ;
-            Ltrim(Str(::oFont:style)) + "/" + Ltrim(Str(::oFont:height)) )
+      Aadd( arr, "hdf:" + Ltrim(Str(::oFontHead:typeface)) + "/" + ;
+            Ltrim(Str(::oFontHead:style)) + "/" + Ltrim(Str(::oFontHead:height)) )
    ENDIF
 
    arr1 := {}
@@ -230,6 +278,7 @@ CLASS HDBrwDbf INHERIT HDBrowse
    METHOD Rebuild( xFilter )
    METHOD Refresh()
    METHOD RefreshRow( nRow )
+   METHOD Search( cText )
 
    METHOD ToArray( arr )
 
@@ -248,66 +297,62 @@ METHOD New( cName, cAlias, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bCl
 METHOD RowCount() CLASS HDBrwDbf
    RETURN ::nRecCount
 
+METHOD Search( cText ) CLASS HDBrwDbf
+
+   RETURN (::data)->( ::Super:Search( cText ) )
+
 METHOD GoTo( nRow ) CLASS HDBrwDbf
 
-   IF ::nRecno != (::data)->( Recno() )
-      (::data)->( dbGoTo( ::nRecno ) )
+   IF !HB_ISNUMERIC( nRow ) .OR. nRow < 1 .OR. nRow > ::nRecCount
+      RETURN 0
    ENDIF
-   IF nRow != ::nCurrent
-      IF ::lFilter
-         (::data)->( dbGoTo( ::aBuffer[nRow,3]) )
-      ELSE
-         (::data)->( dbSkip(nRow-::nCurrent) )
+   IF ::lFilter
+      (::data)->( dbGoTo( ::aBuffer[nRow,3] ) )
+   ELSE
+      IF (::data)->( Recno() ) != ::nRecno
+         (::data)->( dbGoTo( ::nRecno ) )
       ENDIF
-      ::nCurrent := nRow
-      ::nRecno := (::data)->( Recno() )
+      IF nRow != ::nCurrent
+         (::data)->( dbSkip( nRow - ::nCurrent ) )
+      ENDIF
    ENDIF
+   ::nCurrent := nRow
+   ::nRecno := (::data)->( Recno() )
 
    RETURN nRow
 
 METHOD GetRow( nRow, lUpd ) CLASS HDBrwDbf
 
-   LOCAL i, sRet, aRet := Array(Len(::aColumns))
+   LOCAL i, sRet
 
-   IF ::nBufSize > 0 .AND. ::aBuffer[1,1] <= nRow .AND. ::aBuffer[::nBufSize,1] >= nRow
-      FOR i := 1 TO ::nBufSize
-         IF ::aBuffer[i,1] == nRow
-            ::nBufCurr := i
-            EXIT
-         ELSEIF ::aBuffer[i,1] > nRow
-            AIns( ::aBuffer, i )
-            IF ::nBufSize < ::nBufMax
-               ::nBufSize ++
-            ENDIF
-            ::nBufCurr := i
-            lUpd := .T.
-            ::aBuffer[i] := { nRow, Nil }
-         ENDIF
-      NEXT
-      IF !Empty( lUpd )
-         //::GoTo( nRow )
-         ::aBuffer[::nBufCurr,2] := Nil
+   IF !HB_ISNUMERIC( nRow ) .OR. nRow < 1 .OR. nRow > ::nRecCount
+      RETURN "[]"
+   ENDIF
+   IF ::lFilter
+      IF Empty( lUpd ) .AND. ::aBuffer[nRow,2] != NIL
+         RETURN ::aBuffer[nRow,2]
       ENDIF
-   ELSE
-      //::GoTo( nRow )
+      RETURN ::aBuffer[nRow,2] := (::data)->( ::Super:GetRow( nRow ) )
+   ENDIF
+
+   FOR i := 1 TO ::nBufSize
+      IF ::aBuffer[i,1] == nRow
+         IF Empty( lUpd ) .AND. ::aBuffer[i,2] != NIL
+            RETURN ::aBuffer[i,2]
+         ENDIF
+         ::nBufCurr := i
+         EXIT
+      ENDIF
+   NEXT
+   IF i > ::nBufSize
+      ::nBufCurr := (::nBufCurr % ::nBufMax) + 1
       IF ::nBufSize < ::nBufMax
          ::nBufSize ++
-      ELSE
-         ADel( ::aBuffer, 1 )
-         ::aBuffer[::nBufMax] := { Nil,Nil }
       ENDIF
-      ::nBufCurr := ::nBufSize
-      ::aBuffer[::nBufCurr,1] := nRow
-      ::aBuffer[::nBufCurr,2] := Nil
    ENDIF
-
-   IF ::aBuffer[::nBufCurr,2] == Nil
-      sRet := ::aBuffer[::nBufCurr,2] := ::Super:GetRow( nRow )
-      //hd_wrlog( "getrow "+str(nRow)+" "+Str(::nBufCurr,3)+" "+sRet )
-   ELSE
-      sRet := ::aBuffer[::nBufCurr,2]
-      //hd_wrlog( "getrow buffer "+str(nRow)+" "+Str(::nBufCurr,3) +" "+sRet )
-   ENDIF
+   sRet := (::data)->( ::Super:GetRow( nRow ) )
+   ::aBuffer[::nBufCurr,1] := nRow
+   ::aBuffer[::nBufCurr,2] := sRet
 
    RETURN sRet
 
@@ -315,60 +360,59 @@ METHOD Rebuild( xFilter ) CLASS HDBrwDbf
 
    LOCAL block, arr, nArr := 0
 
-   ::lFilter := .T.
-   IF Valtype( xFilter ) == "A"
-   ELSEIF Valtype( xFilter ) == "C"
-      IF !Empty( ::aColumns )
-         dbSelectArea( ::data )
-         block := &( "{||" + xFilter + "}" )
-         arr := Array( 100 )
-         dbGoTop()
-         DO WHILE ! Eof()
-            IF Eval( block )
-               IF nArr == Len( arr )
-                  arr := ASize( arr, nArr+100 )
-               ENDIF
-               nArr ++
-               arr[nArr] := { nArr, ::CalcRow(), Recno() }
-            ENDIF
-            dbSkip(1)
-         ENDDO
-         IF nArr < Len( arr )
-            arr := ASize( arr, nArr )
+   ::xFilter := xFilter
+   ::nBufSize := ::nBufCurr := 0
+   ::lFilter := HB_ISCHAR( xFilter ) .AND. !Empty( xFilter )
+   IF ::lFilter
+      IF Empty( ::aColumns )
+         ::aBuffer := NIL
+         RETURN NIL
+      ENDIF
+      block := &( "{||" + xFilter + "}" )
+      arr := {}
+      (::data)->( dbGoTop() )
+      DO WHILE !(::data)->( Eof() )
+         IF (::data)->( Eval( block ) )
+            nArr ++
+            AAdd( arr, { nArr, NIL, (::data)->( Recno() ) } )
          ENDIF
-         ::aBuffer := arr
-         ::nBufSize := ::nBufMax := nArr
-
-         IF nArr > 0
-            (::data)->( dbGoTo( arr[1,3] ) )
-         ENDIF
-         ::nRecno := (::data)->( Recno() )
-         ::nRecCount := nArr
-      ELSE
-         ::aBuffer := Nil
-         ::xFilter := xFilter
+         (::data)->( dbSkip( 1 ) )
+      ENDDO
+      ::aBuffer := arr
+      ::nBufSize := ::nBufMax := ::nRecCount := nArr
+      IF nArr > 0
+         (::data)->( dbGoTo( arr[1,3] ) )
       ENDIF
    ELSE
-      ::lFilter := .F.
       ::nBufMax := BROWSE_BUFFER_SIZE
-      ::nBufSize := ::nBufCurr := 0
       ::aBuffer := Array( ::nBufMax, 2 )
       (::data)->( dbGoTop() )
-      ::nRecno := (::data)->( Recno() )
-      ::nRecCount := (::data)->( ordKeyCount() )
+      ::nRecCount := (::data)->( Iif( OrdNumber() == 0, RecCount(), OrdKeyCount() ) )
    ENDIF
+   ::nCurrent := Iif( ::nRecCount > 0, 1, 0 )
+   ::nRecno := (::data)->( Recno() )
 
-   RETURN Nil
+   RETURN NIL
 
 METHOD Refresh() CLASS HDBrwDbf
 
-   ::nRecCount := Iif( ::lFilter, Len( ::aBuffer ), (::data)->( ordKeyCount() ) )
+   LOCAL nRow := ::nCurrent, nRecord := ::nRecno, nFound
 
+   ::Rebuild( ::xFilter )
+   IF ::nRecCount > 0
+      IF ::lFilter
+         nFound := AScan( ::aBuffer, {|aRow| aRow[3] == nRecord } )
+         nRow := Iif( nFound > 0, nFound, 1 )
+      ELSE
+         nRow := Max( 1, Min( nRow, ::nRecCount ) )
+      ENDIF
+      ::GoTo( nRow )
+   ENDIF
    RETURN ::Super:Refresh()
 
 METHOD RefreshRow( nRow ) CLASS HDBrwDbf
 
-   ::GetRow( Iif( nRow==Nil, ::nCurrent, nRow ), .T. )
+   ::GetRow( Iif( nRow == NIL, ::nCurrent, nRow ), .T. )
    RETURN hd_calljava_s_v( "listrefr:" + ::objname + ":" )
 
 METHOD ToArray( arr ) CLASS HDBrwDbf

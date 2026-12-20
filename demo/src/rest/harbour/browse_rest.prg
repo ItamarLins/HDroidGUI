@@ -8,6 +8,7 @@ STATIC PROCEDURE DemoRestBrowse()
    BUTTON oLan TEXT "Permitir rede local" ON CLICK {|| hd_calljava_s_v( "app:lan:" ) }
    TEXTVIEW s_oRestStatus TEXT "Informe a URL e toque em Consultar."
    BROWSE s_oRestBrowse ARRAY {} SIZE -1, 260
+   s_oRestBrowse:EnableSearch( 2 )
    s_oRestBrowse:AddColumn( HDColumn():New( {|o| o:data[ o:nCurrent, 1 ] }, 68, "Código" ) )
    s_oRestBrowse:AddColumn( HDColumn():New( {|o| o:data[ o:nCurrent, 2 ] }, 0, "Descrição" ) )
    s_oRestBrowse:AddColumn( HDColumn():New( {|o| o:data[ o:nCurrent, 3 ] }, 82, "Preço" ) )

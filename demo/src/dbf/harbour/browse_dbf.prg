@@ -4,6 +4,7 @@ STATIC PROCEDURE DemoDbfBrowse()
 
    IF lDbReady
       BROWSE oDbBrowse DBF "DEMODBF" SIZE -1, 260
+      oDbBrowse:EnableSearch( 2 )
       oDbBrowse:AddColumn( HDColumn():New( {|| DEMODBF->CODIGO }, 68, "Código" ) )
       oDbBrowse:AddColumn( HDColumn():New( {|| AllTrim( DEMODBF->DESCRICAO ) }, 0, "Descrição" ) )
       oDbBrowse:AddColumn( HDColumn():New( ;

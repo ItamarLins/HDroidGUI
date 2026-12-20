@@ -32,6 +32,8 @@ internal class BoundGet(
         }
     }
 
+    fun isEditing(): Boolean = editing
+
     fun enableDatePicker() {
         inputType = android.text.InputType.TYPE_CLASS_TEXT
         enableHarbourDateMask()

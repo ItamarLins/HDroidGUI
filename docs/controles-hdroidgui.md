@@ -445,3 +445,17 @@ SET CENTURY OFF
 ```
 
 A configuração do EPOCH pertence à aplicação Harbour.
+
+### GET STEP e GROUPBOX
+
+```harbour
+LOCAL nQuantidade := 12, oQuantidade, oGrupo
+BEGIN GROUPBOX oGrupo CAPTION "Quantidade" SIZE -1, -2
+   GET STEP oQuantidade VAR nQuantidade STEP 1 MIN 0 MAX 999 ;
+      PICTURE "999" VALID {|n| n >= 0 }
+END GROUPBOX oGrupo
+```
+
+Os botões ajustam o valor pelo passo configurado e respeitam os limites.
+O GET executa `WHEN` e `VALID` e oferece `:Refresh()`.
+O GROUPBOX organiza os controles em um painel com título e borda.

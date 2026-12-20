@@ -14,6 +14,31 @@ CLASS HDBoundEdit INHERIT HDEdit
 
 ENDCLASS
 
+CLASS HDBoundStep INHERIT HDBoundEdit
+   DATA nStep, nMin, nMax
+   METHOD New( cName, bSetGet, cPicture, bWhen, bValid, nStep, nMin, nMax )
+   METHOD ToArray( arr )
+ENDCLASS
+
+METHOD New( cName, bSetGet, cPicture, bWhen, bValid, nStep, nMin, nMax ) CLASS HDBoundStep
+   ::nStep := hb_defaultValue( nStep, 1 )
+   ::nMin := nMin
+   ::nMax := nMax
+   ::Super:New( cName, bSetGet, cPicture, bWhen, bValid, NIL, NIL, NIL, .F., "decimal" )
+   RETURN Self
+
+METHOD ToArray( arr ) CLASS HDBoundStep
+   arr := ::Super:ToArray( arr )
+   arr[1] := "stp:" + ::objName
+   AAdd( arr, "step:" + hb_ntos( ::nStep ) )
+   IF HB_ISNUMERIC( ::nMin )
+      AAdd( arr, "min:" + hb_ntos( ::nMin ) )
+   ENDIF
+   IF HB_ISNUMERIC( ::nMax )
+      AAdd( arr, "max:" + hb_ntos( ::nMax ) )
+   ENDIF
+   RETURN arr
+
 CLASS HDBoundCheck INHERIT HDCheckBox
 
    DATA bSetGet, bWhen, bValid, xCommitted, xValue

@@ -31,6 +31,16 @@
 #xcommand GET RADIOGROUP <o> VAR <vari> ITEMS <a> [ WHEN <w> ] [ VALID <v> ] ;
    => <o> := HDBoundSelect():New( "rad", <(o)>, {|xValue, lWrite| Iif( xValue == NIL .AND. !hb_defaultValue( lWrite, .F. ), <vari>, <vari> := xValue ) }, <a>, <w>, <v> )
 
+#xcommand GET STEP <o> VAR <vari> [ STEP <nStep> ] [ MIN <nMin> ] [ MAX <nMax> ] ;
+   [ PICTURE <cPicture> ] [ WHEN <bWhen> ] [ VALID <bValid> ] ;
+   => <o> := HDBoundStep():New( <(o)>, {|xValue, lWrite| Iif( xValue == NIL .AND. !hb_defaultValue( lWrite, .F. ), <vari>, <vari> := xValue ) }, ;
+      <cPicture>, <bWhen>, <bValid>, <nStep>, <nMin>, <nMax> )
+
+#xcommand BEGIN GROUPBOX <o> CAPTION <cTitle> [ SIZE <w>, <h> ] ;
+   => <o> := HDPanel():New( <(o)>, <cTitle>, .F., <w>, <h>, NIL, NIL, NIL, NIL, .F., NIL )
+
+#xcommand END GROUPBOX <o> => <o>:oDefaultParent := <o>:oParent
+
 #xcommand BEGIN TABS <o> ITEMS <a> [ VALUE <v> ] [ ON CHANGE <b> ] ;
    => <o> := HDControl():New( "tab", <(o)>, NIL, <a>, <v>, <b> ):Begin()
 

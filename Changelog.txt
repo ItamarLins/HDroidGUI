@@ -1,4 +1,16 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/include/hdcontrols.ch
+  * src/prg/hdget.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BoundStep.kt
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BoundGet.kt
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/CreateUI.kt
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/Harbour.kt
+    Add bound numeric GET STEP with limits and validation. Add GROUPBOX syntax.
+  * demo/src/main/harbour/main.prg
+  * docs/controles-hdroidgui.md
+    Demonstrate the new controls.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
   * src/prg/hdlocale.prg
   * src/prg/hdget.prg
   * src/prg/hdbrowse.prg

@@ -194,6 +194,7 @@ internal class CreateUI(internal val screen: HDActivity) {
                     event.action == KeyEvent.ACTION_DOWN && Harbour.call("EVENT_KEYDOWN", "$tag:$code") == "1"
                 }
             }
+            "stp" -> BoundStep(screen, tag, gets, p)
             "che" -> CheckBox(screen).apply {
                 isChecked = p["v"] == "1"
                 if ("chg" in p) setOnCheckedChangeListener { view, _ -> changed(view, tag) }
@@ -256,6 +257,7 @@ internal class CreateUI(internal val screen: HDActivity) {
         val dimensions = when {
             kind == "tre" && "h" !in p -> p + ("h" to "240")
             kind == "brw" && "h" !in p -> p + ("h" to "240")
+            kind == "stp" && "w" !in p -> p + ("w" to "200")
             kind == "own" && "w" !in p -> p + ("w" to "-2")
             else -> p
         }

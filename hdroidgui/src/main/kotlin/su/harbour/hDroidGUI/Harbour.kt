@@ -212,7 +212,10 @@ class Harbour(context: Context) {
                 else -> {
                     val view = findWidget(tag) ?: return
                     when (parts[0]) {
-                        "getrefresh" -> (view as? BoundGet)?.refresh(value)
+                        "getrefresh" -> when (view) {
+                            is BoundGet -> view.refresh(value)
+                            is BoundStep -> view.field.refresh(value)
+                        }
                         "setdrawer" -> (view as? CreateUI.DrawerHost)?.setOpen(value == "1")
                         "setauto" -> (view as? CreateUI.SidePanel)?.setAutoCollapse(value == "1")
                         "setcollapse" -> (view as? CreateUI.SidePanel)?.applyCollapsed(value == "1")

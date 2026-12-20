@@ -80,7 +80,8 @@ STATIC PROCEDURE DemoGet()
    LOCAL cNome := "Produto demo", cCodigo := "123456", nPreco := 15.90
    LOCAL lEditar := .F., lAtivo := .F., nStatus := 1, nVisibilidade := 1
    LOCAL oNome, oCodigo, oPreco, oAtivo, oStatus, oVisibilidade
-   LOCAL oPermitir, oRefresh, oMostrar, oInfo
+   LOCAL oPermitir, oRefresh, oMostrar, oInfo, oGrupo, oQuantidade
+   LOCAL nQuantidade := 12
 
    GET oNome VAR cNome HINT "Nome" PICTURE "@!" ;
       VALID {|cValor| DemoGetValid( !Empty( cValor ), oInfo, "Informe o nome." ) }
@@ -94,17 +95,23 @@ STATIC PROCEDURE DemoGet()
    GET COMBOBOX oStatus VAR nStatus ITEMS { "Rascunho", "Liberado", "Bloqueado" } ;
       WHEN {|| DemoGetValid( lEditar, oInfo, "Toque em Liberar código para editar." ) } ;
       VALID {|nValor| DemoGetValid( nValor > 1, oInfo, "Escolha um status diferente de Rascunho." ) }
-   GET RADIOGROUP oVisibilidade VAR nVisibilidade ITEMS { "Público", "Privado" } ;
-      VALID {|nValor| DemoGetValid( nValor >= 1 .AND. nValor <= 2, oInfo, "Selecione uma visibilidade válida." ) }
+   BEGIN GROUPBOX oGrupo CAPTION "Quantidade e visibilidade" SIZE -1, -2
+      GET STEP oQuantidade VAR nQuantidade STEP 1 MIN 0 MAX 999 PICTURE "999" ;
+         VALID {|nValor| DemoGetValid( nValor >= 0 .AND. nValor <= 999, oInfo, "Quantidade inválida." ) }
+      GET RADIOGROUP oVisibilidade VAR nVisibilidade ITEMS { "Público", "Privado" } ;
+         VALID {|nValor| DemoGetValid( nValor >= 1 .AND. nValor <= 2, oInfo, "Selecione uma visibilidade válida." ) }
+   END GROUPBOX oGrupo
    BUTTON oPermitir TEXT "Liberar código" ON CLICK {|| lEditar := .T., oInfo:SetText( "Código liberado." ) }
    BUTTON oRefresh TEXT "Alterar variáveis e atualizar" ON CLICK {|| cNome := "Novo produto", ;
       cCodigo := "987654", nPreco := 29.75, lAtivo := .T., nStatus := 2, ;
       nVisibilidade := 1, oNome:Refresh(), oCodigo:Refresh(), oPreco:Refresh(), ;
+      nQuantidade := 20, oQuantidade:Refresh(), ;
       oAtivo:Refresh(), oStatus:Refresh(), oVisibilidade:Refresh() }
    BUTTON oMostrar TEXT "Mostrar valores" ON CLICK {|| oInfo:SetText( cNome + " · " + cCodigo + ;
       " · R$ " + AllTrim( Transform( nPreco, "@E 999,999.99" ) ) + ;
       " · Ativo: " + Iif( lAtivo, "Sim", "Não" ) + " · Status: " + ;
-      hb_ntos( nStatus ) + " · Visibilidade: " + hb_ntos( nVisibilidade ) ) }
+      hb_ntos( nStatus ) + " · Visibilidade: " + hb_ntos( nVisibilidade ) + ;
+      " · Quantidade: " + hb_ntos( nQuantidade ) ) }
    TEXTVIEW oInfo TEXT "GET de texto, checkbox, combo e radiogrupo: teste WHEN, VALID e Refresh()."
 
    RETURN

@@ -1,4 +1,42 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/prg/hdbrowse.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
+  * hdroidgui/src/main/res/drawable/hd_action_save.xml
+  * demo/src/dbf/harbour/browse_dbf.prg
+    Display logical Browse columns as themed checkboxes and save edits through validation.
+    Reduce the save icon stroke width to 0.8 for better readability.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
+  * demo/src/dbf/harbour/browse_dbf.prg
+    Adapt bundled Browse action icons to the Android theme.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/include/hdroidgui.ch
+  * src/prg/hdbrowse.prg
+  * src/prg/hdmain.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
+  * demo/src/dbf/harbour/browse_dbf.prg
+    Connect Browse column insertion, header clicks, key events and item lists.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/include/hdcontrols.ch
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/CreateUI.kt
+  * docs/controles-hdroidgui.md
+    Add horizontal and two-axis scrolling for Android layouts.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/include/hdcontrols.ch
+  * src/prg/hdget.prg
+  * src/prg/hdwidget.prg
+  * src/prg/hdcontrols.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/CreateUI.kt
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BoundGet.kt
+  * demo/src/main/harbour/main.prg
+  * docs/controles-hdroidgui.md
+    Add HwGUI-style declarations for common controls while retaining Android layouts and existing commands.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
   * src/include/hdcontrols.ch
   * src/prg/hdget.prg
     Support HwGUI-style GET UPDOWN and GET DATESELECT commands.

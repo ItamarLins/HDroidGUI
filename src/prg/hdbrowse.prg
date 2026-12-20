@@ -14,6 +14,7 @@ CLASS HDColumn INHERIT HDGUIObject
    DATA nAlign, nHeadAlign
    DATA lEditable INIT .F.
    DATA bWhen, bValid, bColorBlock, aBitmaps, cPicture
+   DATA bKeyDown, bHeadClick, aList, cType, nDec
 
    METHOD New( block, nWidth, cHeader, cFooter, nAlign, nHeadAlign )
 
@@ -39,14 +40,15 @@ ENDCLASS
 METHOD New( cHeading, bValue, cType, nLength, nDec, lEditable, nHead, nLine, ;
       cPicture, bValid, bKeyDown, bWhen, aItem, bColorBlock, bHeadClick ) CLASS HColumn
 
-   HB_SYMBOL_UNUSED( cType )
-   HB_SYMBOL_UNUSED( nDec )
+   ::cType := cType
+   ::nDec := nDec
    ::cPicture := cPicture
-   HB_SYMBOL_UNUSED( bKeyDown )
-   HB_SYMBOL_UNUSED( aItem )
-   HB_SYMBOL_UNUSED( bHeadClick )
+   ::bKeyDown := bKeyDown
+   ::aList := aItem
+   ::bHeadClick := bHeadClick
    ::Super:New( bValue, Iif( HB_ISNUMERIC( nLength ), nLength * 8, 0 ), cHeading, NIL, nLine, nHead )
    ::lEditable := lEditable
+   ::lBool := Upper( hb_defaultValue( cType, "" ) ) == "L"
    ::bWhen := bWhen
    ::bValid := bValid
    ::bColorBlock := bColorBlock
@@ -86,6 +88,7 @@ CLASS HDBrowse INHERIT HDWidget
 
    METHOD New( cName, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bClick )
    METHOD AddColumn( oColumn )
+   METHOD InsColumn( oColumn, nPos )
    METHOD GoTo( nRow )
    METHOD RowCount()
    METHOD CalcRow()
@@ -153,6 +156,10 @@ STATIC FUNCTION BrowseDisplayValue( oCol, xValue )
    ENDIF
    IF !Empty( oCol:cPicture )
       RETURN AllTrim( Transform( xValue, oCol:cPicture ) )
+   ENDIF
+   IF HB_ISNUMERIC( xValue ) .AND. HB_ISNUMERIC( oCol:nDec ) .AND. oCol:nDec >= 0 .AND. oCol:nDec <= 15
+      xValue := AllTrim( Str( xValue, Max( 20, oCol:nDec + 3 ), oCol:nDec ) )
+      RETURN Iif( hd_IsPortuguese(), StrTran( xValue, ".", "," ), xValue )
    ENDIF
    IF HB_ISNUMERIC( xValue ) .AND. hd_IsPortuguese()
       RETURN AllTrim( Transform( xValue, "@E" ) )
@@ -326,6 +333,15 @@ METHOD AddColumn( oColumn ) CLASS HDBrowse
 
    RETURN oColumn
 
+METHOD InsColumn( oColumn, nPos ) CLASS HDBrowse
+   IF !HB_ISNUMERIC( nPos ) .OR. nPos < 1 .OR. nPos > Len( ::aColumns ) + 1
+      RETURN NIL
+   ENDIF
+   ASize( ::aColumns, Len( ::aColumns ) + 1 )
+   AIns( ::aColumns, nPos )
+   ::aColumns[nPos] := oColumn
+   RETURN oColumn
+
 METHOD GoTo( nRow ) CLASS HDBrowse
 
    ::nCurrent := nRow
@@ -453,6 +469,12 @@ METHOD ToArray( arr ) CLASS HDBrowse
       ENDIF
       IF ::aColumns[i]:lBool
          Aadd( arr2, "bool:1" )
+      ENDIF
+      IF HB_ISBLOCK( ::aColumns[i]:bKeyDown )
+         AAdd( arr2, "key:1" )
+      ENDIF
+      IF HB_ISBLOCK( ::aColumns[i]:bHeadClick )
+         AAdd( arr2, "hclick:1" )
       ENDIF
       IF !Empty( ::aColumns[i]:cHead )
          Aadd( arr2, "hd:"+::aColumns[i]:cHead )
@@ -675,3 +697,15 @@ METHOD ToArray( arr ) CLASS HDBrwDbf
       ::Rebuild( ::xFilter )
    ENDIF
    RETURN ::Super:ToArray( arr )
+
+FUNCTION HDCompatInsertColumn( oBrowse, oColumn, nPos, xBitmap )
+   IF HB_ISCHAR( xBitmap )
+      oColumn:aBitmaps := { { {|value, selected| .T. }, xBitmap } }
+   ENDIF
+   RETURN oBrowse:InsColumn( oColumn, nPos )
+
+FUNCTION HDCompatArrayBrowse( name, w, h, font, click, right, pos )
+   LOCAL o := HDBrwArray():New( name, {}, w, h, NIL, NIL, font, .T., click )
+   o:bRClick := right
+   o:bPosChange := pos
+   RETURN o

@@ -273,6 +273,19 @@
     <oBrw>:AddColumn( HColumn():New( <cHeader>,<block>,<cType>,<nLen>,<nDec>,<.lEdit.>, ;
        <nJusHead>,<nJusLine>,<cPict>,<{bValid}>,<{bKeyDown}>,<{bWhen}>,<aItem>,<{bClrBlck}>,<{bHeadClick}> ) )
 
+/* HwGUI insertion uses the same column definition as ADD COLUMN. */
+#xcommand INSERT COLUMN <block> TO <oBrw> ;
+   [ HEADER <header> ] [ TYPE <type> ] [ LENGTH <len> ] [ DEC <dec> ] [<edit: EDITABLE>] ;
+   [ JUSTIFY HEAD <head> ] [ JUSTIFY LINE <line> ] [ PICTURE <pic> ] ;
+   [ VALID <valid> ] [ ON KEYDOWN <key> ] [ WHEN <when> ] [ ITEMS <items> ] ;
+   [ BITMAP <bitmap> ] [ COLORBLOCK <colors> ] INTO <pos> ;
+   => HDCompatInsertColumn( <oBrw>, HColumn():New( <header>, <block>, <type>, <len>, <dec>, <.edit.>, ;
+      <head>, <line>, <pic>, <{valid}>, <{key}>, <{when}>, <items>, <{colors}>, NIL ), <pos>, <bitmap> )
+
+#xcommand @ <x>,<y> BROWSE <oBrw> ARRAY [ SIZE <w>,<h> ] [ FONT <font> ] ;
+   [ ON CLICK <click> ] [ ON RIGHTCLICK <right> ] [ ON POSCHANGE <pos> ] ;
+   => <oBrw> := HDCompatArrayBrowse( <(oBrw)>, <w>, <h>, <font>, <click>, <right>, <pos> )
+
 #xcommand SET TIMER <oTimer>  ;
              VALUE <value> ACTION <bAction> ;
           => ;

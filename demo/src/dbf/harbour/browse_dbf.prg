@@ -21,14 +21,15 @@ STATIC PROCEDURE DemoDbfBrowse()
          COLORBLOCK {|o,n,c| { 0xE0E0E0, Iif( n == 2, 0x403020, 0x303030 ), 0xFFFFFF, 0x805020 } }
       ADD COLUMN FieldBlock( "PRECO" ) TO oDbBrowse HEADER "Preço" LENGTH 10 ;
          EDITABLE JUSTIFY LINE DT_RIGHT JUSTIFY HEAD DT_CENTER ;
-         VALID {|x| x >= 0 }
-      ADD COLUMN {|| DEMODBF->PRECO } TO oDbBrowse HEADER "Estado" LENGTH 6
+         VALID {|x| x >= 0 } ;
+         BHEADCLICK {|o,nCol| hd_MsgInfo( "Coluna " + hb_ntos( nCol ) ) }
+      ADD COLUMN {|| DEMODBF->PRECO } TO oDbBrowse HEADER "Estado" LENGTH 9
       oDbBrowse:aColumns[4]:aBitmaps := { { {|v| v > 0 }, "$$hd_action_save" }, ;
          { {|v| v <= 0 }, "$$hd_action_delete" } }
       ADD COLUMN FieldBlock( "VALIDADE" ) TO oDbBrowse HEADER "Validade" LENGTH 12 ;
          EDITABLE JUSTIFY LINE DT_CENTER JUSTIFY HEAD DT_CENTER ;
          VALID {|x| Empty( x ) .OR. x >= SToD( "20200101" ) }
-      ADD COLUMN FieldBlock( "ATIVO" ) TO oDbBrowse HEADER "Ativo" LENGTH 6 ;
+      ADD COLUMN FieldBlock( "ATIVO" ) TO oDbBrowse HEADER "Ativo" TYPE "L" LENGTH 6 ;
          EDITABLE JUSTIFY LINE DT_CENTER JUSTIFY HEAD DT_CENTER
       oDbBrowse:aColumns[3]:cPicture := "@E 999,999.99"
    ELSE

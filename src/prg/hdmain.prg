@@ -98,6 +98,30 @@ FUNCTION cb_Browse( cCmd )
       ELSEIF sq == "sty"
          sq := Substr( cCmd, nPos+1 )
          RETURN oItem:CellStyles( Val( hb_TokenGet( sq, 1, ":" ) ) + 1, hb_TokenGet( sq, 2, ":" ) == "1" )
+      ELSEIF sq == "hdr" .OR. sq == "opt" .OR. sq == "key"
+         sq := Substr( cCmd, nPos+1 )
+         nRow := Val( hb_TokenGet( sq, 1, ":" ) )
+         i := Val( hb_TokenGet( sq, 2, ":" ) )
+         IF sq == NIL .OR. i < 1 .OR. i > Len( oItem:aColumns )
+            RETURN ""
+         ENDIF
+         IF Left( cCmd, 3 ) == "hdr"
+            IF HB_ISBLOCK( oItem:aColumns[i]:bHeadClick )
+               Eval( oItem:aColumns[i]:bHeadClick, oItem, i, 0, 0 )
+            ENDIF
+            RETURN "1"
+         ENDIF
+         IF nRow < 1 .OR. nRow > oItem:RowCount()
+            RETURN ""
+         ENDIF
+         oItem:GoTo( nRow )
+         IF Left( cCmd, 3 ) == "opt"
+            RETURN hb_jsonEncode( hb_defaultValue( oItem:aColumns[i]:aList, {} ) )
+         ENDIF
+         IF HB_ISBLOCK( oItem:aColumns[i]:bKeyDown )
+            RETURN Iif( Eval( oItem:aColumns[i]:bKeyDown, oItem, Val( hb_TokenGet( sq, 3, ":" ) ), i ) == .T., "1", "0" )
+         ENDIF
+         RETURN "0"
       ELSEIF sq == "edi"
          sq := Substr( cCmd, nPos+1 )
          RETURN oItem:EditInfo( Val( hb_TokenGet( sq, 1, ":" ) ), Val( hb_TokenGet( sq, 2, ":" ) ) )

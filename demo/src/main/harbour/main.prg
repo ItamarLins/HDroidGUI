@@ -9,7 +9,7 @@ FUNCTION HDroidMain( lFirst )
    LOCAL oWindow, oRoot, oScroll, oForm, oTabs, oPage, oDetails, oAbout
    LOCAL oEmail, oStatus, oCombo, oSwitch, oRadio, oSlider, oProgress, oDate, oTime, oButton
 
-   LOCAL oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage, oSidePage, oDrawerPage, oTreePage
+   LOCAL oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage, oSidePage, oDrawerPage, oTreePage, oScrollPage
 
    HB_SYMBOL_UNUSED( lFirst )
 
@@ -19,7 +19,7 @@ FUNCTION HDroidMain( lFirst )
          BEGIN LAYOUT oForm
             SET oForm PADDING LEFT 16 TOP 12 RIGHT 16 BOTTOM 16
             TEXTVIEW oStatus TEXT "Harbour no Android"
-            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "Lateral", "Menu", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "TreeView", "Sobre" } VALUE 1
+            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "Lateral", "Menu", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "TreeView", "Rolagem", "Sobre" } VALUE 1
                BEGIN LAYOUT oPage
                   EDITBOX oEmail HINT "E-mail" INPUTTYPE "email"
                   COMBOBOX oCombo ITEMS { "Primeiro item", "Segundo item" } VALUE 1 ;
@@ -65,6 +65,9 @@ FUNCTION HDroidMain( lFirst )
                BEGIN LAYOUT oTreePage
                   DemoTree()
                END LAYOUT oTreePage
+               BEGIN LAYOUT oScrollPage
+                  DemoScrollAxes()
+               END LAYOUT oScrollPage
                BEGIN LAYOUT oDetails
                   TEXTVIEW oAbout TEXT "Interface Kotlin com Harbour 3.2.0"
                END LAYOUT oDetails
@@ -90,13 +93,13 @@ STATIC PROCEDURE DemoGet()
       VALID {|cValor| DemoGetValid( Len( AllTrim( cValor ) ) == 6, oInfo, "Informe seis dígitos." ) }
    GET oPreco VAR nPreco HINT "Preço" PICTURE "@E 999,999.99" ;
       VALID {|nValor| DemoGetValid( nValor > 0, oInfo, "O preço deve ser maior que zero." ) }
-   GET CHECKBOX oAtivo VAR lAtivo TEXT "Produto ativo" ;
+   @ 0,0 GET CHECKBOX oAtivo VAR lAtivo CAPTION "Produto ativo" ;
       WHEN {|| DemoGetValid( lEditar, oInfo, "Toque em Liberar código para editar." ) }
-   GET COMBOBOX oStatus VAR nStatus ITEMS { "Rascunho", "Liberado", "Bloqueado" } ;
+   @ 0,0 GET COMBOBOX oStatus VAR nStatus ITEMS { "Rascunho", "Liberado", "Bloqueado" } ;
       WHEN {|| DemoGetValid( lEditar, oInfo, "Toque em Liberar código para editar." ) } ;
       VALID {|nValor| DemoGetValid( nValor > 1, oInfo, "Escolha um status diferente de Rascunho." ) }
    BEGIN GROUPBOX oGrupo CAPTION "Quantidade e visibilidade" SIZE -1, -2
-      GET STEP oQuantidade VAR nQuantidade STEP 1 MIN 0 MAX 999 PICTURE "999" ;
+      @ 0,0 GET UPDOWN oQuantidade VAR nQuantidade RANGE 0,999 ;
          VALID {|nValor| DemoGetValid( nValor >= 0 .AND. nValor <= 999, oInfo, "Quantidade inválida." ) }
       GET RADIOGROUP oVisibilidade VAR nVisibilidade ITEMS { "Público", "Privado" } ;
          VALID {|nValor| DemoGetValid( nValor >= 1 .AND. nValor <= 2, oInfo, "Selecione uma visibilidade válida." ) }
@@ -222,4 +225,20 @@ STATIC PROCEDURE DemoTree()
    INSERT NODE "Segundo" TO oTree ON CLICK {|| oInfo:SetText( "Segundo" ) }
    INSERT NODE oThird CAPTION "Terceiro" TO oTree ON CLICK {|| oInfo:SetText( "Terceiro" ) }
    INSERT NODE "Filho" TO oThird ON CLICK {|| oInfo:SetText( "Filho" ) }
+   RETURN
+
+STATIC PROCEDURE DemoScrollAxes()
+   LOCAL oScroll, oGrid, oRow, nRow, nCol
+   BEGIN SCROLL oScroll BOTH
+      oScroll:nHeight := 320
+      BEGIN LAYOUT oGrid SIZE -2,-2
+         FOR nRow := 1 TO 12
+            oRow := HDLayout():New( "", .T., -2, 44 )
+            FOR nCol := 1 TO 5
+               @ 0,0 SAY "Linha " + hb_ntos( nRow ) + " / " + hb_ntos( nCol ) SIZE 145,40
+            NEXT
+            oRow:oDefaultParent := oRow:oParent
+         NEXT
+      END LAYOUT oGrid
+   END SCROLL oScroll
    RETURN

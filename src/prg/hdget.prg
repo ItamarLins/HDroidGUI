@@ -53,7 +53,7 @@ ENDCLASS
 
 CLASS HDBoundSelect INHERIT HDControl
 
-   DATA bSetGet, bWhen, bValid, xCommitted
+   DATA bSetGet, bWhen, bValid, xCommitted, bAfterChange, aCompatOptions
 
    METHOD New( cKind, cName, bSetGet, aOptions, bWhen, bValid )
    METHOD SetValue( xValue )
@@ -169,6 +169,9 @@ METHOD CommitChange( xValue ) CLASS HDBoundSelect
 
    ::xValue := xValue
    ::xCommitted := xValue
+   IF HB_ISBLOCK( ::bAfterChange )
+      Eval( ::bAfterChange, Self, xValue )
+   ENDIF
 
    RETURN .T.
 
@@ -385,3 +388,149 @@ FUNCTION event_Get( cJson )
    ENDIF
 
    RETURN hb_jsonEncode( { .T., oGet:FormatValue( Eval( oGet:bSetGet ) ) } )
+
+/* Compatibility adapters for HwGUI declarations. */
+FUNCTION HDCompatSize( o, w, h, color, back, font )
+   IF w != NIL
+      o:nWidth := w
+      o:nHeight := h
+   ENDIF
+   IF color != NIL
+      o:tColor := color
+   ENDIF
+   IF back != NIL
+      o:bColor := back
+   ENDIF
+   IF font != NIL
+      o:oFont := font
+   ENDIF
+   RETURN o
+
+FUNCTION HDCompatEdit( caption, w, h, color, back, font, pic, key, change, pass )
+   LOCAL o, cValue := hb_defaultValue( caption, "" )
+   IF !Empty( pic )
+      o := HDBoundEdit():New( "", {|v,wr| Iif(v == NIL .AND. !hb_defaultValue(wr,.F.), cValue, cValue := v)}, ;
+         pic, NIL, NIL, NIL, w, h, pass )
+      o:bKeyDown := key
+   ELSE
+      o := HDEdit():New( "", caption, w, h, color, back, font, NIL, pass, key )
+   ENDIF
+   o:tColor := color
+   o:bColor := back
+   o:oFont := font
+   o:bChange := change
+   RETURN o
+
+FUNCTION HDCompatCheck( caption, init, w, h, color, back, font, click )
+   LOCAL o := HDCheckBox():New( "", caption, w, h, color, back, font, init )
+   IF HB_ISBLOCK( click )
+      o:bChange := click
+   ENDIF
+   RETURN o
+
+FUNCTION HDCompatSelect( kind, block, items, when, valid, change, w, h, color, back )
+   LOCAL o := HDBoundSelect():New( kind, "", block, items, when, valid )
+   IF HB_ISBLOCK( change )
+      o:bAfterChange := change
+   ENDIF
+   RETURN HDCompatSize( o, w, h, color, back )
+
+FUNCTION HDCompatTab( items, w, h, color, back, font, change )
+   LOCAL o := HDControl():New( "tab", "", NIL, items, 1, change )
+   RETURN HDCompatSize( o, w, h, color, back, font )
+
+FUNCTION HDCompatPage( oTab, caption )
+   LOCAL o
+   HB_SYMBOL_UNUSED( caption )
+   oTab:oDefaultParent := oTab
+   o := HDLayout():New( "", .F. )
+   RETURN o
+
+FUNCTION HDCompatEndPage( oTab )
+   oTab:oDefaultParent := oTab:oParent
+   RETURN NIL
+
+FUNCTION HDCompatOwner( caption, bitmap, tip, w, h, enabled, click, styles, back )
+   LOCAL o := HDOwnerButton():New( "", caption, bitmap, tip, w, h, enabled, click )
+   IF Len( styles ) > 0 .AND. styles[1] != NIL
+      o:oStyle := styles
+   ENDIF
+   o:bColor := back
+   RETURN o
+
+STATIC FUNCTION HDCompatRadioState( oNew, lSet )
+   STATIC oCurrent
+   IF lSet
+      oCurrent := oNew
+   ENDIF
+   RETURN oCurrent
+
+FUNCTION HDCompatRadio( block, w, h )
+   LOCAL o := HDBoundSelect():New( "rad", "", block, {}, NIL, NIL )
+   HDCompatSize( o, w, h )
+   o:aCompatOptions := {}
+   o:bAfterChange := {|group, n| HDCompatRadioClick(group, n)}
+   HDCompatRadioState( o, .T. )
+   RETURN o
+
+CLASS HDCompatRadioOption
+   DATA cCaption, bClick, nIndex
+ENDCLASS
+
+FUNCTION HDCompatRadioItem( caption, click )
+   LOCAL o := HDCompatRadioState(), item := HDCompatRadioOption()
+   item:cCaption := caption
+   item:bClick := click
+   IF o != NIL
+      AAdd( o:aOptions, caption )
+      item:nIndex := Len( o:aOptions )
+      AAdd( o:aCompatOptions, item )
+   ENDIF
+   RETURN item
+
+STATIC FUNCTION HDCompatRadioClick( group, n )
+   IF n >= 1 .AND. n <= Len( group:aCompatOptions )
+      IF HB_ISBLOCK( group:aCompatOptions[n]:bClick )
+         Eval( group:aCompatOptions[n]:bClick, group:aCompatOptions[n], n )
+      ENDIF
+   ENDIF
+   RETURN NIL
+
+FUNCTION HDCompatRadioEnd( selected )
+   LOCAL o := HDCompatRadioState()
+   IF o != NIL .AND. selected != NIL
+      o:xValue := selected
+      o:xCommitted := selected
+   ENDIF
+   HDCompatRadioState( NIL, .T. )
+   RETURN NIL
+
+FUNCTION HDCompatRange( kind, low, high, init, change, w, h )
+   LOCAL o := HDControl():New( kind, "", NIL, NIL, hb_defaultValue( init, hb_defaultValue(low,0) ), change, hb_defaultValue( high, 100 ) )
+   o:nMinimum := hb_defaultValue( low, 0 )
+   RETURN HDCompatSize( o, w, h )
+
+FUNCTION HDCompatDate( dateValue, change, w, h, color, back, font )
+   LOCAL dValue := hb_defaultValue( dateValue, Date() )
+   LOCAL o := HDBoundEdit():New( "", {|v,wr| Iif(v == NIL .AND. !hb_defaultValue(wr,.F.), dValue, dValue := v)}, ;
+      NIL, NIL, NIL, NIL, w, h, .F., "date" )
+   o:tColor := color
+   o:bColor := back
+   o:oFont := font
+   o:bChange := change
+   RETURN o
+
+FUNCTION HDCompatStep( init, low, high, w, h )
+   LOCAL nValue := init
+   RETURN HDBoundStep():New( "", {|v,wr| Iif(v == NIL .AND. !hb_defaultValue(wr,.F.), nValue, nValue := v)}, ;
+      NIL, NIL, NIL, 1, low, high, w, h )
+
+FUNCTION HDCompatBoundEdit( block, pic, when, valid, w, h, pass, color, back, font, key, change, maxlen, input )
+   LOCAL o := HDBoundEdit():New( "", block, pic, when, valid, NIL, w, h, pass, input )
+   o:tColor := color
+   o:bColor := back
+   o:oFont := font
+   o:bKeyDown := key
+   o:bChange := change
+   o:nMaxLength := maxlen
+   RETURN o

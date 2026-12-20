@@ -53,7 +53,7 @@ internal class BoundGet(
         }
     }
 
-    fun enableFormNavigation() {
+    fun enableFormNavigation(customKey: Boolean = false) {
         imeOptions = EditorInfo.IME_ACTION_NEXT
         setOnEditorActionListener { _, action, event ->
             if (event == null && action in setOf(EditorInfo.IME_ACTION_NEXT, EditorInfo.IME_ACTION_DONE)) {
@@ -62,6 +62,10 @@ internal class BoundGet(
             } else false
         }
         setOnKeyListener { _, code, event ->
+            if (customKey && event.action == KeyEvent.ACTION_DOWN &&
+                Harbour.call("EVENT_KEYDOWN", "$name:$code") == "1") {
+                return@setOnKeyListener true
+            }
             if (code !in setOf(KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_TAB)) {
                 false
             } else {

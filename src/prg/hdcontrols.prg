@@ -5,7 +5,7 @@ CLASS HDControl INHERIT HDWidget
    DATA cKind
    DATA aOptions
    DATA xValue
-   DATA nMaximum
+   DATA nMaximum, nMinimum
    DATA bChange
    DATA aItems
    DATA lHorizontal
@@ -95,6 +95,9 @@ METHOD ToArray( arr ) CLASS HDControl
    ENDIF
    IF HB_ISBLOCK( ::bChange )
       AAdd( arr, "chg:1" )
+   ENDIF
+   IF ::nMinimum != NIL
+      AAdd( arr, "min:" + hd_ControlValue( ::nMinimum ) )
    ENDIF
    IF ::nMaximum != NIL
       AAdd( arr, "max:" + hd_ControlValue( ::nMaximum ) )

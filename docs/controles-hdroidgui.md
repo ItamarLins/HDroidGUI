@@ -3,7 +3,39 @@
 O HDroidGUI renderiza os controles no Android por meio de Kotlin. O código de
 interface é escrito em Harbour e pode reaproveitar regras de negócio e acesso
 a dados de projetos HwGUI. Na interface, substitua os comandos baseados em
-coordenadas por layouts, margens e espaçamento.
+coordenadas por layouts, margens e espaçamento. Os comandos com `@ x,y`
+também são aceitos para facilitar a portabilidade. O Android posiciona os
+controles na ordem do layout e ignora as coordenadas. Use as opções de
+tamanho em dp. Os comandos próprios do HDroidGUI continuam disponíveis.
+
+## Sintaxe de origem HwGUI
+
+```harbour
+@ 0,0 SAY "Quantidade" SIZE 120,24
+@ 0,0 GET UPDOWN oQtd VAR nQtd RANGE 0,999 SIZE 120,40
+@ 0,0 GET CHECKBOX oAtivo VAR lAtivo CAPTION "Ativo" WHEN {|| .T. }
+@ 0,0 GET COMBOBOX oStatus VAR nStatus ITEMS { "Novo", "Concluído" }
+@ 0,0 GET DATEPICKER oData VAR dData
+@ 0,0 TAB oTab ITEMS { "Cadastro", "Detalhes" }
+BEGIN PAGE "Cadastro" OF oTab
+   @ 0,0 BUTTON oOk CAPTION "Confirmar" ON CLICK {|| .T. }
+END PAGE OF oTab
+BEGIN PAGE "Detalhes" OF oTab
+   @ 0,0 SAY "Detalhes"
+END PAGE OF oTab
+```
+
+A sintaxe coordenada oferece os controles comuns `SAY`, `GET`, `EDITBOX`,
+`BUTTON`, `CHECKBOX`, `COMBOBOX`, `RADIOGROUP` com `RADIOBUTTON`,
+`TREE`, `TAB`, `OWNERBUTTON`, `UPDOWN`, `TRACKBAR`, `PROGRESSBAR`,
+`DATESELECT` e as variantes `GET` indicadas no cabeçalho. Para agrupamento visual, use
+`BEGIN GROUPBOX` e `END GROUPBOX`. As opções de pintura, handles,
+estilos WinAPI, callbacks de ciclo de vida e controles específicos do
+desktop ainda não têm equivalência integral. Use as opções nativas do
+HDroidGUI quando precisar desses recursos. `DATESELECT` usa o campo de
+data com calendário do Android. A edição formatada usa o sistema de
+`PICTURE` do HDroidGUI.
+
 
 ## Controles disponíveis
 
@@ -471,3 +503,26 @@ LOCAL upd := 12, d1 := Date()
 Também é possível obter os objetos com `GET UPDOWN oUpd VAR upd` e
 `GET DATESELECT oDate VAR d1`. As coordenadas são determinadas pelo layout
 Android. O tamanho informado é usado como dimensão do controle.
+
+## Rolagem horizontal e vertical
+
+As declarações `@ x,y` preservam a sintaxe HwGUI. O layout Android organiza
+os controles e o valor de `SIZE` é medido em dp. Para formulários largos,
+use um layout dentro de `BEGIN SCROLL oScroll BOTH`.
+
+```harbour
+BEGIN SCROLL oScroll BOTH
+   BEGIN LAYOUT oForm
+      BEGIN LAYOUT oLinha HORIZONTAL
+         @ 0,0 SAY "Código" SIZE 120,40
+         @ 0,130 GET oCodigo VAR cCodigo SIZE 300,40
+         @ 0,440 BUTTON oOk CAPTION "Confirmar" SIZE 140,40 ON CLICK {|| .T. }
+      END LAYOUT oLinha
+   END LAYOUT oForm
+END SCROLL oScroll
+```
+
+`BEGIN SCROLL oScroll` continua vertical. Use `HORIZONTAL` para rolar
+apenas na horizontal ou `BOTH` para ambos os eixos. Inclua um layout como
+filho da rolagem. Os controles precisam ocupar espaço além da área visível
+para que a rolagem apareça.

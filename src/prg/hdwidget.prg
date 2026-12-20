@@ -417,9 +417,10 @@ CLASS HDEdit INHERIT HDWidget
 
    DATA cHint, cInputType
    DATA lPass      INIT .F.
-   DATA bKeyDown
+   DATA bKeyDown, bChange, nMaxLength
 
    METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, cHint, lPass, bKeyDown, cInputType )
+   METHOD GetValue()
    METHOD getCursorPos( n )
    METHOD setCursorPos( nPos )
    METHOD ToArray( arr )
@@ -437,6 +438,9 @@ METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, cHint, lPass, 
    ::bKeyDown := bKeyDown
 
    RETURN Self
+
+METHOD GetValue() CLASS HDEdit
+   RETURN ::getText()
 
 METHOD getCursorPos( n ) CLASS HDEdit
 
@@ -468,6 +472,12 @@ METHOD ToArray( arr ) CLASS HDEdit
    ENDIF
    IF ::bKeyDown != Nil
       Aadd( arr, "bkey:1" )
+   ENDIF
+   IF HB_ISBLOCK( ::bChange )
+      AAdd( arr, "chg:1" )
+   ENDIF
+   IF HB_ISNUMERIC( ::nMaxLength )
+      AAdd( arr, "maxlen:" + hb_ntos( ::nMaxLength ) )
    ENDIF
 
    RETURN ::Super:ToArray( arr )

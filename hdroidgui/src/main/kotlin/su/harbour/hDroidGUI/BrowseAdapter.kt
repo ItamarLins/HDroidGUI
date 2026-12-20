@@ -59,6 +59,7 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
         this.tag = tag
         choiceMode = ListView.CHOICE_MODE_SINGLE
     }
+    val actionTint = TextView(screen).textColors
     val grid = "nosep" !in config
     val bodySeparator = if (grid) color(config["sepc"].orEmpty()) ?: 0x407F8995 else null
     val headSeparator = if (grid) color(config["seph"].orEmpty()) ?: bodySeparator else null
@@ -85,9 +86,12 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
     fun labels(key: String) {
         if (columns.none { key in it }) return
         val row = BrowseGridRow(screen, if (key == "hd") headSeparator else bodySeparator)
-        for (column in columns) {
+        for ((index, column) in columns.withIndex()) {
             val cell = TextView(screen).apply {
                 text = column[key].orEmpty()
+                if (key == "hd" && "hclick" in column) {
+                    setOnClickListener { Harbour.call("CB_BROWSE", "hdr:$tag:0:${index + 1}") }
+                }
                 gravity = browseAlign(column["hali"])
                 color(config[key + "cb"].orEmpty())?.let(::setBackgroundColor)
                 color(config[key + "ct"].orEmpty())?.let(::setTextColor)
@@ -215,14 +219,23 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
                 if (cell is ImageView) {
                     val uri = style?.optString(2).orEmpty()
                     if (cell.tag != uri) {
+                        cell.imageTintList = if (uri.startsWith("\$\$hd_action_")) actionTint else null
                         image(cell, uri)
                         cell.tag = uri
                     }
                 } else if (cell is CheckBox) {
-                    cell.isChecked = value == "1"
+                    val wasChecked = value == "1" || value.equals("T", ignoreCase = true)
+                    cell.isChecked = wasChecked
+                    cell.isEnabled = "edit" in columns[index]
                     cell.setOnClickListener {
-                        val checked = if (cell.isChecked) 1 else 0
-                        Harbour.call("CB_BROWSE", "che:$tag:$position:$checked")
+                        val checked = cell.isChecked
+                        val payload = org.json.JSONArray().put(position + 1).put(index + 1)
+                            .put(if (checked) "T" else "F")
+                        if (Harbour.call("CB_BROWSE", "put:$tag:$payload") == "1") {
+                            (list.adapter as? BaseAdapter)?.notifyDataSetChanged()
+                        } else {
+                            cell.isChecked = wasChecked
+                        }
                     }
                 } else if (cell is TextView) cell.text = value
             }
@@ -245,12 +258,18 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
             }
             selectAll()
         }
+        val choices = Harbour.json(Harbour.call("CB_BROWSE", "opt:$tag:${position + 1}:${col + 1}"))
+        val selector = if (choices != null && choices.length() > 0) android.widget.Spinner(screen).apply {
+            val labels = (0 until choices.length()).map { choices.optString(it) }
+            adapter = android.widget.ArrayAdapter(screen, android.R.layout.simple_spinner_dropdown_item, labels)
+            setSelection(labels.indexOf(info.optString(0)).coerceAtLeast(0))
+        } else null
         val checked = if (info.optString(1) == "L") CheckBox(screen).apply {
             isChecked = info.optString(0) == "T"
         } else null
         val dialog = AlertDialog.Builder(screen)
             .setTitle(columns[col]["hd"].orEmpty())
-            .setView(checked ?: input)
+            .setView(selector ?: checked ?: input)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok, null).create()
         if (info.optString(1) == "D") {
@@ -274,6 +293,18 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
                 } else false
             }
         }
+        val keyTarget: View = selector ?: checked ?: input
+        val dateKeyListener = if (info.optString(1) == "D") true else false
+        keyTarget.setOnKeyListener { _, code, event ->
+            val handled = "key" in columns[col] && event.action == android.view.KeyEvent.ACTION_DOWN &&
+                Harbour.call("CB_BROWSE", "key:$tag:${position + 1}:${col + 1}:$code") == "1"
+            if (!handled && dateKeyListener && code in setOf(android.view.KeyEvent.KEYCODE_ENTER,
+                    android.view.KeyEvent.KEYCODE_NUMPAD_ENTER, android.view.KeyEvent.KEYCODE_TAB)) {
+                if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0)
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+                true
+            } else handled
+        }
         dialog.setOnShowListener {
             if (info.optString(1) == "D") {
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
@@ -284,7 +315,9 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
                 }
             }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val value = if (checked != null) {
+                val value = if (selector != null) {
+                    selector.selectedItem.toString()
+                } else if (checked != null) {
                     if (checked.isChecked) "T" else "F"
                 } else input.text.toString()
                 val payload = org.json.JSONArray().put(position + 1).put(col + 1).put(value)

@@ -33,6 +33,7 @@ internal class CreateUI(internal val screen: HDActivity) {
     private val gets = GetFocus()
     private val muted = mutableSetOf<View>()
     private val values = mutableMapOf<View, String>()
+    private val minimums = mutableMapOf<View, Int>()
     private val density = screen.resources.displayMetrics.density
     var rootPadding = IntArray(4)
         private set
@@ -170,6 +171,9 @@ internal class CreateUI(internal val screen: HDActivity) {
             }
             "edi", "get" -> (if (kind == "get") BoundGet(screen, tag, gets) else EditText(screen)).apply {
                 hint = text(p["hint"].orEmpty())
+                p["maxlen"]?.toIntOrNull()?.takeIf { it > 0 }?.let {
+                    filters = arrayOf(android.text.InputFilter.LengthFilter(it))
+                }
                 inputType = InputType.TYPE_CLASS_TEXT or when {
                     "pass" in p -> InputType.TYPE_TEXT_VARIATION_PASSWORD
                     p["input"] == "email" -> InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
@@ -181,6 +185,13 @@ internal class CreateUI(internal val screen: HDActivity) {
                     "decimal" -> inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
                     "phone" -> inputType = InputType.TYPE_CLASS_PHONE
                 }
+                    if ("chg" in p) addTextChangedListener(object : android.text.TextWatcher {
+                        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                            Harbour.call("EVENT_CHANGE", "$tag:" + s.toString())
+                        }
+                        override fun afterTextChanged(s: android.text.Editable?) = Unit
+                    })
                 if (this is BoundGet) {
                     setSingleLine(true)
                     if (p["input"] == "decimal" && "pass" !in p) {
@@ -189,9 +200,11 @@ internal class CreateUI(internal val screen: HDActivity) {
                             InputType.TYPE_NUMBER_FLAG_SIGNED)
                     }
                     if (p["input"] == "date") enableDatePicker()
-                    enableFormNavigation()
-                } else if ("bkey" in p) setOnKeyListener { _, code, event ->
-                    event.action == KeyEvent.ACTION_DOWN && Harbour.call("EVENT_KEYDOWN", "$tag:$code") == "1"
+                    enableFormNavigation("bkey" in p)
+                } else {
+                    if ("bkey" in p) setOnKeyListener { _, code, event ->
+                        event.action == KeyEvent.ACTION_DOWN && Harbour.call("EVENT_KEYDOWN", "$tag:$code") == "1"
+                    }
                 }
             }
             "stp" -> BoundStep(screen, tag, gets, p)
@@ -208,8 +221,10 @@ internal class CreateUI(internal val screen: HDActivity) {
                 if ("chg" in p) setOnCheckedChangeListener { view, _ -> changed(view, tag) }
             }
             "sld" -> SeekBar(screen).apply {
-                max = p["max"]?.toIntOrNull()?.coerceAtLeast(1) ?: 100
-                progress = p["v"]?.toIntOrNull() ?: 0
+                val minimum = p["min"]?.toIntOrNull() ?: 0
+                minimums[this] = minimum
+                max = ((p["max"]?.toIntOrNull() ?: 100) - minimum).coerceAtLeast(1)
+                progress = ((p["v"]?.toIntOrNull() ?: minimum) - minimum).coerceIn(0, max)
                 if ("chg" in p) setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
                         if (fromUser) changed(bar, tag)
@@ -219,13 +234,26 @@ internal class CreateUI(internal val screen: HDActivity) {
                 })
             }
             "prg" -> ProgressBar(screen, null, android.R.attr.progressBarStyleHorizontal).apply {
-                max = p["max"]?.toIntOrNull()?.coerceAtLeast(1) ?: 100
-                progress = p["v"]?.toIntOrNull() ?: 0
+                val minimum = p["min"]?.toIntOrNull() ?: 0
+                minimums[this] = minimum
+                max = ((p["max"]?.toIntOrNull() ?: 100) - minimum).coerceAtLeast(1)
+                progress = ((p["v"]?.toIntOrNull() ?: minimum) - minimum).coerceIn(0, max)
             }
             "dat", "tim" -> picker(kind, tag, label, p)
             "scr" -> ScrollView(screen).apply {
                 isFillViewport = true
                 children?.let(::arrays)?.firstOrNull()?.let(::make)?.let(::addView)
+            }
+            "scrh" -> HorizontalScrollView(screen).apply {
+                isFillViewport = true
+                children?.let(::arrays)?.firstOrNull()?.let(::make)?.let(::addView)
+            }
+            "scr2" -> HorizontalScrollView(screen).apply {
+                isFillViewport = true
+                addView(ScrollView(screen).apply {
+                    isFillViewport = true
+                    children?.let(::arrays)?.firstOrNull()?.let(::make)?.let(::addView)
+                }, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, MATCH_PARENT))
             }
             "tab" -> tabs(tag, p, children)
             "web" -> WebView(screen).apply {
@@ -576,7 +604,7 @@ internal class CreateUI(internal val screen: HDActivity) {
         is CompoundButton -> if (view.isChecked) "1" else "0"
         is RadioGroup -> (view.indexOfChild(view.findViewById<RadioButton>(view.checkedRadioButtonId)) + 1).toString()
         is Spinner -> (view.selectedItemPosition + 1).toString()
-        is ProgressBar -> view.progress.toString()
+        is ProgressBar -> (view.progress + (minimums[view] ?: 0)).toString()
         is Tabs -> view.selected.toString()
         else -> values[view].orEmpty()
     }
@@ -592,7 +620,7 @@ internal class CreateUI(internal val screen: HDActivity) {
                 values[view] = value
                 view.setSelection(index - 1)
             }
-            is ProgressBar -> if (index != null) view.progress = index.coerceIn(0, view.max)
+            is ProgressBar -> if (index != null) view.progress = (index - (minimums[view] ?: 0)).coerceIn(0, view.max)
             is Tabs -> if (index != null) view.select(index)
             is Button -> {
                 values[view] = value

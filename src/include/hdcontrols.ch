@@ -31,6 +31,102 @@
 #xcommand GET RADIOGROUP <o> VAR <vari> ITEMS <a> [ WHEN <w> ] [ VALID <v> ] ;
    => <o> := HDBoundSelect():New( "rad", <(o)>, {|xValue, lWrite| Iif( xValue == NIL .AND. !hb_defaultValue( lWrite, .F. ), <vari>, <vari> := xValue ) }, <a>, <w>, <v> )
 
+/* HwGUI syntax. Android layouts determine position; coordinates are accepted.
+ * Existing HDroidGUI commands remain available for Android-specific features.
+ */
+#xcommand @ <x>,<y> SAY [<oSay> CAPTION] <caption> [ SIZE <w>,<h> ] ;
+   [ COLOR <color> ] [ BACKCOLOR <back> ] [<transp: TRANSPARENT>] [ FONT <font> ] ;
+   => [<oSay> :=] HDTextView():New( "", <caption>, <w>, <h>, <color>, <back>, <font> )
+
+#xcommand @ <x>,<y> BUTTON [<oBut> CAPTION] [<caption>] [ SIZE <w>,<h> ] ;
+   [ COLOR <color> ] [ BACKCOLOR <back> ] [ ON CLICK <click> ] [ FONT <font> ] ;
+   => [<oBut> :=] HDButton():New( "", <caption>, <w>, <h>, <color>, <back>, <font>, <click> )
+
+#xcommand @ <x>,<y> EDITBOX [<oEdit> CAPTION] <caption> [ SIZE <w>,<h> ] ;
+   [ COLOR <color> ] [ BACKCOLOR <back> ] [ PICTURE <pic> ] ;
+   [ ON KEYDOWN <key> ] [ ON CHANGE <change> ] [<pass: PASSWORD>] [ FONT <font> ] ;
+   => [<oEdit> :=] HDCompatEdit( <caption>, <w>, <h>, <color>, <back>, <font>, <pic>, <key>, <change>, <.pass.> )
+
+#xcommand @ <x>,<y> CHECKBOX [<oCheck> CAPTION] <caption> [ INIT <init> ] ;
+   [ SIZE <w>,<h> ] [ COLOR <color> ] [ BACKCOLOR <back> ] ;
+   [ ON CLICK <click> ] [ FONT <font> ] ;
+   => [<oCheck> :=] HDCompatCheck( <caption>, <init>, <w>, <h>, <color>, <back>, <font>, <click> )
+
+#xcommand @ <x>,<y> GET [<oGet> VAR] <vari> [ SIZE <w>,<h> ] ;
+   [ COLOR <color> ] [ BACKCOLOR <back> ] [ PICTURE <pic> ] [ WHEN <when> ] [ VALID <valid> ] ;
+   [ ON KEYDOWN <key> ] [ ON CHANGE <change> ] [<pass: PASSWORD>] [ MAXLENGTH <maxlen> ] [ FONT <font> ] ;
+   => [<oGet> :=] HDCompatBoundEdit( ;
+      {|v,wr| Iif( v == NIL .AND. !hb_defaultValue(wr,.F.), <vari>, <vari> := v ) }, ;
+      <pic>, <when>, <valid>, <w>, <h>, <.pass.>, <color>, <back>, <font>, <key>, <change>, <maxlen> )
+
+#xcommand @ <x>,<y> GET CHECKBOX [<oCheck> VAR] <vari> CAPTION <caption> ;
+   [ SIZE <w>,<h> ] [ COLOR <color> ] [ BACKCOLOR <back> ] [ TRANSPARENT ] ;
+   [ VALID <valid> ] [ ON CLICK <click> ] [ WHEN <when> ] ;
+   => [<oCheck> :=] HDCompatSize( HDBoundCheck():New( "", ;
+      {|v,wr| Iif(v == NIL .AND. !hb_defaultValue(wr,.F.), <vari>, <vari> := v) }, ;
+      <caption>, <when>, hb_defaultValue( <valid>, <click> ) ), <w>, <h>, <color>, <back> )
+
+#xcommand @ <x>,<y> GET COMBOBOX [<oCombo> VAR] <vari> ITEMS <items> ;
+   [ SIZE <w>,<h> ] [ COLOR <color> ] [ BACKCOLOR <back> ] ;
+   [ ON CHANGE <change> ] [ WHEN <when> ] [ VALID <valid> ] ;
+   => [<oCombo> :=] HDCompatSelect( "cmb", ;
+      {|v,wr| Iif(v == NIL .AND. !hb_defaultValue(wr,.F.), <vari>, <vari> := v) }, ;
+      <items>, <when>, <valid>, <change>, <w>, <h>, <color>, <back> )
+
+#xcommand @ <x>,<y> GET DATEPICKER [<oDate> VAR] <vari> ;
+   [ SIZE <w>,<h> ] [ COLOR <color> ] [ BACKCOLOR <back> ] ;
+   [ WHEN <when> ] [ VALID <valid> ] [ ON CHANGE <change> ] [ FONT <font> ] ;
+   => [<oDate> :=] HDCompatBoundEdit( ;
+      {|v,wr| Iif(v == NIL .AND. !hb_defaultValue(wr,.F.), <vari>, <vari> := v) }, ;
+      NIL, <when>, <valid>, <w>, <h>, .F., <color>, <back>, <font>, NIL, <change>, NIL, "date" )
+
+#xcommand @ <x>,<y> TREE [<oTree>] [ SIZE <w>,<h> ] [ FONT <font> ] ;
+   [ COLOR <color> ] [ BACKCOLOR <back> ] ;
+   => [<oTree> :=] HDCompatSize( HDTree():New( "", <w>, <h> ), <w>, <h>, <color>, <back>, <font> )
+
+#xcommand @ <x>,<y> TAB [<oTab> ITEMS] <items> [ SIZE <w>,<h> ] ;
+   [ FONT <font> ] [ COLOR <color> ] [ BACKCOLOR <back> ] [ ON CHANGE <change> ] ;
+   => [<oTab> :=] HDCompatTab( <items>, <w>, <h>, <color>, <back>, <font>, <change> ):Begin()
+
+#xcommand BEGIN PAGE <caption> OF <oTab> ;
+   => HDCompatPage( <oTab>, <caption> )
+#xcommand END PAGE OF <oTab> => HDCompatEndPage( <oTab> )
+
+#xcommand @ <x>,<y> OWNERBUTTON [<oBtn>] [ SIZE <w>,<h> ] [ BACKCOLOR <back> ] ;
+   [ ON CLICK <click> ] [ HSTYLES <styles,...> ] [<flat: FLAT>] [<disabled: DISABLED>] ;
+   [ TEXT <caption> ] [ BITMAP <bitmap> ] [ TOOLTIP <tip> ] ;
+   => [<oBtn> :=] HDCompatOwner( <caption>, <bitmap>, <tip>, <w>, <h>, !<.disabled.>, <click>, { <styles> }, <back> )
+
+#xcommand @ <x>,<y> COMBOBOX [<oCombo> ITEMS] <items> [ INIT <init> ] ;
+   [ SIZE <w>,<h> ] [ COLOR <color> ] [ BACKCOLOR <back> ] [ ON CHANGE <change> ] [ FONT <font> ] ;
+   => [<oCombo> :=] HDCompatSize( HDControl():New( "cmb", "", NIL, <items>, <init>, <change> ), ;
+      <w>, <h>, <color>, <back>, <font> )
+
+#xcommand @ <x>,<y> TRACKBAR [<oTrack>] [ SIZE <w>,<h> ] [ RANGE <low>,<high> ] ;
+   [ INIT <init> ] [ ON CHANGE <change> ] ;
+   => [<oTrack> :=] HDCompatRange( "sld", <low>, <high>, <init>, <change>, <w>, <h> )
+
+#xcommand @ <x>,<y> UPDOWN [<oUp> INIT] <init> RANGE <low>,<high> [ SIZE <w>,<h> ] ;
+   => [<oUp> :=] HDCompatStep( <init>, <low>, <high>, <w>, <h> )
+
+#xcommand @ <x>,<y> DATEPICKER [<oDate>] [ SIZE <w>,<h> ] [ COLOR <color> ] ;
+   [ BACKCOLOR <back> ] [ INIT <date> ] [ ON CHANGE <change> ] [ FONT <font> ] ;
+   => [<oDate> :=] HDCompatDate( <date>, <change>, <w>, <h>, <color>, <back>, <font> )
+
+#xcommand @ <x>,<y> DATESELECT [<oDate>] [ SIZE <w>,<h> ] [ COLOR <color> ] ;
+   [ BACKCOLOR <back> ] [ FONT <font> ] [ INIT <date> ] [ ON CHANGE <change> ] ;
+   => [<oDate> :=] HDCompatDate( <date>, <change>, <w>, <h>, <color>, <back>, <font> )
+
+#xcommand @ <x>,<y> PROGRESSBAR [<oProgress>] [ SIZE <w>,<h> ] [ RANGE <low>,<high> ] [ INIT <init> ] [ BARWIDTH <barwidth> ] [ QUANTITY <quantity> ] ;
+   => [<oProgress> :=] HDCompatRange( "prg", <low>, hb_defaultValue(<quantity>, <high>), <init>, NIL, <w>, <h> )
+
+#xcommand @ <x>,<y> GET RADIOGROUP [<oGroup> VAR] <vari> [ CAPTION <caption> ] [ SIZE <w>,<h> ] ;
+   => [<oGroup> :=] HDCompatRadio( {|v,wr| Iif(v == NIL .AND. !hb_defaultValue(wr,.F.), <vari>, <vari> := v)}, <w>, <h> )
+
+#xcommand @ <x>,<y> RADIOBUTTON [<oRadio> CAPTION] <caption> [ SIZE <w>,<h> ] [ ON CLICK <click> ] ;
+   => [<oRadio> :=] HDCompatRadioItem( <caption>, <click> )
+#xcommand END RADIOGROUP [ SELECTED <selected> ] => HDCompatRadioEnd( <selected> )
+
 /* HwGUI coordinate syntax. Android layouts determine position. */
 #xcommand @ <x>,<y> GET UPDOWN [<oUpd> VAR] <vari> RANGE <lo>,<hi> ;
    [ SIZE <w>,<h> ] [ WHEN <bWhen> ] [ VALID <bValid> ] ;
@@ -39,10 +135,10 @@
       NIL, <bWhen>, <bValid>, 1, <lo>, <hi>, <w>, <h> )
 
 #xcommand @ <x>,<y> GET DATESELECT [<oDate> VAR] <vari> ;
-   [ SIZE <w>,<h> ] [ VALID <bValid> ] ;
+   [ SIZE <w>,<h> ] [ WHEN <bWhen> ] [ VALID <bValid> ] ;
    => [<oDate> :=] HDBoundEdit():New( <(vari)>, ;
       {|xValue, lWrite| Iif( xValue == NIL .AND. !hb_defaultValue( lWrite, .F. ), <vari>, <vari> := xValue ) }, ;
-      NIL, NIL, <bValid>, NIL, <w>, <h>, .F., "date" )
+      NIL, <bWhen>, <bValid>, NIL, <w>, <h>, .F., "date" )
 
 #xcommand GET STEP <o> VAR <vari> [ STEP <nStep> ] [ MIN <nMin> ] [ MAX <nMax> ] ;
    [ PICTURE <cPicture> ] [ WHEN <bWhen> ] [ VALID <bValid> ] ;
@@ -60,6 +156,8 @@
 #xcommand END TABS <o> => <o>:End()
 
 #xcommand BEGIN SCROLL <o> => <o> := HDControl():New( "scr", <(o)> ):Begin()
+#xcommand BEGIN SCROLL <o> HORIZONTAL => <o> := HDControl():New( "scrh", <(o)> ):Begin()
+#xcommand BEGIN SCROLL <o> BOTH => <o> := HDControl():New( "scr2", <(o)> ):Begin()
 
 #xcommand END SCROLL <o> => <o>:End()
 

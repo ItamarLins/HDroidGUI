@@ -110,3 +110,40 @@ caracteres do valor e valida as posições da máscara antes de gravar. Com
 recebe o valor convertido e o controle. Se retornar `.F.`, o campo
 mantém o foco e restaura o valor anterior na variável. Para exibir uma
 mudança feita diretamente na variável, chame `oCodigo:Refresh()`.
+
+
+## Testes de bancos no Android
+
+No demo, abra a aba **Bancos**. O teste de DBF local cria, grava, reabre e
+remove uma tabela temporária em PTISO, com texto UTF-8 na aplicação.
+
+Para testar o LetoDBf, compile com `LETO_SOURCE` apontando para o checkout
+do cliente. Informe o servidor no formato `//192.168.0.125:2812/`.
+O campo DBF remoto é opcional e abre a tabela somente para leitura.
+O alias SQLite também é opcional e exige um servidor LetoDBf com a extensão
+SQLT habilitada. Configure um alias exclusivo de testes no servidor.
+O teste cria uma tabela de nome aleatório nesse banco, grava, consulta e
+tenta removê-la ao terminar. Use uma base descartável.
+
+O teste de conexão é síncrono e pode aguardar o timeout de rede.
+
+Para repetir os testes no computador com Harbour instalado
+
+```sh
+./scripts/test-databases.sh
+```
+
+Para incluir LetoDBf e SQLite remoto, informe uma biblioteca cliente
+`librddleto.a` compatível e um servidor de testes
+
+```sh
+LETO_LIBRARY=/caminho/librddleto.a \
+HD_TEST_LETO=//192.168.0.125:2812/ \
+HD_TEST_DBF=produtos.dbf \
+HD_TEST_SQLITE=alias_de_testes \
+./scripts/test-databases.sh
+```
+
+Os campos DBF remoto e SQLite são opcionais. O script retorna código 1
+se um teste executado falhar. O alias SQLite deve apontar para uma base
+descartável, pois o teste cria uma tabela temporária e a remove ao terminar.

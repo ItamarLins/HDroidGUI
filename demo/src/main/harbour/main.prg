@@ -9,7 +9,7 @@ FUNCTION HDroidMain( lFirst )
    LOCAL oWindow, oRoot, oScroll, oForm, oTabs, oPage, oDetails, oAbout
    LOCAL oEmail, oStatus, oCombo, oSwitch, oRadio, oSlider, oProgress, oDate, oTime, oButton
 
-   LOCAL oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage
+   LOCAL oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage
 
    HB_SYMBOL_UNUSED( lFirst )
 
@@ -19,7 +19,7 @@ FUNCTION HDroidMain( lFirst )
          BEGIN LAYOUT oForm
             SET oForm PADDING LEFT 16 TOP 12 RIGHT 16 BOTTOM 16
             TEXTVIEW oStatus TEXT "Harbour no Android"
-            BEGIN TABS oTabs ITEMS { "Controles", "GET", "DBF local", "API HTTPS", "Ações", "XML e CSS", "Sobre" } VALUE 1
+            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "Sobre" } VALUE 1
                BEGIN LAYOUT oPage
                   EDITBOX oEmail HINT "E-mail" INPUTTYPE "email"
                   COMBOBOX oCombo ITEMS { "Primeiro item", "Segundo item" } VALUE 1 ;
@@ -38,9 +38,15 @@ FUNCTION HDroidMain( lFirst )
                BEGIN LAYOUT oGetPage
                   DemoGet()
                END LAYOUT oGetPage
+               BEGIN LAYOUT oPanelPage
+                  DemoPanels()
+               END LAYOUT oPanelPage
                BEGIN LAYOUT oDbPage
                   DemoDbfBrowse()
                END LAYOUT oDbPage
+               BEGIN LAYOUT oBanksPage
+                  DemoDbCheck()
+               END LAYOUT oBanksPage
                BEGIN LAYOUT oRestPage
                   DemoRestBrowse()
                END LAYOUT oRestPage
@@ -132,4 +138,28 @@ STATIC PROCEDURE DemoFormXml()
    IF hControls == NIL
       oXmlInfo:SetText( "Falha ao criar formulário XML." )
    ENDIF
+   RETURN
+
+STATIC PROCEDURE DemoDbCheck()
+   LOCAL oServer, oFile, oAlias, oLocal, oRemote, oResult
+   EDITBOX oServer HINT "Servidor Leto: //host:2812/"
+   EDITBOX oFile HINT "DBF remoto para leitura (opcional)"
+   EDITBOX oAlias HINT "Alias SQLite exclusivo de teste (opcional)"
+   TEXTVIEW oResult TEXT "Execute os testes quando desejar."
+   BUTTON oLocal TEXT "Testar DBF local" ON CLICK {|| oResult:SetText( hd_DbCheckLocal( hd_HomeDir() ) ) }
+   BUTTON oRemote TEXT "Testar Leto / SQLite" ON CLICK {|| oResult:SetText( ;
+      hd_DbCheckRemote( AllTrim( oServer:GetText() ), AllTrim( oAlias:GetText() ), AllTrim( oFile:GetText() ) ) ) }
+   RETURN
+
+STATIC PROCEDURE DemoPanels()
+   LOCAL oPanelDados, oPanelAcoes, oPanelNome, oPanelEmail, oPanelSalvar, oPanelStatus
+   BEGIN PANEL oPanelDados CAPTION "Dados do cliente" SIZE -1, -2 BORDERCOLOR "#6485A6"
+      SET oPanelDados PADDING LEFT 12 TOP 10 RIGHT 12 BOTTOM 10
+      EDITBOX oPanelNome HINT "Nome"
+      EDITBOX oPanelEmail HINT "E-mail" INPUTTYPE "email"
+   END PANEL oPanelDados
+   BEGIN PANEL oPanelAcoes CAPTION "Ações" HORIZONTAL SIZE -1, -2
+      BUTTON oPanelSalvar TEXT "Mostrar" ON CLICK {|| oPanelStatus:SetText( oPanelNome:GetText() + " / " + oPanelEmail:GetText() ) }
+   END PANEL oPanelAcoes
+   TEXTVIEW oPanelStatus TEXT "Exemplo de painéis"
    RETURN

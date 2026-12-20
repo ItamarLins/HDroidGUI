@@ -10,7 +10,7 @@ coordenadas por layouts, margens e espaçamento.
 | Na HwGUI | No HDroidGUI | Diferenças ao portar |
 | --- | --- | --- |
 | Janela e diálogo | `INIT WINDOW`, `ACTIVITY`, `INIT DIALOG` | Use uma janela ou atividade para a tela e diálogos para interações modais. |
-| Posicionamento e rolagem | `BEGIN LAYOUT`, `BEGIN SCROLL`, margens e espaçamento | Organize a tela em layouts verticais ou horizontais. |
+| Posicionamento e rolagem | `BEGIN LAYOUT`, `BEGIN PANEL`, `BEGIN SCROLL`, margens e espaçamento | Organize a tela em layouts verticais ou horizontais. |
 | `SAY`, `GET`, `BUTTON` | `TEXTVIEW`, `GET`, `EDITBOX`, `BUTTON` | Use `GET oCampo VAR xValor` para vincular variáveis e aplicar `PICTURE`, `WHEN`, `VALID` e `:Refresh()`. O `EDITBOX` continua disponível para leitura e gravação por métodos. |
 | `CHECKBOX`, `RADIOGROUP`, `COMBOBOX` | Os mesmos tipos de controle, mais `SWITCH` | `GET CHECKBOX`, `GET COMBOBOX` e `GET RADIOGROUP` vinculam variáveis e aceitam `WHEN`, `VALID` e `:Refresh()`. O valor de combo e radiogrupo é o índice a partir de 1. |
 | `TAB` | `BEGIN TABS` com um layout por página | A seleção da aba usa índice a partir de 1. |
@@ -321,3 +321,19 @@ Teste da codificação em disco
 hbmk2 tests/locale_dbf_test.prg src/prg/hdlocale.prg -o/tmp/test-locale-dbf
 /tmp/test-locale-dbf
 ```
+
+## Panel
+
+`BEGIN PANEL` agrupa controles em uma área com borda e legenda opcionais.
+Por padrão, os controles ficam na vertical. Use `HORIZONTAL` para uma linha
+de controles e `NOBORDER` para ocultar a borda.
+
+```harbour
+BEGIN PANEL oDados CAPTION "Dados" SIZE -1, -2 BORDERCOLOR "#6485A6"
+   SET oDados PADDING LEFT 12 TOP 10 RIGHT 12 BOTTOM 10
+   EDITBOX oNome HINT "Nome"
+END PANEL oDados
+```
+
+O Panel aceita `BACKCOLOR`, `TEXTCOLOR`, `FONT`, margens e padding.
+É possível aninhar painéis e layouts.

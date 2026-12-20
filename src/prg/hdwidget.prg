@@ -215,6 +215,33 @@ METHOD ToArray( arr ) CLASS HDLayout
    RETURN arr
 
 
+/* Container com legenda e borda opcionais. */
+CLASS HDPanel INHERIT HDLayout
+   DATA xBorderColor
+   DATA lNoBorder INIT .F.
+   METHOD New( cName, cTitle, lHorz, nWidth, nHeight, bColor, tColor, oFont, xBorderColor, lNoBorder )
+   METHOD ToArray( arr )
+ENDCLASS
+
+METHOD New( cName, cTitle, lHorz, nWidth, nHeight, bColor, tColor, oFont, xBorderColor, lNoBorder ) CLASS HDPanel
+   ::Super:New( cName, lHorz, nWidth, nHeight, bColor, oFont )
+   ::cText := cTitle
+   ::tColor := tColor
+   ::xBorderColor := xBorderColor
+   ::lNoBorder := lNoBorder == .T.
+   RETURN Self
+
+METHOD ToArray( arr ) CLASS HDPanel
+   arr := ::Super:ToArray( arr )
+   arr[1] := "pnl:" + ::objName
+   IF ::lNoBorder
+      Aadd( arr, "noborder:1" )
+   ELSEIF ::xBorderColor != NIL
+      Aadd( arr, "border:" + Iif( HB_ISCHAR( ::xBorderColor ), ::xBorderColor, hd_ColorN2C( ::xBorderColor ) ) )
+   ENDIF
+   RETURN arr
+
+
 CLASS HDTextView INHERIT HDWidget
 
    DATA lVScroll INIT .F.

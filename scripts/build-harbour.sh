@@ -57,9 +57,13 @@ host_bin="$host/bin/$host_platform/$host_compiler"
 shopt -s nullglob
 mkdir -p "$work/generated"
 generated=()
+prgflags=()
+if [[ -n ${LETO_SOURCE:-} ]]; then
+    prgflags+=(-dHDROID_LETO)
+fi
 for input in "$project"/src/prg/*.prg; do
     generated_c="$work/generated/$(basename "${input%.prg}").c"
-    "$host_bin/harbour" "$input" -n -q -w2 -i"$host/include" -i"$project/src/include" -o"$generated_c"
+    "$host_bin/harbour" "$input" "${prgflags[@]}" -n -q -w2 -i"$host/include" -i"$project/src/include" -o"$generated_c"
     generated+=("$generated_c")
 done
 

@@ -130,6 +130,19 @@ internal class CreateUI(internal val screen: HDActivity) {
                 orientation = if (p["o"] == "h") LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
                 children?.let(::arrays)?.forEach { make(it)?.let(::addView) }
             }
+            "pnl" -> LinearLayout(screen).apply {
+                orientation = LinearLayout.VERTICAL
+                if (label.isNotEmpty()) addView(TextView(screen).apply {
+                    text = label
+                    p["ct"]?.let(::color)?.let(::setTextColor)
+                    font(this, p["f"])
+                })
+                val content = LinearLayout(screen).apply {
+                    orientation = if (p["o"] == "h") LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+                }
+                children?.let(::arrays)?.forEach { make(it)?.let(content::addView) }
+                addView(content, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            }
             "txt" -> TextView(screen)
             "own" -> ownerButton(tag, label, p)
             "bar" -> HorizontalScrollView(screen).apply {
@@ -230,6 +243,17 @@ internal class CreateUI(internal val screen: HDActivity) {
             else -> p
         }
         decorate(container, dimensions)
+        if (kind == "pnl") {
+            if (listOf("pl", "pt", "pr", "pb").none(p::containsKey))
+                container.setPadding(size(10), size(8), size(10), size(8))
+            if ("noborder" !in p) {
+                container.foreground = GradientDrawable().apply {
+                    setColor(Color.TRANSPARENT)
+                    setStroke(size(1).coerceAtLeast(1), p["border"]?.let(::color) ?: 0xFF808080.toInt())
+                    cornerRadius = size(4).toFloat()
+                }
+            }
+        }
         return container
     }
 

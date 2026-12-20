@@ -108,6 +108,23 @@
           => ;
    <oLay>:oDefaultParent := <oLay>:oParent
 
+#xcommand BEGIN PANEL <oPanel>              ;
+             [ CAPTION <cTitle> ]           ;
+             [<lHorz: HORIZONTAL>]          ;
+             [ SIZE <width>, <height> ]     ;
+             [ BACKCOLOR <bcolor> ]         ;
+             [ TEXTCOLOR <tcolor> ]          ;
+             [ FONT <oFont> ]               ;
+             [ BORDERCOLOR <border> ]       ;
+             [<lNoBorder: NOBORDER>]        ;
+          => ;
+   <oPanel> := HDPanel():New( <(oPanel)>, <cTitle>, <.lHorz.>, <width>, <height>, ;
+      <bcolor>, <tcolor>, <oFont>, <border>, <.lNoBorder.> )
+
+#xcommand END PANEL <oPanel> ;
+          => ;
+   <oPanel>:oDefaultParent := <oPanel>:oParent
+
 #xcommand TEXTVIEW <oText>                  ;
              [ TEXT <cText> ]               ;
              [ SIZE <width>, <height> ]     ;

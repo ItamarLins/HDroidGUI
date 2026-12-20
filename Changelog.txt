@@ -1,4 +1,19 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/include/hdroidgui.ch
+  * src/prg/hdwidget.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/CreateUI.kt
+    Add panels with optional captions, borders and horizontal layout.
+  * src/prg/hd-dbcheck.prg
+  * scripts/test-databases.sh
+  * tests/database_check.prg
+    Add DBF, LetoDBf and remote SQLite smoke tests.
+  * demo/src/main/harbour/main.prg
+  * scripts/build-harbour.sh
+  * docs/controles-hdroidgui.md
+  * README.md
+    Demonstrate panels and database tests. Document usage.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
   * src/prg/hdlocale.prg
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/Harbour.kt
     Select Harbour language from Android locale while keeping UTF-8.

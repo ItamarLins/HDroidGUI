@@ -40,8 +40,9 @@ ENDCLASS
 
 PROCEDURE Main()
    LOCAL cFile := hb_DirTemp() + "hd-browse-" + hb_ntos( Int( Seconds() * 1000 ) ) + ".dbf"
-   LOCAL oBrowse, aRow, n, nFailures := 0, aData := { { 12 } }
+   LOCAL oBrowse, aRow, n, nFailures := 0, aData := { { 12, SToD( "20261220" ), .T. } }
 
+   SET DATE FORMAT TO "dd/mm/yyyy"
    oBrowse := HDBrwArray():New( "ARRAY", aData )
    oBrowse:AddColumn( HDColumn():New( {|x| Iif( x == NIL, aData[1,1], aData[1,1] := x ) }, 80, "Valor" ) )
    oBrowse:AddColumn( HDColumn():New( {|x, o, nCol| Iif( x == NIL, o:data[o:nCurrent,1] + nCol, 0 ) }, 80, "Contexto" ) )
@@ -49,6 +50,21 @@ PROCEDURE Main()
    Check( aRow[2] == 14, "readonly block context", @nFailures )
    oBrowse:aColumns[1]:lEditable := .T.
    Check( oBrowse:EditValue( 1, 1, "25" ) .AND. aData[1,1] == 25, "array edit", @nFailures )
+
+   oBrowse:AddColumn( HDColumn():New( {|x| Iif( x == NIL, aData[1,2], aData[1,2] := x ) }, 80, "Data" ) )
+   oBrowse:AddColumn( HDColumn():New( {|x| Iif( x == NIL, aData[1,3], aData[1,3] := x ) }, 80, "Ativo" ) )
+   oBrowse:aColumns[3]:lEditable := .T.
+   oBrowse:aColumns[4]:lEditable := .T.
+   Check( oBrowse:EditValue( 1, 3, "21/12/2026" ) .AND. aData[1,2] == CToD( "21/12/2026" ), "date edit", @nFailures )
+   Check( !oBrowse:EditValue( 1, 3, "31/02/2026" ), "invalid date", @nFailures )
+   Check( oBrowse:EditValue( 1, 4, "F" ) .AND. !aData[1,3], "logical false", @nFailures )
+   Check( oBrowse:EditValue( 1, 4, "T" ) .AND. aData[1,3], "logical true", @nFailures )
+   Check( hd_ParseNumber( "1.234,56" ) == 1234.56, "pt number", @nFailures )
+   Check( hd_ParseNumber( "1,234.56" ) == 1234.56, "en number", @nFailures )
+   Check( hd_ParseNumber( "12.34,56" ) == NIL, "invalid grouping", @nFailures )
+   oBrowse:aColumns[1]:cPicture := "999.99"
+   Check( oBrowse:EditValue( 1, 1, "12,345" ) .AND. aData[1,1] == 12.35, "picture rounding", @nFailures )
+   Check( !oBrowse:EditValue( 1, 1, "12345" ), "picture overflow", @nFailures )
 
    dbCreate( cFile, { { "ID", "N", 8, 0 }, { "NAME", "C", 30, 0 } }, "DBFCDX" )
    dbUseArea( .T., "DBFCDX", cFile, "TST", .F., .F. )

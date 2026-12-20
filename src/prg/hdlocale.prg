@@ -42,3 +42,57 @@ FUNCTION hd_DbCreate( cFile, aStruct, cRDD, cCodepage )
    ENDIF
    dbCreate( cFile, aStruct, cRDD, NIL, NIL, NIL, cCodepage )
    RETURN .T.
+
+/* Accept decimal input and validate grouping when both separators occur. */
+FUNCTION hd_ParseNumber( cText )
+   LOCAL c := AllTrim( cText ), cSign := "", nComma, nDot
+   IF Left( c, 1 ) == "-" .OR. Left( c, 1 ) == "+"
+      cSign := Left( c, 1 )
+      c := SubStr( c, 2 )
+   ENDIF
+   nComma := RAt( ",", c )
+   nDot := RAt( ".", c )
+   IF nComma > 0 .AND. nDot > 0
+      IF nComma > nDot
+         IF !hb_regexLike( "^[0-9]{1,3}([.][0-9]{3})+,[0-9]+$", c )
+            RETURN NIL
+         ENDIF
+         c := StrTran( StrTran( c, ".", "" ), ",", "." )
+      ELSE
+         IF !hb_regexLike( "^[0-9]{1,3}(,[0-9]{3})+[.][0-9]+$", c )
+            RETURN NIL
+         ENDIF
+         c := StrTran( c, ",", "" )
+      ENDIF
+   ELSE
+      c := StrTran( c, ",", "." )
+   ENDIF
+   IF !hb_regexLike( "^([0-9]+([.][0-9]*)?|[.][0-9]+)$", c )
+      RETURN NIL
+   ENDIF
+   RETURN Val( cSign + c )
+
+/* Harbour picture masks use a dot for the decimal position, even with @E. */
+FUNCTION hd_PictureNumber( nValue, cPicture )
+   LOCAL cMask := AllTrim( hb_defaultValue( cPicture, "" ) ), nSpace, nDot, nDecimals, cFormatted
+   IF Empty( cMask )
+      RETURN nValue
+   ENDIF
+   cFormatted := Transform( nValue, cMask )
+   IF "*" $ cFormatted
+      RETURN NIL
+   ENDIF
+   IF Left( cMask, 1 ) == "@"
+      nSpace := At( " ", cMask )
+      cMask := Iif( nSpace > 0, LTrim( SubStr( cMask, nSpace + 1 ) ), "" )
+   ENDIF
+   IF !Empty( cMask )
+      nDot := RAt( ".", cMask )
+      nDecimals := 0
+      IF nDot > 0
+         nDecimals := Len( SubStr( cMask, nDot + 1 ) ) - ;
+            Len( hb_StrReplace( SubStr( cMask, nDot + 1 ), "9#$*", "" ) )
+      ENDIF
+      nValue := Round( nValue, nDecimals )
+   ENDIF
+   RETURN nValue

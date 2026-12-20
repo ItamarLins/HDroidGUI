@@ -270,9 +270,8 @@ posição e o tamanho em dp. As coordenadas e os estilos WinAPI são aceitos
 como referência e não controlam a janela. O clique direito corresponde ao
 toque prolongado na célula. Toque em uma célula EDITABLE para abrir a edição.
 
-O bloco editável deve funcionar como leitura sem argumento e escrita com o
-novo valor. Retorne `.F.` se a gravação falhar e faça o bloqueio necessário
-na classe `HDBrwDbf` ao gravar em DBF compartilhado. Use
+O bloco editável recebe `NIL` na leitura e o novo valor na escrita.
+A classe Browse gerencia o bloqueio do registro DBF durante a gravação. Use
 `FieldBlock( "PRECO" )` para a coluna editável. A classe bloqueia o registro
 na gravação, confirma a alteração e libera o bloqueio que adquiriu. A edição atual aceita texto e números.
 VALID e WHEN recebem o valor, o browse e a coluna. A demo DBF contém um exemplo
@@ -419,3 +418,12 @@ que adquiriu. Bloqueios já existentes são preservados.
 
 Para repetir o teste de concorrência local, execute `python3 tests/run_browse_lock_test.py`
 com `hbmk2` disponível no PATH. O teste usa um DBF temporário.
+
+### Tipos de edição
+
+O Browse edita texto, números, datas e valores lógicos conforme o tipo
+retornado pelo bloco. Datas usam o formato ativo de `SET DATE FORMAT`.
+Valores lógicos são apresentados como caixa de seleção no editor.
+Para números, `PICTURE` controla a precisão e rejeita valores que não cabem
+na máscara. Entradas como `1.234,56` e `1,234.56` são aceitas.
+Um único separador é interpretado como decimal.

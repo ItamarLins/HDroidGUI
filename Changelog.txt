@@ -1,5 +1,17 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
   * src/prg/hdbrowse.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
+    Add date and logical Browse editing with a checkbox for logical values.
+  * src/prg/hdlocale.prg
+  * src/prg/hdget.prg
+    Share numeric parsing and picture validation between GET and Browse.
+    Accept Portuguese and English grouped decimal input.
+  * tests/browse_dbf_test.prg
+  * docs/controles-hdroidgui.md
+    Test date, logical and numeric edits and document supported formats.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/prg/hdbrowse.prg
     Align column block arguments with HwGUI. Handle DBF record locking,
     commit and unlock in Browse during edits.
   * demo/src/dbf/harbour/browse_dbf.prg

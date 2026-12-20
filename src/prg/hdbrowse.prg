@@ -145,6 +145,12 @@ STATIC FUNCTION BrowseValue( oCol, oBrowse, nCol )
    RETURN Eval( oCol:block, NIL, oBrowse, nCol )
 
 STATIC FUNCTION BrowseDisplayValue( oCol, xValue )
+   IF HB_ISDATE( xValue )
+      RETURN DToC( xValue )
+   ENDIF
+   IF HB_ISLOGICAL( xValue )
+      RETURN Iif( xValue, "T", "F" )
+   ENDIF
    IF !Empty( oCol:cPicture )
       RETURN AllTrim( Transform( xValue, oCol:cPicture ) )
    ENDIF
@@ -177,11 +183,18 @@ METHOD EditInfo( nRow, nCol ) CLASS HDBrowse
    IF HB_ISBLOCK( oCol:bWhen ) .AND. Eval( oCol:bWhen, xValue, Self, nCol ) == .F.
       RETURN "[]"
    ENDIF
+   IF HB_ISDATE( xValue )
+      RETURN hb_jsonEncode( { DToC( xValue ), "D" } )
+   ENDIF
+   IF HB_ISLOGICAL( xValue )
+      RETURN hb_jsonEncode( { Iif( xValue, "T", "F" ), "L" } )
+   ENDIF
    IF !HB_ISCHAR( xValue ) .AND. !HB_ISNUMERIC( xValue )
       RETURN "[]"
    ENDIF
-   IF HB_ISNUMERIC( xValue ) .AND. hd_IsPortuguese()
-      RETURN hb_jsonEncode( { AllTrim( Transform( xValue, "@E" ) ), "N" } )
+   IF HB_ISNUMERIC( xValue )
+      RETURN hb_jsonEncode( { Iif( hd_IsPortuguese() .OR. "@E" $ Upper( hb_defaultValue( oCol:cPicture, "" ) ), ;
+         StrTran( hb_ntos( xValue ), ".", "," ), hb_ntos( xValue ) ), "N" } )
    ENDIF
    RETURN hb_jsonEncode( { hb_ValToStr( xValue ), ValType( xValue ) } )
 
@@ -220,7 +233,7 @@ METHOD EditValueLocked( nRow, nCol, cText ) CLASS HDBrowse
 
 METHOD EditValueCore( nRow, nCol, cText ) CLASS HDBrowse
 
-   LOCAL oCol, xOld, xNew, xResult, n
+   LOCAL oCol, xOld, xNew, xResult
    IF nRow < 1 .OR. nRow > ::RowCount() .OR. nCol < 1 .OR. nCol > Len( ::aColumns )
       RETURN .F.
    ENDIF
@@ -237,22 +250,26 @@ METHOD EditValueCore( nRow, nCol, cText ) CLASS HDBrowse
    CASE HB_ISCHAR( xOld )
       xNew := cText
    CASE HB_ISNUMERIC( xOld )
-      cText := StrTran( AllTrim( cText ), ",", "." )
-      IF Empty( cText )
+      xNew := hd_ParseNumber( cText )
+      IF xNew == NIL
          RETURN .F.
       ENDIF
-      FOR n := 1 TO Len( cText )
-         IF !( Substr( cText, n, 1 ) $ "0123456789.-+" ) .OR. ;
-            ( n > 1 .AND. Substr( cText, n, 1 ) $ "-+" )
-            RETURN .F.
-         ENDIF
-      NEXT
-      IF Len( StrTran( cText, ".", "" ) ) == 0 .OR. ;
-         Len( cText ) - Len( StrTran( cText, ".", "" ) ) > 1 .OR. ;
-         Empty( StrTran( StrTran( StrTran( cText, ".", "" ), "-", "" ), "+", "" ) )
+      xNew := hd_PictureNumber( xNew, oCol:cPicture )
+      IF xNew == NIL
          RETURN .F.
       ENDIF
-      xNew := Val( cText )
+   CASE HB_ISDATE( xOld )
+      cText := AllTrim( cText )
+      xNew := CToD( cText )
+      IF !Empty( cText ) .AND. ( Empty( xNew ) .OR. DToC( xNew ) != cText )
+         RETURN .F.
+      ENDIF
+   CASE HB_ISLOGICAL( xOld )
+      cText := Upper( AllTrim( cText ) )
+      IF !( cText == "T" .OR. cText == "F" )
+         RETURN .F.
+      ENDIF
+      xNew := cText == "T"
    OTHERWISE
       RETURN .F.
    ENDCASE
@@ -260,6 +277,9 @@ METHOD EditValueCore( nRow, nCol, cText ) CLASS HDBrowse
       RETURN .F.
    ENDIF
    xResult := Eval( oCol:block, xNew, Self, nCol )
+   IF HB_ISLOGICAL( xNew ) .AND. !xNew .AND. HB_ISLOGICAL( xResult ) .AND. !xResult
+      RETURN BrowseValue( oCol, Self, nCol ) == xNew
+   ENDIF
    RETURN !( HB_ISLOGICAL( xResult ) .AND. !xResult )
 
 METHOD EnableSearch( nColumn, bSearch, cHint ) CLASS HDBrowse

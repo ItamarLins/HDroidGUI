@@ -213,17 +213,13 @@ METHOD ParseValue( cText, xValue ) CLASS HDBoundEdit
 
    DO CASE
    CASE HB_ISNUMERIC( xValue )
-      cRaw := AllTrim( StrTran( cText, ",", "." ) )
-      IF !hb_regexLike( "^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$", cRaw )
+      xConverted := hd_ParseNumber( cText )
+      IF xConverted == NIL
          RETURN { .F., NIL }
       ENDIF
-      xConverted := Val( cRaw )
-      IF !Empty( ::cPicture )
-         cFormat := ::FormatValue( xConverted )
-         IF "*" $ cFormat .AND. Empty( StrTran( cFormat, "*" ) )
-            RETURN { .F., NIL }
-         ENDIF
-         RoundPictureValue( ::cMask, @xConverted )
+      xConverted := hd_PictureNumber( xConverted, ::cPicture )
+      IF xConverted == NIL
+         RETURN { .F., NIL }
       ENDIF
 
    CASE HB_ISDATE( xValue )
@@ -319,20 +315,6 @@ STATIC FUNCTION PictureAccepts( cSymbol, cChar )
    ENDCASE
 
    RETURN .T.
-
-STATIC PROCEDURE RoundPictureValue( cMask, xValue )
-
-   LOCAL nDot := RAt( ".", cMask ), nDecimals := 0
-
-   IF !Empty( cMask )
-      IF nDot > 0
-         nDecimals := Len( SubStr( cMask, nDot + 1 ) ) - ;
-            Len( hb_StrReplace( SubStr( cMask, nDot + 1 ), "9#$*", "" ) )
-      ENDIF
-      xValue := Round( xValue, nDecimals )
-   ENDIF
-
-   RETURN
 
 /* The Android widget asks before focusing and sends its text before leaving. */
 FUNCTION event_Get( cJson )

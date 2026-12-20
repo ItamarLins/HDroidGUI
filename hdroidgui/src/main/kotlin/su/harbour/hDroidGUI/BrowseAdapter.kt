@@ -241,14 +241,20 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
             setText(info.optString(0))
             selectAll()
         }
+        val checked = if (info.optString(1) == "L") CheckBox(screen).apply {
+            isChecked = info.optString(0) == "T"
+        } else null
         val dialog = AlertDialog.Builder(screen)
             .setTitle(columns[col]["hd"].orEmpty())
-            .setView(input)
+            .setView(checked ?: input)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok, null).create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val payload = org.json.JSONArray().put(position + 1).put(col + 1).put(input.text.toString())
+                val value = if (checked != null) {
+                    if (checked.isChecked) "T" else "F"
+                } else input.text.toString()
+                val payload = org.json.JSONArray().put(position + 1).put(col + 1).put(value)
                 if (Harbour.call("CB_BROWSE", "put:$tag:$payload") == "1") {
                     (list.adapter as? BaseAdapter)?.notifyDataSetChanged()
                     dialog.dismiss()

@@ -1,3 +1,19 @@
+2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * HDroidGUI: geração de formulários Harbour a partir de XML e CSS básico.
+  Vínculos de GET, WHEN, VALID e ações permanecem no PRG.
+  Importação parcial de formulários HwGUI e exemplo de produto na demo.
+
+  * src/prg/hdownerbutton.prg
+  * src/include/hdcontrols.ch
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/
+  * icons/
+  * scripts/svg-to-vector.py
+    Added owner buttons, horizontal toolbars and Android vector icons
+    generated from simple SVG paths.
+  * demo/src/main/harbour/main.prg
+  * docs/controles-hdroidgui.md
+    Added an actions demo and documented XML and CSS portability.
+
 
 2026-12-16  ItamarLins <itamarlins@gmail.com>
   * demo/build.gradle.kts

@@ -54,7 +54,7 @@ androidComponents.onVariants { variant ->
     val example = variant.productFlavors.single { it.first == "example" }.second
     val sourceDir = if (example == "completa") "main" else example
     val source = file("src/$sourceDir/harbour/main.prg")
-    val exampleIncludes = listOf(file("src/dbf/harbour"), file("src/rest/harbour"))
+    val exampleIncludes = listOf(file("src/dbf/harbour"), file("src/rest/harbour"), file("src/main/harbour"))
     val assets = layout.buildDirectory.dir("generated/harbourAssets/${variant.name}")
     val taskName = "compile${variant.name.replaceFirstChar { it.uppercaseChar() }}Harbour"
 

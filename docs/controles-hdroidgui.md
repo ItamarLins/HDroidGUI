@@ -63,3 +63,82 @@ GET RADIOGROUP oVisibilidade VAR nVisibilidade ITEMS { "Público", "Privado" } ;
 - [Browse com DBF local](../demo/src/dbf/harbour/browse_dbf.prg)
 - [Browse com API HTTPS](../demo/src/rest/harbour/browse_rest.prg)
 - [Login e estoque do SCI Android](../demo/src/sci/harbour/main.prg)
+
+## Ações com ícones
+
+`OWNERBUTTON` aceita texto, ícone, dica, estado habilitado e ação.
+`BEGIN TOOLBAR` organiza os controles horizontalmente, com rolagem quando necessário.
+
+```harbour
+BEGIN TOOLBAR oAcoes
+   OWNERBUTTON oIncluir TEXT "Incluir" ICON "add" TOOLTIP "Incluir produto" ;
+      ON CLICK {|| IncluirProduto() }
+   OWNERBUTTON oExcluir TEXT "Excluir" ICON "delete" ;
+      ENABLED .F. ON CLICK {|| ExcluirProduto() }
+END TOOLBAR oAcoes
+oExcluir:SetEnabled( .T. )
+```
+
+Os ícones incluídos são `add`, `edit`, `delete`, `save`, `search` e `back`.
+Para usar um recurso Android próprio, informe `ICON "$$nome_do_recurso"`.
+
+Os SVG de origem ficam em `icons/`. O conversor `scripts/svg-to-vector.py`
+gera XML VectorDrawable para inclusão em `hdroidgui/src/main/res/drawable/`.
+Aceita caminhos simples, cores sólidas, traço e atributos de estilo inline.
+Grupos, transformações, gradientes e folhas CSS externas ficam fora do conversor.
+O Android carrega o XML compilado como recurso.
+
+## Formulários XML e CSS
+
+O conversor `scripts/xml-to-prg.py` gera código Harbour a partir do XML e do
+CSS durante o desenvolvimento. O aplicativo compila o PRG gerado. Não há
+interpretador de código Harbour em XML nem leitura desses arquivos em execução.
+
+O exemplo completo está em `demo/src/main/forms/` e na aba XML e CSS da demo.
+Para regenerar o PRG:
+
+```bash
+python3 scripts/xml-to-prg.py demo/src/main/forms/produto.xml \
+  demo/src/main/harbour/form-produto.prg --css demo/src/main/forms/produto.css
+```
+
+O XML descreve controles e IDs. O PRG fornece os blocos `value`, `when`,
+`valid` e `click` em um hash por ID. `value` é obrigatório nos controles
+vinculados e recebe os argumentos de leitura e gravação. `when` e `valid`
+são opcionais e seguem as regras dos GETs existentes. `click` é obrigatório
+nos botões. O retorno da função gerada é um hash de objetos para chamar
+`Refresh()`, `SetText()` e outros métodos.
+
+Exemplo de vínculo no PRG:
+
+```harbour
+hBindings["nome"] := { "value" => {|x, lWrite| ;
+   Iif( hb_defaultValue( lWrite, .F. ), cNome := x, cNome ) }, ;
+   "when" => {|| lEditar }, "valid" => {|x| !Empty( x ) } }
+hControls := FormProduto( hBindings )
+```
+
+São aceitos `form`, `layout`, `text`, `get`, `checkbox`, `combobox`,
+`radiogroup`, `option` e `button`. Layouts aceitam orientação vertical ou
+horizontal. GET aceita picture, hint, inputtype e password.
+
+O CSS aceita seletores simples de elemento, classe e ID, além de `style`
+no XML. As propriedades aceitas são width, height, color, background-color,
+margin, padding, font-family, font-size, font-weight e font-style. As cores
+usam #RRGGBB, as fontes aceitam default, sans-serif, serif e monospace.
+Margin e padding aceitam uma ou quatro medidas na ordem superior, direita,
+inferior, esquerda. As medidas são convertidas para unidades do HDroidGUI,
+sem reproduzir o motor de layout de um navegador.
+
+### Importação da HwGUI
+
+O conversor reconhece `part class="form"` e converte partes simples label,
+editbox e button. Organiza os controles em linhas pela posição original.
+Usa varName ou Name como ID quando disponível. Sem esses nomes, gera um ID.
+Os métodos embutidos no XML são sinalizados na saída e precisam ser ligados
+a blocos no PRG. Formulários com classes ou estruturas não suportadas geram
+erro. A geometria de desktop não é preservada integralmente.
+
+```bash
+python3 scripts/xml-to-prg.py formulario-hwgui.xml formulario.prg
+```

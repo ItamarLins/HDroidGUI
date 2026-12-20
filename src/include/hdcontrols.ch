@@ -47,3 +47,16 @@
       <cPicture>, <bWhen>, <bValid>, <cHint>, <nWidth>, <nHeight>, <.lPassword.>, <cInputType> )
 
 #endif
+
+#ifndef __HD_OWNERBUTTON_CH
+#define __HD_OWNERBUTTON_CH
+
+#xcommand OWNERBUTTON <o> [ TEXT <t> ] [ ICON <i> ] [ TOOLTIP <tip> ] ;
+   [ SIZE <w>, <h> ] [ ENABLED <e> ] [ ON CLICK <b> ] ;
+   => <o> := HDOwnerButton():New( <(o)>, <t>, <i>, <tip>, <w>, <h>, <e>, <b> )
+
+#xcommand BEGIN TOOLBAR <o> [ SIZE <w>, <h> ] ;
+   => <o> := HDToolBar():New( <(o)>, <w>, <h> ):Begin()
+#xcommand END TOOLBAR <o> => <o>:End()
+
+#endif

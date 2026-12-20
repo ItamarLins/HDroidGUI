@@ -2,13 +2,14 @@
 
 #include "browse_rest.prg"
 #include "browse_dbf.prg"
+#include "form-produto.prg"
 
 FUNCTION HDroidMain( lFirst )
 
    LOCAL oWindow, oRoot, oScroll, oForm, oTabs, oPage, oDetails, oAbout
    LOCAL oEmail, oStatus, oCombo, oSwitch, oRadio, oSlider, oProgress, oDate, oTime, oButton
 
-   LOCAL oDbPage, oRestPage, oGetPage
+   LOCAL oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage
 
    HB_SYMBOL_UNUSED( lFirst )
 
@@ -18,7 +19,7 @@ FUNCTION HDroidMain( lFirst )
          BEGIN LAYOUT oForm
             SET oForm PADDING LEFT 16 TOP 12 RIGHT 16 BOTTOM 16
             TEXTVIEW oStatus TEXT "Harbour no Android"
-            BEGIN TABS oTabs ITEMS { "Controles", "GET", "DBF local", "API HTTPS", "Sobre" } VALUE 1
+            BEGIN TABS oTabs ITEMS { "Controles", "GET", "DBF local", "API HTTPS", "Ações", "XML e CSS", "Sobre" } VALUE 1
                BEGIN LAYOUT oPage
                   EDITBOX oEmail HINT "E-mail" INPUTTYPE "email"
                   COMBOBOX oCombo ITEMS { "Primeiro item", "Segundo item" } VALUE 1 ;
@@ -43,6 +44,12 @@ FUNCTION HDroidMain( lFirst )
                BEGIN LAYOUT oRestPage
                   DemoRestBrowse()
                END LAYOUT oRestPage
+               BEGIN LAYOUT oActionsPage
+                  DemoActions()
+               END LAYOUT oActionsPage
+               BEGIN LAYOUT oXmlPage
+                  DemoFormXml()
+               END LAYOUT oXmlPage
                BEGIN LAYOUT oDetails
                   TEXTVIEW oAbout TEXT "Interface Kotlin com Harbour 3.2.0"
                END LAYOUT oDetails
@@ -68,13 +75,12 @@ STATIC PROCEDURE DemoGet()
    GET oPreco VAR nPreco HINT "Preço" PICTURE "@E 999,999.99" ;
       VALID {|nValor| DemoGetValid( nValor > 0, oInfo, "O preço deve ser maior que zero." ) }
    GET CHECKBOX oAtivo VAR lAtivo TEXT "Produto ativo" ;
-      WHEN {|| DemoGetValid( lEditar, oInfo, "Toque em Liberar código para editar." ) } ;
-      VALID {|lValor| DemoGetValid( lValor, oInfo, "O produto precisa permanecer ativo." ) }
+      WHEN {|| DemoGetValid( lEditar, oInfo, "Toque em Liberar código para editar." ) }
    GET COMBOBOX oStatus VAR nStatus ITEMS { "Rascunho", "Liberado", "Bloqueado" } ;
       WHEN {|| DemoGetValid( lEditar, oInfo, "Toque em Liberar código para editar." ) } ;
       VALID {|nValor| DemoGetValid( nValor > 1, oInfo, "Escolha um status diferente de Rascunho." ) }
    GET RADIOGROUP oVisibilidade VAR nVisibilidade ITEMS { "Público", "Privado" } ;
-      VALID {|nValor| DemoGetValid( nValor == 1, oInfo, "Este exemplo exige visibilidade pública." ) }
+      VALID {|nValor| DemoGetValid( nValor >= 1 .AND. nValor <= 2, oInfo, "Selecione uma visibilidade válida." ) }
    BUTTON oPermitir TEXT "Liberar código" ON CLICK {|| lEditar := .T., oInfo:SetText( "Código liberado." ) }
    BUTTON oRefresh TEXT "Alterar variáveis e atualizar" ON CLICK {|| cNome := "Novo produto", ;
       cCodigo := "987654", nPreco := 29.75, lAtivo := .T., nStatus := 2, ;
@@ -93,3 +99,36 @@ STATIC FUNCTION DemoGetValid( lOk, oInfo, cError )
       oInfo:SetText( cError )
    ENDIF
    RETURN lOk
+
+STATIC PROCEDURE DemoActions()
+   LOCAL oBar, oAdd, oEdit, oDelete, oToggle, oInfo
+   LOCAL lEnabled := .T.
+
+   TEXTVIEW oInfo TEXT "Selecione uma ação."
+   BEGIN TOOLBAR oBar
+      OWNERBUTTON oAdd TEXT "Incluir" ICON "add" TOOLTIP "Incluir produto" ;
+         ON CLICK {|| oInfo:SetText( "Incluir" ) }
+      OWNERBUTTON oEdit TEXT "Alterar" ICON "edit" ;
+         ON CLICK {|| oInfo:SetText( "Alterar" ) }
+      OWNERBUTTON oDelete TEXT "Excluir" ICON "delete" ;
+         ON CLICK {|| oInfo:SetText( "Excluir" ) }
+   END TOOLBAR oBar
+   BUTTON oToggle TEXT "Alternar exclusão" ON CLICK {|| lEnabled := !lEnabled, oDelete:SetEnabled( lEnabled ) }
+   RETURN
+
+STATIC PROCEDURE DemoFormXml()
+   LOCAL cNome := "Produto demo", nPreco := 15.90, lAtivo := .T., nStatus := 1
+   LOCAL hBindings := {=>}, hControls, oInfo
+   TEXTVIEW oInfo TEXT "Formulário XML com regras Harbour."
+   hBindings["nome"] := { "value" => {|x, lWrite| Iif( hb_defaultValue( lWrite, .F. ), cNome := x, cNome ) }, ;
+      "valid" => {|x| !Empty( x ) } }
+   hBindings["preco"] := { "value" => {|x, lWrite| Iif( hb_defaultValue( lWrite, .F. ), nPreco := x, nPreco ) }, ;
+      "when" => {|| lAtivo }, "valid" => {|x| x > 0 } }
+   hBindings["ativo"] := { "value" => {|x, lWrite| Iif( hb_defaultValue( lWrite, .F. ), lAtivo := x, lAtivo ) } }
+   hBindings["status"] := { "value" => {|x, lWrite| Iif( hb_defaultValue( lWrite, .F. ), nStatus := x, nStatus ) } }
+   hBindings["mostrar"] := { "click" => {|| oInfo:SetText( cNome + " / " + hb_ntos( nPreco ) ) } }
+   hControls := FormProduto( hBindings )
+   IF hControls == NIL
+      oInfo:SetText( "Falha ao criar formulário XML." )
+   ENDIF
+   RETURN

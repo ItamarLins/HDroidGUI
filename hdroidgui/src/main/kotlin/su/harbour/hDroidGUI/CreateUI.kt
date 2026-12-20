@@ -131,6 +131,13 @@ internal class CreateUI(internal val screen: HDActivity) {
                 children?.let(::arrays)?.forEach { make(it)?.let(::addView) }
             }
             "txt" -> TextView(screen)
+            "own" -> ownerButton(tag, label, p)
+            "bar" -> HorizontalScrollView(screen).apply {
+                isHorizontalScrollBarEnabled = false
+                val row = LinearLayout(screen).apply { orientation = LinearLayout.HORIZONTAL }
+                children?.let(::arrays)?.forEach { make(it)?.let(row::addView) }
+                addView(row)
+            }
             "btn" -> Button(screen).apply {
                 if ("bcli" in p) setOnClickListener { if (commitGet()) Harbour.call("EVENT_BTNCLICK", tag) }
             }
@@ -217,9 +224,34 @@ internal class CreateUI(internal val screen: HDActivity) {
         val container = if (kind == "txt" && "vscroll" in p) ScrollView(screen).apply { addView(widget) }
             else if (kind == "txt" && "hscroll" in p) HorizontalScrollView(screen).apply { addView(widget) }
             else widget
-        decorate(container, if (kind == "brw" && "h" !in p) p + ("h" to "240") else p)
+        val dimensions = when {
+            kind == "brw" && "h" !in p -> p + ("h" to "240")
+            kind == "own" && "w" !in p -> p + ("w" to "-2")
+            else -> p
+        }
+        decorate(container, dimensions)
         return container
     }
+
+    private fun ownerButton(tag: String, label: String, p: Map<String, String>): Button =
+        Button(screen).apply {
+            isAllCaps = false
+            isEnabled = p["ena"] != "0"
+            val icon = p["ico"].orEmpty()
+            val name = if (icon.startsWith("$$")) icon.drop(2) else "hd_action_$icon"
+            val id = if (icon.isEmpty()) 0 else resource(name, "drawable")
+            if (id != 0) {
+                val drawable = screen.getDrawable(id)?.mutate()
+                drawable?.setBounds(0, 0, size(24), size(24))
+                drawable?.setTintList(textColors)
+                setCompoundDrawablesRelative(drawable, null, null, null)
+                compoundDrawablePadding = size(6)
+            }
+            contentDescription = text(p["tip"].orEmpty()).ifEmpty { label.ifEmpty { icon } }
+            if ("bcli" in p) setOnClickListener {
+                if (isEnabled && commitGet()) Harbour.call("EVENT_BTNCLICK", tag)
+            }
+        }
 
     private fun options(p: Map<String, String>): List<String> =
         Harbour.json(p["items"].orEmpty())?.let { options ->

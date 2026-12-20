@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form name="FormProduto" id="produto" class="formulario">
+  <text id="titulo" class="titulo" text="Cadastro de produto" />
+  <get id="nome" class="campo" hint="Nome do produto" picture="@!" />
+  <get id="preco" class="campo" hint="Preço" picture="@E 999,999.99" inputtype="decimal" />
+  <checkbox id="ativo" text="Produto ativo" />
+  <combobox id="status">
+    <option>Rascunho</option>
+    <option>Ativo</option>
+  </combobox>
+  <button id="mostrar" class="acao" text="Mostrar produto" />
+</form>

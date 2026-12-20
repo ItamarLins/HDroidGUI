@@ -211,6 +211,7 @@ class Harbour(context: Context) {
                     val view = findWidget(tag) ?: return
                     when (parts[0]) {
                         "getrefresh" -> (view as? BoundGet)?.refresh(value)
+                        "setena" -> view.isEnabled = value == "1"
                         "settxt" -> (view as? TextView)?.text = screen.renderer.text(value)
                         "setimg" -> (view as? ImageView)?.let { screen.renderer.image(it, value) }
                         "setval" -> if (view is CompoundButton) screen.renderer.withoutEvents(view) {

@@ -16,7 +16,7 @@ ENDCLASS
 
 CLASS HDBoundCheck INHERIT HDCheckBox
 
-   DATA bSetGet, bWhen, bValid, xCommitted
+   DATA bSetGet, bWhen, bValid, xCommitted, xValue
 
    METHOD New( cName, bSetGet, cText, bWhen, bValid )
    METHOD GetValue()
@@ -43,6 +43,7 @@ METHOD New( cName, bSetGet, cText, bWhen, bValid ) CLASS HDBoundCheck
    ::bWhen := bWhen
    ::bValid := bValid
    ::xCommitted := Eval( bSetGet )
+   ::xValue := ::xCommitted
    ::bChange := {|oCheck, lValue| oCheck:CommitChange( lValue ) }
    ::Super:New( cName, cText, NIL, NIL, NIL, NIL, NIL, ::xCommitted )
 

@@ -16,15 +16,15 @@ ENDCLASS
 
 CLASS HDBoundStep INHERIT HDBoundEdit
    DATA nStep, nMin, nMax
-   METHOD New( cName, bSetGet, cPicture, bWhen, bValid, nStep, nMin, nMax )
+   METHOD New( cName, bSetGet, cPicture, bWhen, bValid, nStep, nMin, nMax, nWidth, nHeight )
    METHOD ToArray( arr )
 ENDCLASS
 
-METHOD New( cName, bSetGet, cPicture, bWhen, bValid, nStep, nMin, nMax ) CLASS HDBoundStep
+METHOD New( cName, bSetGet, cPicture, bWhen, bValid, nStep, nMin, nMax, nWidth, nHeight ) CLASS HDBoundStep
    ::nStep := hb_defaultValue( nStep, 1 )
    ::nMin := nMin
    ::nMax := nMax
-   ::Super:New( cName, bSetGet, cPicture, bWhen, bValid, NIL, NIL, NIL, .F., "decimal" )
+   ::Super:New( cName, bSetGet, cPicture, bWhen, bValid, NIL, nWidth, nHeight, .F., "decimal" )
    RETURN Self
 
 METHOD ToArray( arr ) CLASS HDBoundStep

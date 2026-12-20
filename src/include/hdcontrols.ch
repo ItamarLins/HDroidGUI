@@ -31,6 +31,19 @@
 #xcommand GET RADIOGROUP <o> VAR <vari> ITEMS <a> [ WHEN <w> ] [ VALID <v> ] ;
    => <o> := HDBoundSelect():New( "rad", <(o)>, {|xValue, lWrite| Iif( xValue == NIL .AND. !hb_defaultValue( lWrite, .F. ), <vari>, <vari> := xValue ) }, <a>, <w>, <v> )
 
+/* HwGUI coordinate syntax. Android layouts determine position. */
+#xcommand @ <x>,<y> GET UPDOWN [<oUpd> VAR] <vari> RANGE <lo>,<hi> ;
+   [ SIZE <w>,<h> ] [ WHEN <bWhen> ] [ VALID <bValid> ] ;
+   => [<oUpd> :=] HDBoundStep():New( <(vari)>, ;
+      {|xValue, lWrite| Iif( xValue == NIL .AND. !hb_defaultValue( lWrite, .F. ), <vari>, <vari> := xValue ) }, ;
+      NIL, <bWhen>, <bValid>, 1, <lo>, <hi>, <w>, <h> )
+
+#xcommand @ <x>,<y> GET DATESELECT [<oDate> VAR] <vari> ;
+   [ SIZE <w>,<h> ] [ VALID <bValid> ] ;
+   => [<oDate> :=] HDBoundEdit():New( <(vari)>, ;
+      {|xValue, lWrite| Iif( xValue == NIL .AND. !hb_defaultValue( lWrite, .F. ), <vari>, <vari> := xValue ) }, ;
+      NIL, NIL, <bValid>, NIL, <w>, <h>, .F., "date" )
+
 #xcommand GET STEP <o> VAR <vari> [ STEP <nStep> ] [ MIN <nMin> ] [ MAX <nMax> ] ;
    [ PICTURE <cPicture> ] [ WHEN <bWhen> ] [ VALID <bValid> ] ;
    => <o> := HDBoundStep():New( <(o)>, {|xValue, lWrite| Iif( xValue == NIL .AND. !hb_defaultValue( lWrite, .F. ), <vari>, <vari> := xValue ) }, ;

@@ -459,3 +459,15 @@ END GROUPBOX oGrupo
 Os botões ajustam o valor pelo passo configurado e respeitam os limites.
 O GET executa `WHEN` e `VALID` e oferece `:Refresh()`.
 O GROUPBOX organiza os controles em um painel com título e borda.
+
+### Sintaxe HwGUI para UPDOWN e DATESELECT
+
+```harbour
+LOCAL upd := 12, d1 := Date()
+@ 20,170 GET UPDOWN upd RANGE 0,80 SIZE 50,30
+@ 160,170 GET DATESELECT d1 SIZE 110,20
+```
+
+Também é possível obter os objetos com `GET UPDOWN oUpd VAR upd` e
+`GET DATESELECT oDate VAR d1`. As coordenadas são determinadas pelo layout
+Android. O tamanho informado é usado como dimensão do controle.

@@ -81,7 +81,7 @@ STATIC PROCEDURE DemoGet()
    LOCAL lEditar := .F., lAtivo := .F., nStatus := 1, nVisibilidade := 1
    LOCAL oNome, oCodigo, oPreco, oAtivo, oStatus, oVisibilidade
    LOCAL oPermitir, oRefresh, oMostrar, oInfo, oGrupo, oQuantidade
-   LOCAL nQuantidade := 12
+   LOCAL nQuantidade := 12, upd := 12, d1 := Date()
 
    GET oNome VAR cNome HINT "Nome" PICTURE "@!" ;
       VALID {|cValor| DemoGetValid( !Empty( cValor ), oInfo, "Informe o nome." ) }

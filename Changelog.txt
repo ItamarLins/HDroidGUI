@@ -1,6 +1,14 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
   * src/include/hdcontrols.ch
   * src/prg/hdget.prg
+    Support HwGUI-style GET UPDOWN and GET DATESELECT commands.
+  * demo/src/main/harbour/main.prg
+  * docs/controles-hdroidgui.md
+    Demonstrate and document the coordinate syntax for Android layouts.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/include/hdcontrols.ch
+  * src/prg/hdget.prg
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BoundStep.kt
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BoundGet.kt
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/CreateUI.kt

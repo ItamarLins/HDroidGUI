@@ -113,7 +113,7 @@ Exemplo de vínculo no PRG:
 
 ```harbour
 hBindings["nome"] := { "value" => {|x, lWrite| ;
-   Iif( hb_defaultValue( lWrite, .F. ), cNome := x, cNome ) }, ;
+   Iif( x != NIL .OR. hb_defaultValue( lWrite, .F. ), cNome := x, cNome ) }, ;
    "when" => {|| lEditar }, "valid" => {|x| !Empty( x ) } }
 hControls := FormProduto( hBindings )
 ```
@@ -142,3 +142,27 @@ erro. A geometria de desktop não é preservada integralmente.
 ```bash
 python3 scripts/xml-to-prg.py formulario-hwgui.xml formulario.prg
 ```
+
+### Abas em XML
+
+```xml
+<tabs id="oTab" value="1">
+  <page id="tab1" title="Cadastro">
+    <get id="nome" hint="Nome" />
+  </page>
+  <page id="tab2" title="Estoque">
+    <text id="qtd" text="Quantidade" />
+  </page>
+</tabs>
+```
+
+Cada page gera um layout acessível em `hControls["tab1"]`. O objeto de abas
+fica em `hControls["oTab"]`. O índice inicial começa em 1. Para receber a
+mudança de página, registre o bloco opcional `change` no PRG.
+
+```harbour
+hBindings["oTab"] := { "change" => {|oTab, nPagina| MinhaAcao( nPagina ) } }
+```
+
+Os controles de cada página mantêm seus vínculos usuais. IDs devem ser
+únicos em todo o formulário.

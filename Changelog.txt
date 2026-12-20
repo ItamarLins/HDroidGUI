@@ -1,8 +1,17 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * scripts/xml-to-prg.py
+    Generate tab controls and page layouts from XML, with optional change
+    callbacks in Harbour.
+  * demo/src/main/forms/produto.xml
+    Demonstrate tabs in the XML form and validate page structure in tests.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
   * HDroidGUI: geração de formulários Harbour a partir de XML e CSS básico.
   Vínculos de GET, WHEN, VALID e ações permanecem no PRG.
   Importação parcial de formulários HwGUI e exemplo de produto na demo.
 
+  * demo/src/main/harbour/main.prg
+    Use unique control names across demo tabs and fix XML binding writes.
   * src/prg/hdownerbutton.prg
   * src/include/hdcontrols.ch
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/

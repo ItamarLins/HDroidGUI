@@ -16,6 +16,25 @@ class ConverterTest(unittest.TestCase):
         self.assertIn(':nMarginL := 8', prg)
         self.assertIn('HDFont():New( 0, 0, 18 )', prg)
 
+    def test_tabs(self):
+        prg = mod.compile_form('<form name="Tela"><tabs id="oTab" value="2">'
+                               '<page id="tab1" title="Cadastro"><get id="nome"/></page>'
+                               '<page id="tab2" title="Estoque"><text id="qtd"/></page>'
+                               '</tabs></form>', '')
+        self.assertIn('HDControl():New( "tab", "oTab", NIL, { "Cadastro", "Estoque" }, 2', prg)
+        self.assertIn('hControls["tab1"] := HDLayout()', prg)
+        self.assertIn('hControls["tab2"] := HDLayout()', prg)
+        self.assertIn(':End()', prg)
+        self.assertIn('HDFormBlock( hBindings, "oTab", "change" )', prg)
+
+    def test_invalid_pages(self):
+        for xml in ('<form name="Tela"><page id="p" title="A"/></form>',
+                    '<form name="Tela"><tabs id="t"/></form>',
+                    '<form name="Tela"><tabs id="t" value="2"><page id="p" title="A"/></tabs></form>',
+                    '<form name="Tela"><tabs id="t"><text id="x"/></tabs></form>'):
+            with self.subTest(xml=xml), self.assertRaises(ValueError):
+                mod.compile_form(xml, '')
+
     def test_duplicate(self):
         with self.assertRaises(ValueError):
             mod.compile_form('<form name="Tela"><get id="x"/><text id="X"/></form>', '')

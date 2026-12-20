@@ -118,12 +118,16 @@ def compile_form(xml, css):
     required = []
     layouts = []
 
-    def visit(el):
+    def visit(el, parent=None):
         tag = el.tag
         if tag == 'option':
             raise ValueError("option deve estar dentro de combobox ou radiogroup")
-        if tag not in ('form', 'layout', 'text', 'get', 'checkbox', 'combobox', 'radiogroup', 'button'):
+        if tag not in ('form', 'layout', 'tabs', 'page', 'text', 'get', 'checkbox', 'combobox', 'radiogroup', 'button'):
             raise ValueError(f"Controle não suportado: {tag}")
+        if tag == 'page' and parent != 'tabs':
+            raise ValueError("page deve estar dentro de tabs")
+        if parent == 'tabs' and tag != 'page':
+            raise ValueError("tabs aceita apenas page")
         cid = ident(el.attrib.get('id', name if tag == 'form' else ''))
         if cid.upper() in ids:
             raise ValueError(f"ID duplicado: {cid}")
@@ -155,7 +159,19 @@ def compile_form(xml, css):
             return literal(props[key])
         width = str(w) if w is not None else 'NIL'
         height = str(h) if h is not None else 'NIL'
-        if tag in ('form', 'layout'):
+        if tag == 'tabs':
+            pages = list(el)
+            if not pages or any(page.tag != 'page' or not page.get('title') for page in pages):
+                raise ValueError("tabs exige páginas com title")
+            selected = el.get('value', '1')
+            if not selected.isdigit() or not 1 <= int(selected) <= len(pages):
+                raise ValueError("Página inicial inválida")
+            var = f'oTab{len(layouts) + 1}'
+            layouts.append(var)
+            titles = '{ ' + ', '.join(literal(page.attrib['title']) for page in pages) + ' }'
+            body.append(f'   {dest} := HDControl():New( "tab", {qid}, NIL, {titles}, {int(selected)}, {bind("change")} ):Begin()')
+            body.append(f'   {var} := {dest}')
+        elif tag in ('form', 'layout', 'page'):
             orientation = el.get('orientation', 'vertical')
             if orientation not in ('vertical', 'horizontal'):
                 raise ValueError("Orientação inválida")
@@ -213,10 +229,13 @@ def compile_form(xml, css):
             size = number(props.get('font-size', '0'))
             flags = int(weight == 'bold') + 2 * int(style == 'italic')
             body.append(f'   {dest}:oFont := HDFont():New( {faces[face]}, {flags}, {size} )')
-        if tag in ('form', 'layout'):
+        if tag in ('form', 'layout', 'page', 'tabs'):
             for child in el:
-                visit(child)
-            body.append(f'   HDGUIObject():oDefaultParent := {var}:oParent')
+                visit(child, tag)
+            if tag == 'tabs':
+                body.append(f'   {var}:End()')
+            else:
+                body.append(f'   HDGUIObject():oDefaultParent := {var}:oParent')
 
     visit(root)
     if layouts:

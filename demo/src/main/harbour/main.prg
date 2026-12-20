@@ -101,34 +101,35 @@ STATIC FUNCTION DemoGetValid( lOk, oInfo, cError )
    RETURN lOk
 
 STATIC PROCEDURE DemoActions()
-   LOCAL oBar, oAdd, oEdit, oDelete, oToggle, oInfo
+   LOCAL oBar, oAdd, oEdit, oDelete, oToggle, oActionsInfo
    LOCAL lEnabled := .T.
 
-   TEXTVIEW oInfo TEXT "Selecione uma ação."
+   TEXTVIEW oActionsInfo TEXT "Selecione uma ação."
    BEGIN TOOLBAR oBar
       OWNERBUTTON oAdd TEXT "Incluir" ICON "add" TOOLTIP "Incluir produto" ;
-         ON CLICK {|| oInfo:SetText( "Incluir" ) }
+         ON CLICK {|| oActionsInfo:SetText( "Incluir" ) }
       OWNERBUTTON oEdit TEXT "Alterar" ICON "edit" ;
-         ON CLICK {|| oInfo:SetText( "Alterar" ) }
+         ON CLICK {|| oActionsInfo:SetText( "Alterar" ) }
       OWNERBUTTON oDelete TEXT "Excluir" ICON "delete" ;
-         ON CLICK {|| oInfo:SetText( "Excluir" ) }
+         ON CLICK {|| oActionsInfo:SetText( "Excluir" ) }
    END TOOLBAR oBar
    BUTTON oToggle TEXT "Alternar exclusão" ON CLICK {|| lEnabled := !lEnabled, oDelete:SetEnabled( lEnabled ) }
    RETURN
 
 STATIC PROCEDURE DemoFormXml()
    LOCAL cNome := "Produto demo", nPreco := 15.90, lAtivo := .T., nStatus := 1
-   LOCAL hBindings := {=>}, hControls, oInfo
-   TEXTVIEW oInfo TEXT "Formulário XML com regras Harbour."
-   hBindings["nome"] := { "value" => {|x, lWrite| Iif( hb_defaultValue( lWrite, .F. ), cNome := x, cNome ) }, ;
+   LOCAL hBindings := {=>}, hControls, oXmlInfo
+   TEXTVIEW oXmlInfo TEXT "Formulário XML com regras Harbour."
+   hBindings["oTab"] := { "change" => {|oTab, nPagina| oXmlInfo:SetText( "Aba " + hb_ntos( nPagina ) ) } }
+   hBindings["nome"] := { "value" => {|x, lWrite| Iif( x != NIL .OR. hb_defaultValue( lWrite, .F. ), cNome := x, cNome ) }, ;
       "valid" => {|x| !Empty( x ) } }
-   hBindings["preco"] := { "value" => {|x, lWrite| Iif( hb_defaultValue( lWrite, .F. ), nPreco := x, nPreco ) }, ;
+   hBindings["preco"] := { "value" => {|x, lWrite| Iif( x != NIL .OR. hb_defaultValue( lWrite, .F. ), nPreco := x, nPreco ) }, ;
       "when" => {|| lAtivo }, "valid" => {|x| x > 0 } }
-   hBindings["ativo"] := { "value" => {|x, lWrite| Iif( hb_defaultValue( lWrite, .F. ), lAtivo := x, lAtivo ) } }
-   hBindings["status"] := { "value" => {|x, lWrite| Iif( hb_defaultValue( lWrite, .F. ), nStatus := x, nStatus ) } }
-   hBindings["mostrar"] := { "click" => {|| oInfo:SetText( cNome + " / " + hb_ntos( nPreco ) ) } }
+   hBindings["ativo"] := { "value" => {|x, lWrite| Iif( x != NIL .OR. hb_defaultValue( lWrite, .F. ), lAtivo := x, lAtivo ) } }
+   hBindings["status"] := { "value" => {|x, lWrite| Iif( x != NIL .OR. hb_defaultValue( lWrite, .F. ), nStatus := x, nStatus ) } }
+   hBindings["mostrar"] := { "click" => {|| oXmlInfo:SetText( cNome + " / " + hb_ntos( nPreco ) ) } }
    hControls := FormProduto( hBindings )
    IF hControls == NIL
-      oInfo:SetText( "Falha ao criar formulário XML." )
+      oXmlInfo:SetText( "Falha ao criar formulário XML." )
    ENDIF
    RETURN

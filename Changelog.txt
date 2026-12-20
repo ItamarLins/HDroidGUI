@@ -1,3 +1,18 @@
+2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/prg/hdbrowse.prg
+    Align column block arguments with HwGUI. Handle DBF record locking,
+    commit and unlock in Browse during edits.
+  * demo/src/dbf/harbour/browse_dbf.prg
+  * demo/src/rest/harbour/browse_rest.prg
+  * demo/src/sci/harbour/main.prg
+    Use FieldBlock for DBF editing and update browse block arguments.
+  * tests/browse_dbf_test.prg
+  * tests/browse_dbf_lock_test.prg
+  * tests/run_browse_lock_test.py
+  * docs/controles-hdroidgui.md
+    Test array and DBF editing, block context and concurrent record locks.
+    Document the Browse block contract.
+
 2026-12-20  Codex
   * src/include/hdcontrols.ch
   * src/prg/hdtree.prg

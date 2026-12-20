@@ -272,7 +272,9 @@ toque prolongado na célula. Toque em uma célula EDITABLE para abrir a edição
 
 O bloco editável deve funcionar como leitura sem argumento e escrita com o
 novo valor. Retorne `.F.` se a gravação falhar e faça o bloqueio necessário
-no bloco ao gravar em DBF compartilhado. A edição atual aceita texto e números.
+na classe `HDBrwDbf` ao gravar em DBF compartilhado. Use
+`FieldBlock( "PRECO" )` para a coluna editável. A classe bloqueia o registro
+na gravação, confirma a alteração e libera o bloqueio que adquiriu. A edição atual aceita texto e números.
 VALID e WHEN recebem o valor, o browse e a coluna. A demo DBF contém um exemplo
 de gravação com bloqueio.
 
@@ -406,3 +408,14 @@ END PANEL oTopo
 Também é possível atribuir `oControle:oStyle` diretamente. Os valores
 numéricos de cor seguem a convenção do Harbour. As cores explícitas têm
 prioridade sobre o tema do Android.
+
+### Contrato dos blocos do Browse
+
+O Browse chama os blocos com `{ | xValor, oBrowse, nCol | ... }`.
+Na leitura, `xValor` é `NIL`. Na gravação, contém o novo valor.
+`FieldBlock( "PRECO" )` funciona diretamente em colunas DBF.
+O Browse bloqueia o registro durante a gravação e libera o bloqueio
+que adquiriu. Bloqueios já existentes são preservados.
+
+Para repetir o teste de concorrência local, execute `python3 tests/run_browse_lock_test.py`
+com `hbmk2` disponível no PATH. O teste usa um DBF temporário.

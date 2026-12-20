@@ -16,7 +16,7 @@ STATIC PROCEDURE DemoDbfBrowse()
       ADD COLUMN {|| AllTrim( DEMODBF->DESCRICAO ) } TO oDbBrowse HEADER "Descrição" ;
          JUSTIFY LINE DT_LEFT JUSTIFY HEAD DT_CENTER ;
          COLORBLOCK {|o,n,c| { 0xE0E0E0, Iif( n == 2, 0x403020, 0x303030 ), 0xFFFFFF, 0x805020 } }
-      ADD COLUMN {|x| DemoPreco( x ) } TO oDbBrowse HEADER "Preço" LENGTH 10 ;
+      ADD COLUMN FieldBlock( "PRECO" ) TO oDbBrowse HEADER "Preço" LENGTH 10 ;
          EDITABLE JUSTIFY LINE DT_RIGHT JUSTIFY HEAD DT_CENTER ;
          VALID {|x| x >= 0 }
       ADD COLUMN {|| DEMODBF->PRECO } TO oDbBrowse HEADER "Estado" LENGTH 6
@@ -61,15 +61,3 @@ STATIC FUNCTION OpenDemoDbf()
    ErrorBlock( bPrevious )
 
    RETURN lReady
-
-/* Set/get block for the editable column. Lock shared DBF records before writing. */
-STATIC FUNCTION DemoPreco( x )
-   IF x == NIL
-      RETURN DEMODBF->PRECO
-   ENDIF
-   IF ! DEMODBF->( RLock() )
-      RETURN .F.
-   ENDIF
-   DEMODBF->PRECO := x
-   DEMODBF->( dbUnlock() )
-   RETURN .T.

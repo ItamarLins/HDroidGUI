@@ -31,10 +31,10 @@ FUNCTION HDroidMain( lFirst )
                   BUTTON oScan TEXT "Ler código com a câmera" ON CLICK {|| hd_calljava_s_v( "app:sci-scan:" ) }
                   TEXTVIEW s_oStockStatus
                   BROWSE s_oBrowse ARRAY {} SIZE -1, 300 HSCROLL
-                  s_oBrowse:AddColumn( HDColumn():New( {|o| o:data[ o:nCurrent, 1 ] }, 72, "Código" ) )
-                  s_oBrowse:AddColumn( HDColumn():New( {|o| o:data[ o:nCurrent, 2 ] }, 160, "Descrição" ) )
-                  s_oBrowse:AddColumn( HDColumn():New( {|o| o:data[ o:nCurrent, 3 ] }, 75, "Saldo", NIL, 2, 2 ) )
-                  s_oBrowse:AddColumn( HDColumn():New( {|o| o:data[ o:nCurrent, 4 ] }, 105, "À vista", NIL, 2, 2 ) )
+                  s_oBrowse:AddColumn( HDColumn():New( {|x, o| o:data[ o:nCurrent, 1 ] }, 72, "Código" ) )
+                  s_oBrowse:AddColumn( HDColumn():New( {|x, o| o:data[ o:nCurrent, 2 ] }, 160, "Descrição" ) )
+                  s_oBrowse:AddColumn( HDColumn():New( {|x, o| o:data[ o:nCurrent, 3 ] }, 75, "Saldo", NIL, 2, 2 ) )
+                  s_oBrowse:AddColumn( HDColumn():New( {|x, o| o:data[ o:nCurrent, 4 ] }, 105, "À vista", NIL, 2, 2 ) )
                   BEGIN LAYOUT oButtons HORIZONTAL
                      BUTTON oPrevious TEXT "Anterior" SIZE 0, -2 ON CLICK {|| hd_calljava_s_v( "app:sci-page:-1" ) }
                      BUTTON oNext TEXT "Próxima" SIZE 0, -2 ON CLICK {|| hd_calljava_s_v( "app:sci-page:1" ) }

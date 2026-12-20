@@ -40,7 +40,15 @@ ENDCLASS
 
 PROCEDURE Main()
    LOCAL cFile := hb_DirTemp() + "hd-browse-" + hb_ntos( Int( Seconds() * 1000 ) ) + ".dbf"
-   LOCAL oBrowse, aRow, n, nFailures := 0
+   LOCAL oBrowse, aRow, n, nFailures := 0, aData := { { 12 } }
+
+   oBrowse := HDBrwArray():New( "ARRAY", aData )
+   oBrowse:AddColumn( HDColumn():New( {|x| Iif( x == NIL, aData[1,1], aData[1,1] := x ) }, 80, "Valor" ) )
+   oBrowse:AddColumn( HDColumn():New( {|x, o, nCol| Iif( x == NIL, o:data[o:nCurrent,1] + nCol, 0 ) }, 80, "Contexto" ) )
+   hb_jsonDecode( oBrowse:GetRow( 1 ), @aRow )
+   Check( aRow[2] == 14, "readonly block context", @nFailures )
+   oBrowse:aColumns[1]:lEditable := .T.
+   Check( oBrowse:EditValue( 1, 1, "25" ) .AND. aData[1,1] == 25, "array edit", @nFailures )
 
    dbCreate( cFile, { { "ID", "N", 8, 0 }, { "NAME", "C", 30, 0 } }, "DBFCDX" )
    dbUseArea( .T., "DBFCDX", cFile, "TST", .F., .F. )
@@ -91,6 +99,8 @@ PROCEDURE Main()
    dbUseArea( .T., "DBFCDX", cFile + ".other.dbf", "OTHER", .F., .F. )
    dbAppend()
    OTHER->ID := 7
+   OTHER->( dbCommit() )
+   OTHER->( dbUnlock() )
    oBrowse:Rebuild( "ID % 2 == 0" )
    Check( oBrowse:RowCount() == 2999, "filter with another area active", @nFailures )
    oBrowse:GetRow( 100 )
@@ -113,6 +123,14 @@ PROCEDURE Main()
    Check( oBrowse:EditValue( 1, 2, "42" ) .AND. OTHER->ID == 42, "save edit", @nFailures )
    hb_jsonDecode( oBrowse:GetRow( 1 ), @aRow )
    Check( aRow[2] == 42, "edited cache", @nFailures )
+   dbSelectArea( "OTHER" )
+   oBrowse:AddColumn( HDColumn():New( FieldBlock( "ID" ), 80, "FieldBlock" ) )
+   oBrowse:aColumns[3]:lEditable := .T.
+   Check( oBrowse:EditValue( 1, 3, "43" ) .AND. OTHER->ID == 43, "FieldBlock edit", @nFailures )
+   oBrowse:aColumns[3]:lEditable := .F.
+   hb_jsonDecode( oBrowse:GetRow( 1, .T. ), @aRow )
+   Check( OTHER->ID == 43 .AND. aRow[3] == 43, "readonly FieldBlock", @nFailures )
+   Check( Len( OTHER->( dbRLockList() ) ) == 0, "record unlocked after edit", @nFailures )
    OTHER->( dbCloseArea() )
    FErase( cFile + ".other.dbf" )
    dbSelectArea( "TST" )

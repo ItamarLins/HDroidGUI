@@ -57,6 +57,7 @@ CLASS HDBrowse INHERIT HDWidget
    DATA lHScroll   INIT  .F.
    DATA aColumns   INIT  {}
    DATA data
+   DATA cSourceType INIT "CUSTOM"
    DATA nCurrent   INIT  1
 
    DATA nRowHeight INIT 0
@@ -80,6 +81,8 @@ CLASS HDBrowse INHERIT HDWidget
    METHOD CellStyles( nRow, lSelected )
    METHOD EditInfo( nRow, nCol )
    METHOD EditValue( nRow, nCol, cText )
+   METHOD EditValueCore( nRow, nCol, cText )
+   METHOD EditValueLocked( nRow, nCol, cText )
 
    METHOD New( cName, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bClick )
    METHOD AddColumn( oColumn )
@@ -139,10 +142,7 @@ METHOD CellStyles( nRow, lSelected ) CLASS HDBrowse
    RETURN hb_jsonEncode( aStyles )
 
 STATIC FUNCTION BrowseValue( oCol, oBrowse, nCol )
-   IF oCol:lEditable
-      RETURN Eval( oCol:block )
-   ENDIF
-   RETURN Eval( oCol:block, oBrowse, nCol )
+   RETURN Eval( oCol:block, NIL, oBrowse, nCol )
 
 STATIC FUNCTION BrowseDisplayValue( oCol, xValue )
    IF !Empty( oCol:cPicture )
@@ -187,6 +187,39 @@ METHOD EditInfo( nRow, nCol ) CLASS HDBrowse
 
 METHOD EditValue( nRow, nCol, cText ) CLASS HDBrowse
 
+   IF ::cSourceType == "DBF"
+      IF nRow < 1 .OR. nRow > ::RowCount() .OR. nCol < 1 .OR. nCol > Len( ::aColumns )
+         RETURN .F.
+      ENDIF
+      RETURN (::data)->( ::EditValueLocked( nRow, nCol, cText ) )
+   ENDIF
+   RETURN ::EditValueCore( nRow, nCol, cText )
+
+METHOD EditValueLocked( nRow, nCol, cText ) CLASS HDBrowse
+
+   LOCAL nRec, lOwned, lSaved := .F.
+   IF !::aColumns[nCol]:lEditable .OR. ::GoTo( nRow ) == 0 .OR. Eof()
+      RETURN .F.
+   ENDIF
+   nRec := RecNo()
+   lOwned := AScan( dbRLockList(), nRec ) != 0
+   IF !lOwned .AND. !dbRLock( nRec )
+      RETURN .F.
+   ENDIF
+   BEGIN SEQUENCE
+      lSaved := ::EditValueCore( nRow, nCol, cText )
+      IF lSaved
+         dbCommit()
+      ENDIF
+   ALWAYS
+      IF !lOwned
+         dbRUnlock( nRec )
+      ENDIF
+   END SEQUENCE
+   RETURN lSaved
+
+METHOD EditValueCore( nRow, nCol, cText ) CLASS HDBrowse
+
    LOCAL oCol, xOld, xNew, xResult, n
    IF nRow < 1 .OR. nRow > ::RowCount() .OR. nCol < 1 .OR. nCol > Len( ::aColumns )
       RETURN .F.
@@ -226,7 +259,7 @@ METHOD EditValue( nRow, nCol, cText ) CLASS HDBrowse
    IF HB_ISBLOCK( oCol:bValid ) .AND. Eval( oCol:bValid, xNew, Self, nCol ) == .F.
       RETURN .F.
    ENDIF
-   xResult := Eval( oCol:block, xNew )
+   xResult := Eval( oCol:block, xNew, Self, nCol )
    RETURN !( HB_ISLOGICAL( xResult ) .AND. !xResult )
 
 METHOD EnableSearch( nColumn, bSearch, cHint ) CLASS HDBrowse
@@ -437,6 +470,7 @@ METHOD New( cName, aArray, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bCl
    ::Super:New( cName, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bClick )
 
    ::data := aArray
+   ::cSourceType := "ARRAY"
 
    RETURN Self
 
@@ -476,6 +510,7 @@ METHOD New( cName, cAlias, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bCl
    ::Super:New( cName, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bClick )
 
    ::data := cAlias
+   ::cSourceType := "DBF"
 
    ::Rebuild( xFilter )
 

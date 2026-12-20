@@ -1,4 +1,9 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/prg/hdbrowse.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
+    Draw the browse outer border using sepColor. Support lNoBorder.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
   * src/include/hdroidgui.ch
   * src/prg/hdbrowse.prg
   * src/prg/hdmain.prg

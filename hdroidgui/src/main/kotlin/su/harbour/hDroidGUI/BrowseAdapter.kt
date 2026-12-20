@@ -4,6 +4,8 @@ import android.app.AlertDialog
 import android.graphics.Canvas
 import android.widget.ImageView
 import android.graphics.Paint
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.content.Context
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -62,6 +64,15 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
     val headSeparator = if (grid) color(config["seph"].orEmpty()) ?: bodySeparator else null
     list.divider = null
     val section = LinearLayout(screen).apply { orientation = LinearLayout.VERTICAL }
+    val gridView = LinearLayout(screen).apply {
+        orientation = LinearLayout.VERTICAL
+        if ("noborder" !in config) {
+            foreground = GradientDrawable().apply {
+                setColor(Color.TRANSPARENT)
+                setStroke(size(1).coerceAtLeast(1), color(config["sepc"].orEmpty()) ?: 0x407F8995)
+            }
+        }
+    }
     fun browseAlign(value: String?): Int {
         val flags = value?.toIntOrNull() ?: 0
         return gravity(flags or (if (flags and 12 == 0) 4 else 0))
@@ -86,7 +97,7 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
             }
             row.addView(cell, spacing(column))
         }
-        section.addView(row, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        gridView.addView(row, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
     }
     var selectedSearchRow = -1
     if ("srch" in config) {
@@ -142,8 +153,9 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
         })
         section.addView(search, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
     }
+    section.addView(gridView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
     labels("hd")
-    section.addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+    gridView.addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
     labels("ft")
     list.adapter = object : BaseAdapter() {
         override fun getCount() = Harbour.call("CB_BROWSE", "cou:$tag:").toIntOrNull()?.coerceAtLeast(0) ?: 0

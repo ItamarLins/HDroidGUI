@@ -66,6 +66,7 @@ CLASS HDBrowse INHERIT HDWidget
    DATA nFootHeight, FootBColor, FootTColor
    DATA oFontHead
    DATA lDispSep INIT .T.
+   DATA lNoBorder INIT .F.
    DATA sepColor, sepColorHdr
 
    DATA bRowcount
@@ -305,6 +306,9 @@ METHOD ToArray( arr ) CLASS HDBrowse
    ENDIF
    IF !Empty( ::lHScroll )
       Aadd( arr, "hscroll:t" )
+   ENDIF
+   IF ::lNoBorder
+      Aadd( arr, "noborder:1" )
    ENDIF
    IF !::lDispSep
       Aadd( arr, "nosep:1" )

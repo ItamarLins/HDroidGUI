@@ -278,3 +278,6 @@ de gravação com bloqueio.
 
 As imagens aceitam nomes de recursos Android com prefixo `$$` ou caminhos
 locais. Objetos HBitmap nativos de GTK4/WinAPI não são transferidos ao Android.
+
+A borda externa do BROWSE usa `sepColor`. Para ocultá-la, defina
+`oBrowse:lNoBorder := .T.` antes de exibir a tela.

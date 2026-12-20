@@ -337,3 +337,72 @@ END PANEL oDados
 
 O Panel aceita `BACKCOLOR`, `TEXTCOLOR`, `FONT`, margens e padding.
 É possível aninhar painéis e layouts.
+
+## Painel lateral recolhível
+
+Use `BEGIN LEFT PANEL` dentro de um layout horizontal. O painel reserva
+`WIDTH` unidades quando expandido e mantém um botão de 40 unidades quando
+recolhido. O conteúdo ao lado pode usar largura zero para ocupar o espaço restante.
+
+```harbour
+BEGIN LAYOUT oLinha HORIZONTAL SIZE -1, -1
+   BEGIN LEFT PANEL oMenu WIDTH 220 CAPTION "Menu"
+      BUTTON oInicio TEXT "Início" ON CLICK {|| AbrirInicio() }
+   END LEFT PANEL oMenu
+   BEGIN LAYOUT oConteudo SIZE 0, -1
+      TEXTVIEW oTitulo TEXT "Página inicial"
+   END LAYOUT oConteudo
+END LAYOUT oLinha
+
+oMenu:bOnCollapse := {|| AvisarRecolhimento() }
+oMenu:bOnExpand := {|| AvisarExpansao() }
+oMenu:ToggleCollapse()
+```
+
+`SetCollapsed(.T.)` recolhe e `SetCollapsed(.F.)` expande.
+Use `COLLAPSED` na declaração para iniciar recolhido. No Android, o botão
+controla a expansão por toque. Para mouse ou caneta com hover, use
+`oMenu:SetAutoCollapse(.T.)`. Ao sair do painel, ele recolhe após 800 ms.
+Ao entrar novamente, expande. Em telas sensíveis ao toque, use o botão.
+
+## Menu de navegação com hambúrguer
+
+`BEGIN DRAWER` adiciona o botão ☰ e um menu lateral sobre a tela.
+O menu usa o tema da Activity Android. No demo, o tema acompanha o modo claro
+ou escuro do sistema. Toque fora do menu, use o botão de fechar ou volte
+para dispensá-lo.
+
+```harbour
+BEGIN LAYOUT oTela SIZE -1, -1
+   BEGIN DRAWER oMenu WIDTH 248 CAPTION "Navegação"
+      BUTTON oClientes TEXT "Clientes" ON CLICK {|| oMenu:Close(), AbrirClientes() }
+   END DRAWER oMenu
+   TEXTVIEW oTitulo TEXT "Painel principal"
+END LAYOUT oTela
+```
+
+O primeiro drawer do layout é exibido no início. Os demais controles ficam
+na área principal. `Open()`, `Close()`, `Toggle()` e `SetOpen()` permitem
+controlar o menu pelo Harbour.
+
+## Painéis e botões com estilos
+
+`INIT STYLE` define cores sólidas ou gradientes e a cor do texto.
+Use `HSTYLE` em `BEGIN PANEL` e `HSTYLES` em `OWNERBUTTON`.
+Os três estilos do botão representam os estados normal, pressionado e focado.
+No Android, o foco pode ser obtido por teclado ou controle direcional.
+
+```harbour
+INIT STYLE oNormal COLORS 0x805020, 0x603810 ORIENT 1 TEXTCOLOR 0xffffff
+INIT STYLE oPressed COLORS 0x502808 ORIENT 1 TEXTCOLOR 0xffffff
+INIT STYLE oFocused COLORS 0xa07038 ORIENT 1 TEXTCOLOR 0xffffff
+
+BEGIN PANEL oTopo HORIZONTAL HSTYLE oNormal
+   OWNERBUTTON oData TEXT "Data" HSTYLES oNormal, oPressed, oFocused ;
+      ON CLICK {|| hd_Toast( Dtoc( Date() ) ) }
+END PANEL oTopo
+```
+
+Também é possível atribuir `oControle:oStyle` diretamente. Os valores
+numéricos de cor seguem a convenção do Harbour. As cores explícitas têm
+prioridade sobre o tema do Android.

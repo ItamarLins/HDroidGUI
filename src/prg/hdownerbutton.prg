@@ -3,17 +3,20 @@
 CLASS HDOwnerButton INHERIT HDWidget
    DATA cIcon, cTip, bClick, lEnabled
 
-   METHOD New( cName, cText, cIcon, cTip, nWidth, nHeight, lEnabled, bClick )
+   METHOD New( cName, cText, cIcon, cTip, nWidth, nHeight, lEnabled, bClick, oNormal, oPressed, oFocused )
    METHOD SetEnabled( lEnabled )
    METHOD ToArray( arr )
 ENDCLASS
 
-METHOD New( cName, cText, cIcon, cTip, nWidth, nHeight, lEnabled, bClick ) CLASS HDOwnerButton
+METHOD New( cName, cText, cIcon, cTip, nWidth, nHeight, lEnabled, bClick, oNormal, oPressed, oFocused ) CLASS HDOwnerButton
    ::Super:New( cName, cText, nWidth, nHeight )
    ::cIcon := cIcon
    ::cTip := cTip
    ::lEnabled := hb_defaultValue( lEnabled, .T. )
    ::bClick := bClick
+   IF oNormal != NIL
+      ::oStyle := { oNormal, oPressed, oFocused }
+   ENDIF
    RETURN Self
 
 METHOD SetEnabled( lEnabled ) CLASS HDOwnerButton

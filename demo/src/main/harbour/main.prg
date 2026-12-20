@@ -9,7 +9,7 @@ FUNCTION HDroidMain( lFirst )
    LOCAL oWindow, oRoot, oScroll, oForm, oTabs, oPage, oDetails, oAbout
    LOCAL oEmail, oStatus, oCombo, oSwitch, oRadio, oSlider, oProgress, oDate, oTime, oButton
 
-   LOCAL oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage
+   LOCAL oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage, oSidePage, oDrawerPage, oTreePage
 
    HB_SYMBOL_UNUSED( lFirst )
 
@@ -19,7 +19,7 @@ FUNCTION HDroidMain( lFirst )
          BEGIN LAYOUT oForm
             SET oForm PADDING LEFT 16 TOP 12 RIGHT 16 BOTTOM 16
             TEXTVIEW oStatus TEXT "Harbour no Android"
-            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "Sobre" } VALUE 1
+            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "Lateral", "Menu", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "TreeView", "Sobre" } VALUE 1
                BEGIN LAYOUT oPage
                   EDITBOX oEmail HINT "E-mail" INPUTTYPE "email"
                   COMBOBOX oCombo ITEMS { "Primeiro item", "Segundo item" } VALUE 1 ;
@@ -41,6 +41,12 @@ FUNCTION HDroidMain( lFirst )
                BEGIN LAYOUT oPanelPage
                   DemoPanels()
                END LAYOUT oPanelPage
+               BEGIN LAYOUT oSidePage
+                  DemoSidePanel()
+               END LAYOUT oSidePage
+               BEGIN LAYOUT oDrawerPage
+                  DemoDrawer()
+               END LAYOUT oDrawerPage
                BEGIN LAYOUT oDbPage
                   DemoDbfBrowse()
                END LAYOUT oDbPage
@@ -56,6 +62,9 @@ FUNCTION HDroidMain( lFirst )
                BEGIN LAYOUT oXmlPage
                   DemoFormXml()
                END LAYOUT oXmlPage
+               BEGIN LAYOUT oTreePage
+                  DemoTree()
+               END LAYOUT oTreePage
                BEGIN LAYOUT oDetails
                   TEXTVIEW oAbout TEXT "Interface Kotlin com Harbour 3.2.0"
                END LAYOUT oDetails
@@ -108,11 +117,17 @@ STATIC FUNCTION DemoGetValid( lOk, oInfo, cError )
 
 STATIC PROCEDURE DemoActions()
    LOCAL oBar, oAdd, oEdit, oDelete, oToggle, oActionsInfo
+   LOCAL oNormal, oPressed, oFocused
    LOCAL lEnabled := .T.
+
+   INIT STYLE oNormal COLORS 0x805020, 0x603810 ORIENT 1 TEXTCOLOR 0xffffff
+   INIT STYLE oPressed COLORS 0x502808 ORIENT 1 TEXTCOLOR 0xffffff
+   INIT STYLE oFocused COLORS 0xa07038 ORIENT 1 TEXTCOLOR 0xffffff
 
    TEXTVIEW oActionsInfo TEXT "Selecione uma ação."
    BEGIN TOOLBAR oBar
       OWNERBUTTON oAdd TEXT "Incluir" ICON "add" TOOLTIP "Incluir produto" ;
+         HSTYLES oNormal, oPressed, oFocused ;
          ON CLICK {|| oActionsInfo:SetText( "Incluir" ) }
       OWNERBUTTON oEdit TEXT "Alterar" ICON "edit" ;
          ON CLICK {|| oActionsInfo:SetText( "Alterar" ) }
@@ -153,13 +168,51 @@ STATIC PROCEDURE DemoDbCheck()
 
 STATIC PROCEDURE DemoPanels()
    LOCAL oPanelDados, oPanelAcoes, oPanelNome, oPanelEmail, oPanelSalvar, oPanelStatus
+   LOCAL oPanelStyle
+   INIT STYLE oPanelStyle COLORS 0x805020, 0x603810 ORIENT 1 TEXTCOLOR 0xffffff
    BEGIN PANEL oPanelDados CAPTION "Dados do cliente" SIZE -1, -2 BORDERCOLOR "#6485A6"
       SET oPanelDados PADDING LEFT 12 TOP 10 RIGHT 12 BOTTOM 10
       EDITBOX oPanelNome HINT "Nome"
       EDITBOX oPanelEmail HINT "E-mail" INPUTTYPE "email"
    END PANEL oPanelDados
-   BEGIN PANEL oPanelAcoes CAPTION "Ações" HORIZONTAL SIZE -1, -2
+   BEGIN PANEL oPanelAcoes CAPTION "Ações" HORIZONTAL SIZE -1, -2 HSTYLE oPanelStyle
       BUTTON oPanelSalvar TEXT "Mostrar" ON CLICK {|| oPanelStatus:SetText( oPanelNome:GetText() + " / " + oPanelEmail:GetText() ) }
    END PANEL oPanelAcoes
    TEXTVIEW oPanelStatus TEXT "Exemplo de painéis"
+   RETURN
+
+STATIC PROCEDURE DemoSidePanel()
+   LOCAL oSideRoot, oSide, oSideContent, oSideStatus, oSideButton
+   BEGIN LAYOUT oSideRoot HORIZONTAL SIZE -1, 220
+      BEGIN LEFT PANEL oSide WIDTH 160 CAPTION "Menu" BACKCOLOR "#263747"
+         BUTTON oSideButton TEXT "Início" ON CLICK {|| oSideStatus:SetText( "Início" ) }
+      END LEFT PANEL oSide
+      BEGIN LAYOUT oSideContent SIZE 0, -1
+         TEXTVIEW oSideStatus TEXT "Toque em « para recolher."
+      END LAYOUT oSideContent
+   END LAYOUT oSideRoot
+   oSide:bOnCollapse := {|| oSideStatus:SetText( "Painel recolhido" ) }
+   oSide:bOnExpand := {|| oSideStatus:SetText( "Painel expandido" ) }
+   oSide:SetAutoCollapse( .T. )
+   RETURN
+
+STATIC PROCEDURE DemoDrawer()
+   LOCAL oDrawer, oHome, oProducts, oContent, oStatus
+   BEGIN LAYOUT oContent SIZE -1, -1
+      BEGIN DRAWER oDrawer WIDTH 248 CAPTION "Navegação"
+         BUTTON oHome TEXT "Painel principal" ON CLICK {|| oDrawer:Close(), oStatus:SetText( "Painel principal" ) }
+         BUTTON oProducts TEXT "Mercadorias" ON CLICK {|| oDrawer:Close(), oStatus:SetText( "Mercadorias" ) }
+      END DRAWER oDrawer
+      TEXTVIEW oStatus TEXT "Toque em ☰ para abrir o menu."
+   END LAYOUT oContent
+   RETURN
+
+STATIC PROCEDURE DemoTree()
+   LOCAL oTree, oThird, oInfo
+   TEXTVIEW oInfo TEXT "Selecione um nó"
+   TREEVIEW oTree SIZE -1, 240
+   INSERT NODE "Primeiro" TO oTree ON CLICK {|| oInfo:SetText( "Primeiro" ) }
+   INSERT NODE "Segundo" TO oTree ON CLICK {|| oInfo:SetText( "Segundo" ) }
+   INSERT NODE oThird CAPTION "Terceiro" TO oTree ON CLICK {|| oInfo:SetText( "Terceiro" ) }
+   INSERT NODE "Filho" TO oThird ON CLICK {|| oInfo:SetText( "Filho" ) }
    RETURN

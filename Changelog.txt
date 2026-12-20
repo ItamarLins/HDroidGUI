@@ -1,3 +1,32 @@
+2026-12-20  Codex
+  * src/include/hdcontrols.ch
+  * src/prg/hdtree.prg
+  * src/prg/hdmain.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/CreateUI.kt
+    Add TreeView nodes, expansion and click handling. Enlarge the arrow.
+  * src/include/hdroidgui.ch
+  * src/prg/hdwidget.prg
+  * src/prg/hdownerbutton.prg
+    Expose panel and owner button styles. Hide collapsed side panel background.
+  * demo/src/main/harbour/main.prg
+    Demonstrate styled controls and TreeView. Keep About as the last tab.
+  * docs/manual.md
+  * docs/controles-hdroidgui.md
+  * tests/crud_dbf.prg
+    Document Linux and Windows builds, LetoDBf and SQLite. Add a DBF CRUD example.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/include/hdroidgui.ch
+  * src/prg/hdwidget.prg
+  * src/prg/hdmain.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/CreateUI.kt
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/Harbour.kt
+    Add collapsible left panels and a hamburger navigation drawer.
+  * demo/src/main/harbour/main.prg
+  * demo/src/main/res/values-night/styles.xml
+  * docs/controles-hdroidgui.md
+    Demonstrate navigation and follow the Android device theme.
+
 2026-12-20  ItamarLins <itamarlins@gmail.com>
   * src/include/hdroidgui.ch
   * src/prg/hdwidget.prg

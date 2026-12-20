@@ -48,12 +48,24 @@
 
 #endif
 
+/* TreeView: nodes may be attached to a tree or another node. */
+#xcommand TREEVIEW <o> [ SIZE <w>, <h> ] ;
+   => <o> := HDTree():New( <(o)>, <w>, <h> )
+
+#xcommand INSERT NODE <o> CAPTION <c> TO <parent> [ ON CLICK <b> ] ;
+   => <o> := <parent>:AddNode( <c>, <b> )
+
+#xcommand INSERT NODE <c> TO <parent> [ ON CLICK <b> ] ;
+   => <parent>:AddNode( <c>, <b> )
+
 #ifndef __HD_OWNERBUTTON_CH
 #define __HD_OWNERBUTTON_CH
 
 #xcommand OWNERBUTTON <o> [ TEXT <t> ] [ ICON <i> ] [ TOOLTIP <tip> ] ;
-   [ SIZE <w>, <h> ] [ ENABLED <e> ] [ ON CLICK <b> ] ;
-   => <o> := HDOwnerButton():New( <(o)>, <t>, <i>, <tip>, <w>, <h>, <e>, <b> )
+   [ SIZE <w>, <h> ] [ ENABLED <e> ] [ HSTYLES <normal>, <pressed>, <focused> ] ;
+   [ ON CLICK <b> ] ;
+   => <o> := HDOwnerButton():New( <(o)>, <t>, <i>, <tip>, <w>, <h>, <e>, <b>, ;
+      <normal>, <pressed>, <focused> )
 
 #xcommand BEGIN TOOLBAR <o> [ SIZE <w>, <h> ] ;
    => <o> := HDToolBar():New( <(o)>, <w>, <h> ):Begin()

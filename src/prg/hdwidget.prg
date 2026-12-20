@@ -219,16 +219,17 @@ METHOD ToArray( arr ) CLASS HDLayout
 CLASS HDPanel INHERIT HDLayout
    DATA xBorderColor
    DATA lNoBorder INIT .F.
-   METHOD New( cName, cTitle, lHorz, nWidth, nHeight, bColor, tColor, oFont, xBorderColor, lNoBorder )
+   METHOD New( cName, cTitle, lHorz, nWidth, nHeight, bColor, tColor, oFont, xBorderColor, lNoBorder, oStyle )
    METHOD ToArray( arr )
 ENDCLASS
 
-METHOD New( cName, cTitle, lHorz, nWidth, nHeight, bColor, tColor, oFont, xBorderColor, lNoBorder ) CLASS HDPanel
+METHOD New( cName, cTitle, lHorz, nWidth, nHeight, bColor, tColor, oFont, xBorderColor, lNoBorder, oStyle ) CLASS HDPanel
    ::Super:New( cName, lHorz, nWidth, nHeight, bColor, oFont )
    ::cText := cTitle
    ::tColor := tColor
    ::xBorderColor := xBorderColor
    ::lNoBorder := lNoBorder == .T.
+   ::oStyle := oStyle
    RETURN Self
 
 METHOD ToArray( arr ) CLASS HDPanel
@@ -240,6 +241,110 @@ METHOD ToArray( arr ) CLASS HDPanel
       Aadd( arr, "border:" + Iif( HB_ISCHAR( ::xBorderColor ), ::xBorderColor, hd_ColorN2C( ::xBorderColor ) ) )
    ENDIF
    RETURN arr
+
+
+CLASS HDLeftPanel INHERIT HDPanel
+   DATA lCollapsed INIT .F.
+   DATA lAutoCollapse INIT .F.
+   DATA bOnCollapse, bOnExpand
+   METHOD New( cName, cTitle, lHorz, nWidth, nHeight, bColor, tColor, oFont, xBorderColor, lNoBorder, lCollapsed )
+   METHOD ToArray( arr )
+   METHOD SetCollapsed( lCollapsed )
+   METHOD ToggleCollapse()
+   METHOD SetAutoCollapse( lEnabled )
+ENDCLASS
+
+METHOD New( cName, cTitle, lHorz, nWidth, nHeight, bColor, tColor, oFont, xBorderColor, lNoBorder, lCollapsed ) CLASS HDLeftPanel
+   ::Super:New( cName, cTitle, lHorz, nWidth, nHeight, bColor, tColor, oFont, xBorderColor, lNoBorder )
+   ::lCollapsed := lCollapsed == .T.
+   RETURN Self
+
+METHOD ToArray( arr ) CLASS HDLeftPanel
+   arr := ::Super:ToArray( arr )
+   Aadd( arr, "side:1" )
+   IF ::lCollapsed
+      Aadd( arr, "collapsed:1" )
+   ENDIF
+   IF ::lAutoCollapse
+      Aadd( arr, "auto:1" )
+   ENDIF
+   RETURN arr
+
+METHOD SetCollapsed( lCollapsed ) CLASS HDLeftPanel
+   IF !HB_ISLOGICAL( lCollapsed ) .OR. ::lCollapsed == lCollapsed
+      RETURN ::lCollapsed
+   ENDIF
+   ::lCollapsed := lCollapsed
+   hd_calljava_s_v( "setcollapse:" + ::objName + ":" + Iif( lCollapsed, "1", "0" ) )
+   IF lCollapsed .AND. HB_ISBLOCK( ::bOnCollapse )
+      Eval( ::bOnCollapse, Self )
+   ELSEIF !lCollapsed .AND. HB_ISBLOCK( ::bOnExpand )
+      Eval( ::bOnExpand, Self )
+   ENDIF
+   RETURN ::lCollapsed
+
+METHOD ToggleCollapse() CLASS HDLeftPanel
+   RETURN ::SetCollapsed( !::lCollapsed )
+
+METHOD SetAutoCollapse( lEnabled ) CLASS HDLeftPanel
+   IF HB_ISLOGICAL( lEnabled )
+      ::lAutoCollapse := lEnabled
+      hd_calljava_s_v( "setauto:" + ::objName + ":" + Iif( lEnabled, "1", "0" ) )
+   ENDIF
+   RETURN ::lAutoCollapse
+
+
+CLASS HDDrawer INHERIT HDLayout
+   DATA lOpen INIT .F.
+   DATA bOnOpen, bOnClose
+   METHOD New( cName, cTitle, nWidth )
+   METHOD ToArray( arr )
+   METHOD SetOpen( lOpen )
+   METHOD Open()
+   METHOD Close()
+   METHOD Toggle()
+   METHOD NativeClosed()
+ENDCLASS
+
+METHOD New( cName, cTitle, nWidth ) CLASS HDDrawer
+   ::Super:New( cName, .F., nWidth, -1 )
+   ::cText := cTitle
+   RETURN Self
+
+METHOD ToArray( arr ) CLASS HDDrawer
+   arr := ::Super:ToArray( arr )
+   arr[1] := "drw:" + ::objName
+   RETURN arr
+
+METHOD SetOpen( lOpen ) CLASS HDDrawer
+   IF HB_ISLOGICAL( lOpen ) .AND. ::lOpen != lOpen
+      ::lOpen := lOpen
+      hd_calljava_s_v( "setdrawer:" + ::objName + ":" + Iif( lOpen, "1", "0" ) )
+      IF lOpen .AND. HB_ISBLOCK( ::bOnOpen )
+         Eval( ::bOnOpen, Self )
+      ELSEIF !lOpen .AND. HB_ISBLOCK( ::bOnClose )
+         Eval( ::bOnClose, Self )
+      ENDIF
+   ENDIF
+   RETURN ::lOpen
+
+METHOD Open() CLASS HDDrawer
+   RETURN ::SetOpen( .T. )
+
+METHOD Close() CLASS HDDrawer
+   RETURN ::SetOpen( .F. )
+
+METHOD Toggle() CLASS HDDrawer
+   RETURN ::SetOpen( !::lOpen )
+
+METHOD NativeClosed() CLASS HDDrawer
+   IF ::lOpen
+      ::lOpen := .F.
+      IF HB_ISBLOCK( ::bOnClose )
+         Eval( ::bOnClose, Self )
+      ENDIF
+   ENDIF
+   RETURN NIL
 
 
 CLASS HDTextView INHERIT HDWidget

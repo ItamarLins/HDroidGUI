@@ -117,13 +117,32 @@
              [ FONT <oFont> ]               ;
              [ BORDERCOLOR <border> ]       ;
              [<lNoBorder: NOBORDER>]        ;
+             [ HSTYLE <oStyle> ]           ;
           => ;
    <oPanel> := HDPanel():New( <(oPanel)>, <cTitle>, <.lHorz.>, <width>, <height>, ;
-      <bcolor>, <tcolor>, <oFont>, <border>, <.lNoBorder.> )
+      <bcolor>, <tcolor>, <oFont>, <border>, <.lNoBorder.>, <oStyle> )
 
 #xcommand END PANEL <oPanel> ;
           => ;
    <oPanel>:oDefaultParent := <oPanel>:oParent
+
+#xcommand BEGIN LEFT PANEL <oPanel> WIDTH <width> ;
+             [ CAPTION <cTitle> ]           ;
+             [ BACKCOLOR <bcolor> ]         ;
+             [ BORDERCOLOR <border> ]       ;
+             [<lCollapsed: COLLAPSED>]      ;
+          => ;
+   <oPanel> := HDLeftPanel():New( <(oPanel)>, <cTitle>, .F., <width>, -1, ;
+      <bcolor>, NIL, NIL, <border>, .F., <.lCollapsed.> )
+
+#xcommand END LEFT PANEL <oPanel> ;
+          => ;
+   <oPanel>:oDefaultParent := <oPanel>:oParent
+
+#xcommand BEGIN DRAWER <oDrawer> WIDTH <width> [ CAPTION <cTitle> ] ;
+          => <oDrawer> := HDDrawer():New( <(oDrawer)>, <cTitle>, <width> )
+
+#xcommand END DRAWER <oDrawer> => <oDrawer>:oDefaultParent := <oDrawer>:oParent
 
 #xcommand TEXTVIEW <oText>                  ;
              [ TEXT <cText> ]               ;

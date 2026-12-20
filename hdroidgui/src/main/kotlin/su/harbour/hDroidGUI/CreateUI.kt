@@ -29,6 +29,7 @@ import kotlin.math.roundToInt
 internal class CreateUI(internal val screen: HDActivity) {
     private val styles = mutableMapOf<String, JSONArray>()
     private var dialog: AlertDialog? = null
+    private val drawers = mutableSetOf<DrawerHost>()
     private val gets = GetFocus()
     private val muted = mutableSetOf<View>()
     private val values = mutableMapOf<View, String>()
@@ -54,7 +55,8 @@ internal class CreateUI(internal val screen: HDActivity) {
     }
 
     fun dialogWidget(tag: String): View? =
-        dialog?.takeIf { it.isShowing }?.window?.decorView?.findViewWithTag(tag)
+        dialog?.takeIf { it.isShowing }?.window?.decorView?.findViewWithTag<View>(tag)
+            ?: drawers.firstNotNullOfOrNull { it.menuWidget(tag) }
 
     fun commitGet(): Boolean = gets.commitActive()
 
@@ -126,15 +128,27 @@ internal class CreateUI(internal val screen: HDActivity) {
         val children = arrays(data).firstOrNull()
         val label = text(p["t"].orEmpty())
         val widget: View = when (kind) {
-            "lay" -> LinearLayout(screen).apply {
-                orientation = if (p["o"] == "h") LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
-                children?.let(::arrays)?.forEach { make(it)?.let(::addView) }
+            "lay" -> {
+                val items = children?.let(::arrays).orEmpty()
+                val drawer = items.firstOrNull { it.optString(0).startsWith("drw:") }
+                if (drawer != null) LinearLayout(screen).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(DrawerHost(drawer, items.filter { it !== drawer }),
+                        LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT))
+                }
+                else LinearLayout(screen).apply {
+                    orientation = if (p["o"] == "h") LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+                    items.forEach { make(it)?.let(::addView) }
+                }
             }
-            "pnl" -> LinearLayout(screen).apply {
+            "pnl" -> if ("side" in p) {
+                SidePanel(tag, label, p, children)
+            } else LinearLayout(screen).apply {
                 orientation = LinearLayout.VERTICAL
                 if (label.isNotEmpty()) addView(TextView(screen).apply {
                     text = label
-                    p["ct"]?.let(::color)?.let(::setTextColor)
+                    val styleColor = p["stl"]?.let(::style)?.optString(3)?.let(::color)
+                    (styleColor ?: p["ct"]?.let(::color))?.let(::setTextColor)
                     font(this, p["f"])
                 })
                 val content = LinearLayout(screen).apply {
@@ -222,6 +236,7 @@ internal class CreateUI(internal val screen: HDActivity) {
                 if (Uri.parse(label).scheme in setOf("https", "http")) loadUrl(label)
             }
             "img" -> ImageView(screen).apply { image(this, p["uri"].orEmpty()) }
+            "tre" -> treeView(tag, p)
             "brw" -> browse(tag, p)
             else -> return null
         }
@@ -238,12 +253,14 @@ internal class CreateUI(internal val screen: HDActivity) {
             else if (kind == "txt" && "hscroll" in p) HorizontalScrollView(screen).apply { addView(widget) }
             else widget
         val dimensions = when {
+            kind == "tre" && "h" !in p -> p + ("h" to "240")
             kind == "brw" && "h" !in p -> p + ("h" to "240")
             kind == "own" && "w" !in p -> p + ("w" to "-2")
             else -> p
         }
-        decorate(container, dimensions)
-        if (kind == "pnl") {
+        decorate(container, if (widget is SidePanel) dimensions + ("w" to widget.initialWidth().toString()) else dimensions)
+        if (widget is SidePanel) widget.captureExpandedAppearance()
+        if (kind == "pnl" && widget !is SidePanel) {
             if (listOf("pl", "pt", "pr", "pb").none(p::containsKey))
                 container.setPadding(size(10), size(8), size(10), size(8))
             if ("noborder" !in p) {
@@ -255,6 +272,218 @@ internal class CreateUI(internal val screen: HDActivity) {
             }
         }
         return container
+    }
+
+    internal inner class DrawerHost(definition: JSONArray, items: List<JSONArray>) : LinearLayout(screen) {
+        private val tagName = definition.optString(0).substringAfter(':')
+        private val props = properties(definition)
+        private var popup: android.app.Dialog? = null
+        private val menu = LinearLayout(screen).apply { orientation = VERTICAL }
+        private val toggle = Button(screen).apply {
+            text = "☰"
+            isAllCaps = false
+            contentDescription = "Abrir menu de navegação"
+            setOnClickListener { if (commitGet()) Harbour.call("EVENT_DRAWERTOGGLE", tagName) }
+        }
+
+        init {
+            orientation = VERTICAL
+            tag = tagName
+            addView(toggle, LayoutParams(size(52), size(48)))
+            val body = LinearLayout(screen).apply { orientation = VERTICAL }
+            items.forEach { make(it)?.let(body::addView) }
+            addView(body, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+            val title = text(props["t"].orEmpty()).ifEmpty { "Navegação" }
+            val heading = LinearLayout(screen).apply { orientation = HORIZONTAL }
+            heading.addView(TextView(screen).apply {
+                text = title
+                textSize = 18f
+                gravity = Gravity.CENTER_VERTICAL
+            }, LayoutParams(0, size(52), 1f))
+            heading.addView(Button(screen).apply {
+                text = "×"
+                contentDescription = "Fechar menu"
+                setOnClickListener { Harbour.call("EVENT_DRAWERTOGGLE", tagName) }
+            }, LayoutParams(size(48), size(48)))
+            menu.setPadding(size(10), size(12), size(10), size(12))
+            menu.addView(heading)
+            val list = LinearLayout(screen).apply { orientation = VERTICAL }
+            definition.optJSONArray(definition.length() - 1)?.let(::arrays)?.forEach {
+                make(it)?.let(list::addView)
+            }
+            menu.addView(ScrollView(screen).apply { addView(list) },
+                LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        }
+
+        fun menuWidget(tag: String): View? =
+            if (popup?.isShowing == true) menu.findViewWithTag<View>(tag) else null
+
+        override fun onAttachedToWindow() {
+            super.onAttachedToWindow()
+            drawers.add(this)
+        }
+
+        override fun onDetachedFromWindow() {
+            popup?.dismiss()
+            drawers.remove(this)
+            super.onDetachedFromWindow()
+        }
+
+        fun setOpen(open: Boolean) {
+            if (!open) { popup?.dismiss(); return }
+            if (popup != null) return
+            val dialog = android.app.Dialog(screen)
+            dialog.setContentView(menu)
+            dialog.setCanceledOnTouchOutside(true)
+            dialog.window?.apply {
+                setBackgroundDrawableResource(android.R.color.transparent)
+                val attrs = android.util.TypedValue()
+                if (screen.theme.resolveAttribute(android.R.attr.colorBackground, attrs, true))
+                    menu.setBackgroundColor(if (attrs.resourceId != 0) screen.getColor(attrs.resourceId) else attrs.data)
+                setGravity(Gravity.START or Gravity.TOP)
+                addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+                setDimAmount(0.5f)
+            }
+            dialog.setOnDismissListener {
+                (menu.parent as? android.view.ViewGroup)?.removeView(menu)
+                popup = null
+                Harbour.call("EVENT_DRAWERCLOSED", tagName)
+            }
+            popup = dialog
+            dialog.show()
+            val width = size(props["w"]?.toIntOrNull()?.coerceAtLeast(120) ?: 248)
+                .coerceAtMost(screen.resources.displayMetrics.widthPixels)
+            dialog.window?.setLayout(width, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+        }
+    }
+
+    internal inner class SidePanel(
+        private val panelTag: String, label: String, p: Map<String, String>, children: JSONArray?
+    ) : LinearLayout(screen) {
+        private val expandedWidth = size(p["w"]?.toIntOrNull()?.coerceAtLeast(48) ?: 220)
+        private val content = LinearLayout(screen).apply { orientation = VERTICAL }
+        private val toggle = Button(screen).apply {
+            isAllCaps = false
+            contentDescription = "Recolher ou expandir painel"
+            setBackgroundColor(Color.TRANSPARENT)
+            textSize = 20f
+        }
+        private var collapsed = false
+        private var expandedBackground: android.graphics.drawable.Drawable? = null
+        private var autoCollapse = "auto" in p
+        private val collapseLater = Runnable {
+            if (autoCollapse && !collapsed) Harbour.call("EVENT_PANELTOGGLE", panelTag)
+        }
+        init {
+            orientation = HORIZONTAL
+            if (label.isNotEmpty()) content.addView(TextView(screen).apply { text = label })
+            children?.let(::arrays)?.forEach { make(it)?.let(content::addView) }
+            addView(content, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+            addView(toggle, LayoutParams(size(40), size(40)))
+            toggle.setOnClickListener {
+                if (commitGet()) Harbour.call("EVENT_PANELTOGGLE", panelTag)
+            }
+            applyCollapsed("collapsed" in p)
+        }
+
+        fun setAutoCollapse(enabled: Boolean) {
+            autoCollapse = enabled
+            if (!enabled) removeCallbacks(collapseLater)
+        }
+
+        override fun dispatchHoverEvent(event: android.view.MotionEvent): Boolean {
+            if (autoCollapse) {
+                when (event.actionMasked) {
+                    android.view.MotionEvent.ACTION_HOVER_ENTER -> {
+                        removeCallbacks(collapseLater)
+                        if (collapsed) Harbour.call("EVENT_PANELTOGGLE", panelTag)
+                    }
+                    android.view.MotionEvent.ACTION_HOVER_EXIT -> {
+                        removeCallbacks(collapseLater)
+                        postDelayed(collapseLater, 800)
+                    }
+                }
+            }
+            return super.dispatchHoverEvent(event)
+        }
+
+        override fun onDetachedFromWindow() {
+            removeCallbacks(collapseLater)
+            super.onDetachedFromWindow()
+        }
+
+        fun captureExpandedAppearance() {
+            expandedBackground = background
+            if (collapsed) background = null
+        }
+
+        fun applyCollapsed(collapsed: Boolean) {
+            this.collapsed = collapsed
+            background = if (collapsed) null else expandedBackground
+            content.visibility = if (collapsed) GONE else VISIBLE
+            toggle.text = if (collapsed) "»" else "«"
+            layoutParams?.let {
+                it.width = if (collapsed) size(40) else expandedWidth
+                requestLayout()
+            }
+        }
+
+        fun initialWidth(): Int = if (content.visibility == GONE) 40 else
+            (expandedWidth / density).roundToInt()
+    }
+
+    private fun treeView(tag: String, p: Map<String, String>): View {
+        val nodes = Harbour.json(p["nodes"].orEmpty()) ?: JSONArray()
+        val expanded = mutableSetOf<Int>()
+        var selected = 0
+        val rows = LinearLayout(screen).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = ScrollView(screen).apply { addView(rows) }
+        fun render() {
+            rows.removeAllViews()
+            fun append(parent: Int, depth: Int) {
+                for (index in 0 until nodes.length()) {
+                    val node = nodes.optJSONArray(index) ?: continue
+                    if (node.optInt(1) != parent) continue
+                    val id = index + 1
+                    val hasChildren = (0 until nodes.length()).any { nodes.optJSONArray(it)?.optInt(1) == id }
+                    val row = LinearLayout(screen).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(size(depth * 20), 0, 0, 0)
+                        if (selected == id) setBackgroundColor(0x553399ff)
+                    }
+                    row.addView(TextView(screen).apply {
+                        text = if (!hasChildren) "" else if (id in expanded) "▾" else "▸"
+                        textSize = 16f
+                        gravity = Gravity.CENTER
+                        if (hasChildren) {
+                            contentDescription = if (id in expanded) "Recolher" else "Expandir"
+                            setOnClickListener {
+                                if (!expanded.add(id)) expanded.remove(id)
+                                render()
+                            }
+                        }
+                    }, LinearLayout.LayoutParams(size(32), size(44)))
+                    row.addView(TextView(screen).apply {
+                        text = text(node.optString(0))
+                        gravity = Gravity.CENTER_VERTICAL
+                        minHeight = size(44)
+                        setOnClickListener {
+                            if (commitGet()) {
+                                selected = id
+                                Harbour.call("EVENT_BTNCLICK", "$tag:$id")
+                                render()
+                            }
+                        }
+                    }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                    rows.addView(row)
+                    if (id in expanded) append(id, depth + 1)
+                }
+            }
+            append(0, 0)
+        }
+        render()
+        return scroll
     }
 
     private fun ownerButton(tag: String, label: String, p: Map<String, String>): Button =
@@ -404,15 +633,19 @@ internal class CreateUI(internal val screen: HDActivity) {
         val states = arrayOf(intArrayOf(android.R.attr.state_pressed),
             intArrayOf(android.R.attr.state_focused), intArrayOf())
         val normal = definitions.getOrNull(0)
-        val ordered = listOf(definitions.getOrNull(2), definitions.getOrNull(1), normal)
+        val ordered = listOf(definitions.getOrNull(1), definitions.getOrNull(2), normal)
         val backgrounds = StateListDrawable()
         ordered.forEachIndexed { index, definition ->
             definition?.let { drawable(it) }?.let { backgrounds.addState(states[index], it) }
         }
-        if (ordered.any { it != null }) view.background = backgrounds
+        if (ordered.any { it != null }) {
+            view.backgroundTintList = null
+            view.background = backgrounds
+        }
         if (view is TextView && definitions.any { color(it?.optString(3).orEmpty()) != null }) {
             val base = color(normal?.optString(3).orEmpty()) ?: view.currentTextColor
             view.setTextColor(ColorStateList(states, ordered.map { color(it?.optString(3).orEmpty()) ?: base }.toIntArray()))
+            view.compoundDrawableTintList = view.textColors
         }
     }
 

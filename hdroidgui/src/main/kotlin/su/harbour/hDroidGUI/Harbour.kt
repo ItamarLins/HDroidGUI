@@ -213,6 +213,9 @@ class Harbour(context: Context) {
                     val view = findWidget(tag) ?: return
                     when (parts[0]) {
                         "getrefresh" -> (view as? BoundGet)?.refresh(value)
+                        "setdrawer" -> (view as? CreateUI.DrawerHost)?.setOpen(value == "1")
+                        "setauto" -> (view as? CreateUI.SidePanel)?.setAutoCollapse(value == "1")
+                        "setcollapse" -> (view as? CreateUI.SidePanel)?.applyCollapsed(value == "1")
                         "setena" -> view.isEnabled = value == "1"
                         "settxt" -> (view as? TextView)?.text = screen.renderer.text(value)
                         "setimg" -> (view as? ImageView)?.let { screen.renderer.image(it, value) }

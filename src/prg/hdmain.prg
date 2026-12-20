@@ -22,6 +22,9 @@ FUNCTION event_BtnClick( cName )
 
    LOCAL oWnd := Atail( HDWindow():aWindows ), oItem
 
+   IF ":" $ cName
+      RETURN event_TreeClick( cName )
+   ENDIF
    IF __ObjHasMsg( oWnd, "ONBTNCLICK" )
       RETURN oWnd:onBtnClick( cName )
    ELSE
@@ -491,3 +494,43 @@ STATIC FUNCTION DefError( oError )
    BREAK(oError)
 
    RETURN .F.
+
+FUNCTION event_PanelToggle( cName )
+   LOCAL oWnd := Atail( HDWindow():aWindows ), oPanel
+   IF oWnd != NIL
+      oPanel := oWnd:FindByName( cName )
+      IF oPanel != NIL .AND. __objHasMsg( oPanel, "TOGGLECOLLAPSE" )
+         oPanel:ToggleCollapse()
+      ENDIF
+   ENDIF
+   RETURN ""
+
+FUNCTION event_DrawerToggle( cName )
+   LOCAL oWnd := Atail( HDWindow():aWindows ), oDrawer
+   IF oWnd != NIL
+      oDrawer := oWnd:FindByName( cName )
+      IF oDrawer != NIL .AND. __objHasMsg( oDrawer, "TOGGLE" )
+         oDrawer:Toggle()
+      ENDIF
+   ENDIF
+   RETURN ""
+
+FUNCTION event_DrawerClosed( cName )
+   LOCAL oWnd := Atail( HDWindow():aWindows ), oDrawer
+   IF oWnd != NIL
+      oDrawer := oWnd:FindByName( cName )
+      IF oDrawer != NIL .AND. __objHasMsg( oDrawer, "NATIVECLOSED" )
+         oDrawer:NativeClosed()
+      ENDIF
+   ENDIF
+   RETURN ""
+
+FUNCTION event_TreeClick( cCommand )
+   LOCAL nPos := At( ":", cCommand ), oTree
+   IF nPos > 0
+      oTree := hd_getCurrWindow():FindByName( Left( cCommand, nPos - 1 ) )
+      IF oTree != NIL .AND. __objHasMsg( oTree, "SELECTNODE" )
+         oTree:SelectNode( Val( Substr( cCommand, nPos + 1 ) ) )
+      ENDIF
+   ENDIF
+   RETURN ""

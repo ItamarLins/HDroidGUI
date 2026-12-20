@@ -43,6 +43,12 @@ PROCEDURE Main()
    LOCAL oBrowse, aRow, n, nFailures := 0, aData := { { 12, SToD( "20261220" ), .T. } }
 
    SET DATE FORMAT TO "dd/mm/yyyy"
+   SET EPOCH TO 1936
+   Check( DToS( hd_ParseDate( "010226" ) ) == "20260201", "short date epoch", @nFailures )
+   Check( DToS( hd_ParseDate( "01022026" ) ) == "20260201", "full date", @nFailures )
+   Check( DToS( hd_ParseDate( "01/02/25" ) ) == "20250201", "short formatted date", @nFailures )
+   Check( DToS( hd_ParseDate( "01/02/36" ) ) == "19360201", "epoch boundary", @nFailures )
+   Check( hd_ParseDate( "310226" ) == NIL, "invalid short date", @nFailures )
    oBrowse := HDBrwArray():New( "ARRAY", aData )
    oBrowse:AddColumn( HDColumn():New( {|x| Iif( x == NIL, aData[1,1], aData[1,1] := x ) }, 80, "Valor" ) )
    oBrowse:AddColumn( HDColumn():New( {|x, o, nCol| Iif( x == NIL, o:data[o:nCurrent,1] + nCol, 0 ) }, 80, "Contexto" ) )
@@ -55,7 +61,7 @@ PROCEDURE Main()
    oBrowse:AddColumn( HDColumn():New( {|x| Iif( x == NIL, aData[1,3], aData[1,3] := x ) }, 80, "Ativo" ) )
    oBrowse:aColumns[3]:lEditable := .T.
    oBrowse:aColumns[4]:lEditable := .T.
-   Check( oBrowse:EditValue( 1, 3, "21/12/2026" ) .AND. aData[1,2] == CToD( "21/12/2026" ), "date edit", @nFailures )
+   Check( oBrowse:EditValue( 1, 3, "21/12/26" ) .AND. aData[1,2] == CToD( "21/12/2026" ), "date edit", @nFailures )
    Check( !oBrowse:EditValue( 1, 3, "31/02/2026" ), "invalid date", @nFailures )
    Check( oBrowse:EditValue( 1, 4, "F" ) .AND. !aData[1,3], "logical false", @nFailures )
    Check( oBrowse:EditValue( 1, 4, "T" ) .AND. aData[1,3], "logical true", @nFailures )

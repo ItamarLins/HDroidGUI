@@ -188,6 +188,7 @@ internal class CreateUI(internal val screen: HDActivity) {
                         setRawInputType(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or
                             InputType.TYPE_NUMBER_FLAG_SIGNED)
                     }
+                    if (p["input"] == "date") enableDatePicker()
                     enableFormNavigation()
                 } else if ("bkey" in p) setOnKeyListener { _, code, event ->
                     event.action == KeyEvent.ACTION_DOWN && Harbour.call("EVENT_KEYDOWN", "$tag:$code") == "1"

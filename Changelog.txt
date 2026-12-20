@@ -1,4 +1,19 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/prg/hdlocale.prg
+  * src/prg/hdget.prg
+  * src/prg/hdbrowse.prg
+    Parse six- and eight-digit dates using the Harbour EPOCH setting.
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/HarbourDatePicker.kt
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BoundGet.kt
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/CreateUI.kt
+    Add date masks and native calendar selection to GET and Browse.
+  * demo/src/dbf/harbour/browse_dbf.prg
+  * tests/browse_dbf_test.prg
+  * docs/controles-hdroidgui.md
+    Demonstrate SET EPOCH and test short dates and century boundaries.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
   * src/prg/hdbrowse.prg
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
     Add date and logical Browse editing with a checkbox for logical values.

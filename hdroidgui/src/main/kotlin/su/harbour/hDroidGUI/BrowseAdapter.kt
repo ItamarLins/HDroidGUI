@@ -239,6 +239,10 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
                     android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED)
             }
             setText(info.optString(0))
+            if (info.optString(1) == "D") {
+                setSingleLine(true)
+                enableHarbourDateMask()
+            }
             selectAll()
         }
         val checked = if (info.optString(1) == "L") CheckBox(screen).apply {
@@ -249,7 +253,36 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
             .setView(checked ?: input)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok, null).create()
+        if (info.optString(1) == "D") {
+            dialog.setButton(AlertDialog.BUTTON_NEUTRAL, "Calendário") { _, _ -> }
+        }
+        if (info.optString(1) == "D") {
+            input.setOnKeyListener { _, code, event ->
+                if (code in setOf(android.view.KeyEvent.KEYCODE_ENTER, android.view.KeyEvent.KEYCODE_NUMPAD_ENTER,
+                        android.view.KeyEvent.KEYCODE_TAB)) {
+                    if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0)
+                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+                    true
+                } else false
+            }
+            input.setOnEditorActionListener { _, action, event ->
+                if (action == EditorInfo.IME_ACTION_DONE || action == EditorInfo.IME_ACTION_NEXT ||
+                    (event?.action == android.view.KeyEvent.ACTION_DOWN &&
+                        event.keyCode in setOf(android.view.KeyEvent.KEYCODE_ENTER, android.view.KeyEvent.KEYCODE_TAB))) {
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+                    true
+                } else false
+            }
+        }
         dialog.setOnShowListener {
+            if (info.optString(1) == "D") {
+                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                    showHarbourDatePicker(screen, info.optString(2)) { value ->
+                        input.setText(value)
+                        input.setSelection(input.length())
+                    }
+                }
+            }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val value = if (checked != null) {
                     if (checked.isChecked) "T" else "F"

@@ -96,3 +96,34 @@ FUNCTION hd_PictureNumber( nValue, cPicture )
       nValue := Round( nValue, nDecimals )
    ENDIF
    RETURN nValue
+
+/* Dates entered in Brazil may omit separators and the century. */
+FUNCTION hd_ParseDate( cText )
+   LOCAL c := AllTrim( cText ), cDay, cMonth, cYear, nYear, nEpoch, cStamp, dValue
+   IF Empty( c )
+      RETURN SToD( "" )
+   ENDIF
+   IF hb_regexLike( "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", c )
+      cStamp := Left( c, 4 ) + SubStr( c, 6, 2 ) + Right( c, 2 )
+   ELSE
+      IF hb_regexLike( "^[0-9]{2}/[0-9]{2}/([0-9]{2}|[0-9]{4})$", c )
+         c := StrTran( c, "/", "" )
+      ENDIF
+      IF !hb_regexLike( "^([0-9]{6}|[0-9]{8})$", c )
+         RETURN NIL
+      ENDIF
+      cDay := Left( c, 2 )
+      cMonth := SubStr( c, 3, 2 )
+      cYear := SubStr( c, 5 )
+      IF Len( cYear ) == 2
+         nEpoch := Set( _SET_EPOCH )
+         nYear := Int( nEpoch / 100 ) * 100 + Val( cYear )
+         IF nYear < nEpoch
+            nYear += 100
+         ENDIF
+         cYear := StrZero( nYear, 4 )
+      ENDIF
+      cStamp := cYear + cMonth + cDay
+   ENDIF
+   dValue := SToD( cStamp )
+   RETURN Iif( Empty( dValue ) .OR. DToS( dValue ) != cStamp, NIL, dValue )

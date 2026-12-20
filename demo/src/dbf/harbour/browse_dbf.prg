@@ -3,6 +3,9 @@ STATIC PROCEDURE DemoDbfBrowse()
    LOCAL lDbReady := OpenDemoDbf()
 
    IF lDbReady
+      SET DATE FORMAT TO "dd/mm/yy"
+      SET EPOCH TO Year( Date() ) - 90
+      SET CENTURY OFF
       hd_SetLocale( "pt-BR" ) // Demonstração em português, independentemente do Android.
       dbSelectArea( "DEMODBF" )
       @ 3,80 BROWSE oDbBrowse DATABASE SIZE -1, 260 ;
@@ -22,13 +25,19 @@ STATIC PROCEDURE DemoDbfBrowse()
       ADD COLUMN {|| DEMODBF->PRECO } TO oDbBrowse HEADER "Estado" LENGTH 6
       oDbBrowse:aColumns[4]:aBitmaps := { { {|v| v > 0 }, "$$hd_action_save" }, ;
          { {|v| v <= 0 }, "$$hd_action_delete" } }
+      ADD COLUMN FieldBlock( "VALIDADE" ) TO oDbBrowse HEADER "Validade" LENGTH 12 ;
+         EDITABLE JUSTIFY LINE DT_CENTER JUSTIFY HEAD DT_CENTER ;
+         VALID {|x| Empty( x ) .OR. x >= SToD( "20200101" ) }
+      ADD COLUMN FieldBlock( "ATIVO" ) TO oDbBrowse HEADER "Ativo" LENGTH 6 ;
+         EDITABLE JUSTIFY LINE DT_CENTER JUSTIFY HEAD DT_CENTER
+      oDbBrowse:aColumns[3]:cPicture := "@E 999,999.99"
    ELSE
       TEXTVIEW oDbBrowse TEXT "Não foi possível abrir o DBF de exemplo."
    ENDIF
    RETURN
 
 STATIC FUNCTION OpenDemoDbf()
-   LOCAL cFile := hd_HomeDir() + "produtos-demo-ptiso.dbf"
+   LOCAL cFile := hd_HomeDir() + "produtos-demo-ptiso-v2.dbf"
    LOCAL aRow, bPrevious
    LOCAL lReady := .F.
 
@@ -40,7 +49,8 @@ STATIC FUNCTION OpenDemoDbf()
    BEGIN SEQUENCE
       IF ! File( cFile )
          hd_DbCreate( cFile, { { "CODIGO", "C", 8, 0 }, ;
-            { "DESCRICAO", "C", 40, 0 }, { "PRECO", "N", 10, 2 } }, "DBFCDX", "PTISO" )
+            { "DESCRICAO", "C", 40, 0 }, { "PRECO", "N", 10, 2 }, ;
+            { "VALIDADE", "D", 8, 0 }, { "ATIVO", "L", 1, 0 } }, "DBFCDX", "PTISO" )
          hd_DbUseArea( .T., "DBFCDX", cFile, "DEMODBF", .F., .F., "PTISO" )
          FOR EACH aRow IN { { "001", "Argamassa", 39.72 }, { "002", "Rejunte", 12.50 }, ;
             { "003", "Tinta branca", 89.90 }, { "004", "Rolo para pintura", 18.75 } }
@@ -48,6 +58,8 @@ STATIC FUNCTION OpenDemoDbf()
             DEMODBF->CODIGO := aRow[1]
             DEMODBF->DESCRICAO := aRow[2]
             DEMODBF->PRECO := aRow[3]
+            DEMODBF->VALIDADE := Date() + 30
+            DEMODBF->ATIVO := .T.
          NEXT
          DEMODBF->( dbCloseArea() )
       ENDIF

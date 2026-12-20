@@ -258,9 +258,13 @@ oculta os separadores. As cores numéricas usam a ordem RGB do Harbour
 
 ADD COLUMN {|| EST->CODIGO } TO oBrw HEADER "Código" LENGTH 12 ;
    JUSTIFY LINE DT_LEFT JUSTIFY HEAD DT_CENTER
-ADD COLUMN {|x| MeuPreco(x) } TO oBrw HEADER "Preço" LENGTH 12 ;
+ADD COLUMN FieldBlock( "PRECO" ) TO oBrw HEADER "Preço" LENGTH 12 ;
    EDITABLE JUSTIFY LINE DT_RIGHT JUSTIFY HEAD DT_CENTER ;
-   VALID {|x| x >= 0 }
+   PICTURE "@E 999,999.99" VALID {|x| x >= 0 }
+ADD COLUMN FieldBlock( "VALIDADE" ) TO oBrw HEADER "Validade" LENGTH 12 ;
+   EDITABLE JUSTIFY LINE DT_CENTER JUSTIFY HEAD DT_CENTER
+ADD COLUMN FieldBlock( "ATIVO" ) TO oBrw HEADER "Ativo" LENGTH 6 ;
+   EDITABLE JUSTIFY LINE DT_CENTER JUSTIFY HEAD DT_CENTER
 oBrw:aColumns[1]:bColorBlock := {|o,n,c| { 0xFFFFFF, 0x303030, 0xFFFFFF, 0x805020 } }
 oBrw:aColumns[1]:aBitmaps := { { {|v,sel| !Empty(v) }, "$$hd_action_save" } }
 ```
@@ -427,3 +431,17 @@ Valores lógicos são apresentados como caixa de seleção no editor.
 Para números, `PICTURE` controla a precisão e rejeita valores que não cabem
 na máscara. Entradas como `1.234,56` e `1,234.56` são aceitas.
 Um único separador é interpretado como decimal.
+
+### Datas no GET e Browse
+
+Datas aceitam `010226`, `01/02/26`, `01022026` e `01/02/2026`.
+O calendário nativo também pode preencher o campo. Enter ou Tab confirma
+a edição no Browse e avança no GET. O ano curto respeita o `SET EPOCH` ativo.
+
+```harbour
+SET DATE FORMAT TO "dd/mm/yy"
+SET EPOCH TO Year( Date() ) - 90
+SET CENTURY OFF
+```
+
+A configuração do EPOCH pertence à aplicação Harbour.

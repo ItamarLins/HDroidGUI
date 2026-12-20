@@ -184,7 +184,7 @@ METHOD EditInfo( nRow, nCol ) CLASS HDBrowse
       RETURN "[]"
    ENDIF
    IF HB_ISDATE( xValue )
-      RETURN hb_jsonEncode( { DToC( xValue ), "D" } )
+      RETURN hb_jsonEncode( { DToC( xValue ), "D", DToS( xValue ) } )
    ENDIF
    IF HB_ISLOGICAL( xValue )
       RETURN hb_jsonEncode( { Iif( xValue, "T", "F" ), "L" } )
@@ -259,9 +259,8 @@ METHOD EditValueCore( nRow, nCol, cText ) CLASS HDBrowse
          RETURN .F.
       ENDIF
    CASE HB_ISDATE( xOld )
-      cText := AllTrim( cText )
-      xNew := CToD( cText )
-      IF !Empty( cText ) .AND. ( Empty( xNew ) .OR. DToC( xNew ) != cText )
+      xNew := hd_ParseDate( cText )
+      IF xNew == NIL
          RETURN .F.
       ENDIF
    CASE HB_ISLOGICAL( xOld )

@@ -24,10 +24,30 @@ internal class BoundGet(
     private var validating = false
     private var committedText: String? = null
     private var committedDisplay = ""
+    private var dateStamp = ""
 
     init {
         onFocusChangeListener = OnFocusChangeListener { _, gained ->
             if (gained) enter() else leave()
+        }
+    }
+
+    fun enableDatePicker() {
+        inputType = android.text.InputType.TYPE_CLASS_TEXT
+        enableHarbourDateMask()
+        setCompoundDrawablesWithIntrinsicBounds(0, 0, android.R.drawable.ic_menu_my_calendar, 0)
+        setOnTouchListener { _, event ->
+            val onCalendar = event.x >= width - paddingRight - (compoundDrawables[2]?.intrinsicWidth ?: 0)
+            if (!onCalendar) false else {
+                if (event.action == android.view.MotionEvent.ACTION_UP) {
+                    requestFocus()
+                    if (editing) showHarbourDatePicker(context, dateStamp) { value ->
+                        show(value)
+                        setSelection(length())
+                    }
+                }
+                true
+            }
         }
     }
 
@@ -98,6 +118,7 @@ internal class BoundGet(
             return
         }
         editing = true
+        dateStamp = result.optString(2)
         committedText = null
         show(result.optString(1))
     }

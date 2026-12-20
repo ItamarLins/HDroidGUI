@@ -163,8 +163,13 @@ METHOD New( cName, bSetGet, cPicture, bWhen, bValid, cHint, nWidth, nHeight, lPa
       ::cMask := Iif( nSpace == 0, "", LTrim( SubStr( ::cPicture, nSpace + 1 ) ) )
    ENDIF
 
-   IF cInputType == NIL .AND. HB_ISNUMERIC( xValue )
-      cInputType := "decimal"
+   IF cInputType == NIL
+      DO CASE
+      CASE HB_ISNUMERIC( xValue )
+         cInputType := "decimal"
+      CASE HB_ISDATE( xValue )
+         cInputType := "date"
+      ENDCASE
    ENDIF
    ::Super:New( cName, ::FormatValue( xValue ), nWidth, nHeight,,,, cHint, lPassword,, cInputType )
 
@@ -204,7 +209,7 @@ METHOD EditText( xValue ) CLASS HDBoundEdit
 
 METHOD ParseValue( cText, xValue ) CLASS HDBoundEdit
 
-   LOCAL cRaw, cFormat, cParts, xConverted
+   LOCAL cRaw, cFormat, xConverted
    LOCAL cOldText := ::EditText( xValue )
 
    IF cText == cOldText
@@ -223,9 +228,8 @@ METHOD ParseValue( cText, xValue ) CLASS HDBoundEdit
       ENDIF
 
    CASE HB_ISDATE( xValue )
-      cParts := AllTrim( cText )
-      xConverted := CToD( cParts )
-      IF Empty( xConverted ) .AND. !Empty( cParts )
+      xConverted := hd_ParseDate( cText )
+      IF xConverted == NIL
          RETURN { .F., NIL }
       ENDIF
 
@@ -336,7 +340,10 @@ FUNCTION event_Get( cJson )
       IF HB_ISBLOCK( oGet:bWhen ) .AND. Eval( oGet:bWhen, xOld, oGet ) == .F.
          RETURN "[false]"
       ENDIF
-      RETURN hb_jsonEncode( { .T., oGet:EditText( Eval( oGet:bSetGet ) ) } )
+      IF HB_ISDATE( xOld )
+         RETURN hb_jsonEncode( { .T., oGet:EditText( xOld ), DToS( xOld ) } )
+      ENDIF
+      RETURN hb_jsonEncode( { .T., oGet:EditText( xOld ) } )
    ENDIF
 
    aValue := oGet:ParseValue( aEvent[3], xOld )

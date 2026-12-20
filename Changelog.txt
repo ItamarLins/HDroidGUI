@@ -1,4 +1,16 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/include/hdroidgui.ch
+  * src/prg/hdbrowse.prg
+  * src/prg/hdmain.prg
+    Add HwGUI browse and column syntax, alignment, editable cells,
+    position and right-click callbacks, conditional colors and images.
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
+  * demo/src/dbf/harbour/browse_dbf.prg
+  * tests/browse_dbf_test.prg
+  * docs/controles-hdroidgui.md
+    Demonstrate and test browse editing and document Android adaptations.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
   * src/prg/hdbrowse.prg
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
     Support horizontal and vertical separators using HwGUI lDispSep,

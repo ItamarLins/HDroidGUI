@@ -3,15 +3,24 @@ STATIC PROCEDURE DemoDbfBrowse()
    LOCAL lDbReady := OpenDemoDbf()
 
    IF lDbReady
-      BROWSE oDbBrowse DBF "DEMODBF" SIZE -1, 260
+      dbSelectArea( "DEMODBF" )
+      @ 3,80 BROWSE oDbBrowse DATABASE SIZE -1, 260 ;
+         ON POSCHANGE {|| NIL } ON RIGHTCLICK {|o,nLine,nCol| NIL }
       oDbBrowse:lDispSep := .T.
       oDbBrowse:sepColor := 0x605040
       oDbBrowse:sepColorHdr := 0x907050
       oDbBrowse:EnableSearch( 2 )
-      oDbBrowse:AddColumn( HDColumn():New( {|| DEMODBF->CODIGO }, 68, "Código" ) )
-      oDbBrowse:AddColumn( HDColumn():New( {|| AllTrim( DEMODBF->DESCRICAO ) }, 0, "Descrição" ) )
-      oDbBrowse:AddColumn( HDColumn():New( ;
-         {|| Transform( DEMODBF->PRECO, "@E 999,999.99" ) }, 82, "Preço" ) )
+      ADD COLUMN {|| DEMODBF->CODIGO } TO oDbBrowse HEADER "Código" LENGTH 8 ;
+         JUSTIFY LINE DT_LEFT JUSTIFY HEAD DT_CENTER
+      ADD COLUMN {|| AllTrim( DEMODBF->DESCRICAO ) } TO oDbBrowse HEADER "Descrição" ;
+         JUSTIFY LINE DT_LEFT JUSTIFY HEAD DT_CENTER ;
+         COLORBLOCK {|o,n,c| { 0xE0E0E0, Iif( n == 2, 0x403020, 0x303030 ), 0xFFFFFF, 0x805020 } }
+      ADD COLUMN {|x| DemoPreco( x ) } TO oDbBrowse HEADER "Preço" LENGTH 10 ;
+         EDITABLE JUSTIFY LINE DT_RIGHT JUSTIFY HEAD DT_CENTER ;
+         VALID {|x| x >= 0 }
+      ADD COLUMN {|| DEMODBF->PRECO } TO oDbBrowse HEADER "Estado" LENGTH 6
+      oDbBrowse:aColumns[4]:aBitmaps := { { {|v| v > 0 }, "$$hd_action_save" }, ;
+         { {|v| v <= 0 }, "$$hd_action_delete" } }
    ELSE
       TEXTVIEW oDbBrowse TEXT "Não foi possível abrir o DBF de exemplo."
    ENDIF
@@ -41,7 +50,7 @@ STATIC FUNCTION OpenDemoDbf()
          NEXT
          DEMODBF->( dbCloseArea() )
       ENDIF
-      dbUseArea( .T., "DBFCDX", cFile, "DEMODBF", .T., .T. )
+      dbUseArea( .T., "DBFCDX", cFile, "DEMODBF", .T., .F. )
       lReady := Used( "DEMODBF" )
    RECOVER
       IF Used( "DEMODBF" )
@@ -51,3 +60,15 @@ STATIC FUNCTION OpenDemoDbf()
    ErrorBlock( bPrevious )
 
    RETURN lReady
+
+/* Set/get block for the editable column. Lock shared DBF records before writing. */
+STATIC FUNCTION DemoPreco( x )
+   IF x == NIL
+      RETURN DEMODBF->PRECO
+   ENDIF
+   IF ! DEMODBF->( RLock() )
+      RETURN .F.
+   ENDIF
+   DEMODBF->PRECO := x
+   DEMODBF->( dbUnlock() )
+   RETURN .T.

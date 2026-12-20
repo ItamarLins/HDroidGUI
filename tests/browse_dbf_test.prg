@@ -105,6 +105,14 @@ PROCEDURE Main()
    oBrowse:RefreshRow( 1 )
    hb_jsonDecode( oBrowse:GetRow( 1 ), @aRow )
    Check( HB_ISARRAY( aRow ) .AND. aRow[1] == 8, "refresh row cache", @nFailures )
+   oBrowse:AddColumn( HDColumn():New( {|x| TestId( x ) }, 80, "Editar" ) )
+   oBrowse:aColumns[2]:lEditable := .T.
+   oBrowse:aColumns[2]:bValid := {|x| x > 0 }
+   Check( hb_jsonDecode( oBrowse:EditInfo( 1, 2 ), @aRow ) > 0 .AND. aRow[2] == "N", "edit info", @nFailures )
+   Check( !oBrowse:EditValue( 1, 2, "-1" ) .AND. OTHER->ID == 8, "reject invalid edit", @nFailures )
+   Check( oBrowse:EditValue( 1, 2, "42" ) .AND. OTHER->ID == 42, "save edit", @nFailures )
+   hb_jsonDecode( oBrowse:GetRow( 1 ), @aRow )
+   Check( aRow[2] == 42, "edited cache", @nFailures )
    OTHER->( dbCloseArea() )
    FErase( cFile + ".other.dbf" )
    dbSelectArea( "TST" )
@@ -123,3 +131,10 @@ STATIC PROCEDURE Check( lOk, cTest, nFailures )
       OutStd( "OK: " + cTest + hb_eol() )
    ENDIF
    RETURN
+
+STATIC FUNCTION TestId( x )
+   IF x == NIL
+      RETURN OTHER->ID
+   ENDIF
+   OTHER->ID := x
+   RETURN .T.

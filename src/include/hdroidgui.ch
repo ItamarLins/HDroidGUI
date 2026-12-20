@@ -199,6 +199,44 @@
           => ;
    <oBrw> := HDBrwDbf():New( <(oBrw)>,<cAlias>,<width>,<height>,<tcolor>,<bcolor>,<oFont>,<.lHScroll.>,<bClick>,<xFilter> )
 
+/* Coordinate and WinAPI style arguments are ignored by Android layouts. */
+#xcommand @ <x>,<y> BROWSE <oBrw> DATABASE ;
+             [ OF <oWnd> ] [ SIZE <width>,<height> ] [ FONT <oFont> ] ;
+             [ STYLE <nStyle> ] [ ON POSCHANGE <bPos> ] [ ON RIGHTCLICK <bRight> ] ;
+          => ;
+   <oBrw> := HDBrwDbf():New( <(oBrw)>, Alias(), <width>, <height>, NIL, NIL, <oFont>, .T., NIL ) ;
+   [; <oBrw>:bPosChange := <bPos> ] [; <oBrw>:bRClick := <bRight> ]
+
+#ifndef DT_LEFT
+#define DT_LEFT 0
+#endif
+#ifndef DT_CENTER
+#define DT_CENTER 1
+#endif
+#ifndef DT_RIGHT
+#define DT_RIGHT 2
+#endif
+
+/* HwGUI column syntax. */
+#xcommand ADD COLUMN <block> TO <oBrw> ;
+             [ HEADER <cHeader> ] ;
+             [ TYPE <cType> ] ;
+             [ LENGTH <nLen> ] ;
+             [ DEC <nDec> ] ;
+             [ <lEdit: EDITABLE> ] ;
+             [ JUSTIFY HEAD <nJusHead> ] ;
+             [ JUSTIFY LINE <nJusLine> ] ;
+             [ PICTURE <cPict> ] ;
+             [ VALID <bValid> ] ;
+             [ ON KEYDOWN <bKeyDown> ] ;
+             [ WHEN <bWhen> ] ;
+             [ ITEMS <aItem> ] ;
+             [ COLORBLOCK <bClrBlck> ] ;
+             [ BHEADCLICK <bHeadClick> ] ;
+          => ;
+    <oBrw>:AddColumn( HColumn():New( <cHeader>,<block>,<cType>,<nLen>,<nDec>,<.lEdit.>, ;
+       <nJusHead>,<nJusLine>,<cPict>,<{bValid}>,<{bKeyDown}>,<{bWhen}>,<aItem>,<{bClrBlck}>,<{bHeadClick}> ) )
+
 #xcommand SET TIMER <oTimer>  ;
              VALUE <value> ACTION <bAction> ;
           => ;

@@ -247,3 +247,34 @@ oBrowse:sepColorHdr := 0x907050
 O padrão exibe separadores horizontais e verticais. `lDispSep := .F.`
 oculta os separadores. As cores numéricas usam a ordem RGB do Harbour
 (RED no byte menos significativo). Também são aceitas cores como `"#405060"`.
+
+### Colunas e edição com sintaxe HwGUI
+
+```harbour
+@ 3,80 BROWSE oBrw DATABASE OF oDlg SIZE 720,480 FONT oBrwFont ;
+   STYLE WS_VSCROLL + WS_HSCROLL ;
+   ON POSCHANGE {|| UpGetEstoque(oDlg) } ;
+   ON RIGHTCLICK {|o,nLine,nCol| ClickEsquerdo(o,nLine,nCol,oBrw) }
+
+ADD COLUMN {|| EST->CODIGO } TO oBrw HEADER "Código" LENGTH 12 ;
+   JUSTIFY LINE DT_LEFT JUSTIFY HEAD DT_CENTER
+ADD COLUMN {|x| MeuPreco(x) } TO oBrw HEADER "Preço" LENGTH 12 ;
+   EDITABLE JUSTIFY LINE DT_RIGHT JUSTIFY HEAD DT_CENTER ;
+   VALID {|x| x >= 0 }
+oBrw:aColumns[1]:bColorBlock := {|o,n,c| { 0xFFFFFF, 0x303030, 0xFFFFFF, 0x805020 } }
+oBrw:aColumns[1]:aBitmaps := { { {|v,sel| !Empty(v) }, "$$hd_action_save" } }
+```
+
+O BROWSE DATABASE usa o alias selecionado. No Android, o layout determina a
+posição e o tamanho em dp. As coordenadas e os estilos WinAPI são aceitos
+como referência e não controlam a janela. O clique direito corresponde ao
+toque prolongado na célula. Toque em uma célula EDITABLE para abrir a edição.
+
+O bloco editável deve funcionar como leitura sem argumento e escrita com o
+novo valor. Retorne `.F.` se a gravação falhar e faça o bloqueio necessário
+no bloco ao gravar em DBF compartilhado. A edição atual aceita texto e números.
+VALID e WHEN recebem o valor, o browse e a coluna. A demo DBF contém um exemplo
+de gravação com bloqueio.
+
+As imagens aceitam nomes de recursos Android com prefixo `$$` ou caminhos
+locais. Objetos HBitmap nativos de GTK4/WinAPI não são transferidos ao Android.

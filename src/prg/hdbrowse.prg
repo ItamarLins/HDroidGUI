@@ -12,6 +12,8 @@ CLASS HDColumn INHERIT HDGUIObject
    DATA lBool  INIT .F.
    DATA cHead, cFoot
    DATA nAlign, nHeadAlign
+   DATA lEditable INIT .F.
+   DATA bWhen, bValid, bColorBlock, aBitmaps
 
    METHOD New( block, nWidth, cHeader, cFooter, nAlign, nHeadAlign )
 
@@ -26,6 +28,28 @@ METHOD New( block, nWidth, cHeader, cFooter, nAlign, nHeadAlign ) CLASS HDColumn
    ::nAlign := nAlign
    ::nHeadAlign := nHeadAlign
 
+   RETURN Self
+
+/* HwGUI column constructor for ADD COLUMN syntax. Width is in Android dp. */
+CLASS HColumn INHERIT HDColumn
+   METHOD New( cHeading, bValue, cType, nLength, nDec, lEditable, nHead, nLine, ;
+      cPicture, bValid, bKeyDown, bWhen, aItem, bColorBlock, bHeadClick )
+ENDCLASS
+
+METHOD New( cHeading, bValue, cType, nLength, nDec, lEditable, nHead, nLine, ;
+      cPicture, bValid, bKeyDown, bWhen, aItem, bColorBlock, bHeadClick ) CLASS HColumn
+
+   HB_SYMBOL_UNUSED( cType )
+   HB_SYMBOL_UNUSED( nDec )
+   HB_SYMBOL_UNUSED( cPicture )
+   HB_SYMBOL_UNUSED( bKeyDown )
+   HB_SYMBOL_UNUSED( aItem )
+   HB_SYMBOL_UNUSED( bHeadClick )
+   ::Super:New( bValue, Iif( HB_ISNUMERIC( nLength ), nLength * 8, 0 ), cHeading, NIL, nLine, nHead )
+   ::lEditable := lEditable
+   ::bWhen := bWhen
+   ::bValid := bValid
+   ::bColorBlock := bColorBlock
    RETURN Self
 
 CLASS HDBrowse INHERIT HDWidget
@@ -45,13 +69,16 @@ CLASS HDBrowse INHERIT HDWidget
    DATA sepColor, sepColorHdr
 
    DATA bRowcount
-   DATA bClick, bLong, bCheck
+   DATA bClick, bLong, bCheck, bPosChange, bRClick
    DATA lSearch INIT .F.
    DATA nSearchColumn INIT 1
    DATA bSearch, cSearchHint
 
    METHOD EnableSearch( nColumn, bSearch, cHint )
    METHOD Search( cText )
+   METHOD CellStyles( nRow, lSelected )
+   METHOD EditInfo( nRow, nCol )
+   METHOD EditValue( nRow, nCol, cText )
 
    METHOD New( cName, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bClick )
    METHOD AddColumn( oColumn )
@@ -73,6 +100,121 @@ METHOD New( cName, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bClick ) CL
    ::bClick   := bClick
 
    RETURN Self
+
+METHOD CellStyles( nRow, lSelected ) CLASS HDBrowse
+
+   LOCAL aStyles := {}, oCol, aColors, cText, cBack, cImage, xValue, n, nCol := 0
+   IF nRow < 1 .OR. nRow > ::RowCount()
+      RETURN "[]"
+   ENDIF
+   ::GoTo( nRow )
+   FOR EACH oCol IN ::aColumns
+      nCol++
+      cText := ""
+      cBack := ""
+      cImage := ""
+      xValue := BrowseValue( oCol, Self, nCol )
+      IF HB_ISBLOCK( oCol:bColorBlock )
+         aColors := Eval( oCol:bColorBlock, Self, nRow, nCol )
+         IF HB_ISARRAY( aColors ) .AND. Len( aColors ) >= 2
+            n := Iif( lSelected .AND. Len( aColors ) >= 4, 3, 1 )
+            cText := BrowseColor( aColors[n] )
+            cBack := BrowseColor( aColors[n+1] )
+         ENDIF
+      ENDIF
+      IF HB_ISARRAY( oCol:aBitmaps )
+         FOR n := 1 TO Len( oCol:aBitmaps )
+            IF HB_ISARRAY( oCol:aBitmaps[n] ) .AND. Len( oCol:aBitmaps[n] ) >= 2 .AND. ;
+               HB_ISBLOCK( oCol:aBitmaps[n,1] ) .AND. Eval( oCol:aBitmaps[n,1], xValue, lSelected )
+               IF HB_ISCHAR( oCol:aBitmaps[n,2] )
+                  cImage := oCol:aBitmaps[n,2]
+               ENDIF
+               EXIT
+            ENDIF
+         NEXT
+      ENDIF
+      AAdd( aStyles, { cText, cBack, cImage } )
+   NEXT
+   RETURN hb_jsonEncode( aStyles )
+
+STATIC FUNCTION BrowseValue( oCol, oBrowse, nCol )
+   IF oCol:lEditable
+      RETURN Eval( oCol:block )
+   ENDIF
+   RETURN Eval( oCol:block, oBrowse, nCol )
+
+STATIC FUNCTION BrowseColor( xColor )
+   DO CASE
+   CASE HB_ISCHAR( xColor )
+      RETURN xColor
+   CASE HB_ISNUMERIC( xColor )
+      RETURN hd_ColorN2C( xColor )
+   ENDCASE
+   RETURN ""
+
+METHOD EditInfo( nRow, nCol ) CLASS HDBrowse
+
+   LOCAL oCol, xValue
+   IF nRow < 1 .OR. nRow > ::RowCount() .OR. nCol < 1 .OR. nCol > Len( ::aColumns )
+      RETURN "[]"
+   ENDIF
+   oCol := ::aColumns[nCol]
+   IF !oCol:lEditable
+      RETURN "[]"
+   ENDIF
+   ::GoTo( nRow )
+   xValue := BrowseValue( oCol, Self, nCol )
+   IF HB_ISBLOCK( oCol:bWhen ) .AND. Eval( oCol:bWhen, xValue, Self, nCol ) == .F.
+      RETURN "[]"
+   ENDIF
+   IF !HB_ISCHAR( xValue ) .AND. !HB_ISNUMERIC( xValue )
+      RETURN "[]"
+   ENDIF
+   RETURN hb_jsonEncode( { hb_ValToStr( xValue ), ValType( xValue ) } )
+
+METHOD EditValue( nRow, nCol, cText ) CLASS HDBrowse
+
+   LOCAL oCol, xOld, xNew, xResult, n
+   IF nRow < 1 .OR. nRow > ::RowCount() .OR. nCol < 1 .OR. nCol > Len( ::aColumns )
+      RETURN .F.
+   ENDIF
+   oCol := ::aColumns[nCol]
+   IF !oCol:lEditable
+      RETURN .F.
+   ENDIF
+   ::GoTo( nRow )
+   xOld := BrowseValue( oCol, Self, nCol )
+   IF HB_ISBLOCK( oCol:bWhen ) .AND. Eval( oCol:bWhen, xOld, Self, nCol ) == .F.
+      RETURN .F.
+   ENDIF
+   DO CASE
+   CASE HB_ISCHAR( xOld )
+      xNew := cText
+   CASE HB_ISNUMERIC( xOld )
+      cText := AllTrim( cText )
+      IF Empty( cText )
+         RETURN .F.
+      ENDIF
+      FOR n := 1 TO Len( cText )
+         IF !( Substr( cText, n, 1 ) $ "0123456789.-+" ) .OR. ;
+            ( n > 1 .AND. Substr( cText, n, 1 ) $ "-+" )
+            RETURN .F.
+         ENDIF
+      NEXT
+      IF Len( StrTran( cText, ".", "" ) ) == 0 .OR. ;
+         Len( cText ) - Len( StrTran( cText, ".", "" ) ) > 1 .OR. ;
+         Empty( StrTran( StrTran( StrTran( cText, ".", "" ), "-", "" ), "+", "" ) )
+         RETURN .F.
+      ENDIF
+      xNew := Val( cText )
+   OTHERWISE
+      RETURN .F.
+   ENDCASE
+   IF HB_ISBLOCK( oCol:bValid ) .AND. Eval( oCol:bValid, xNew, Self, nCol ) == .F.
+      RETURN .F.
+   ENDIF
+   xResult := Eval( oCol:block, xNew )
+   RETURN !( HB_ISLOGICAL( xResult ) .AND. !xResult )
 
 METHOD EnableSearch( nColumn, bSearch, cHint ) CLASS HDBrowse
 
@@ -97,7 +239,7 @@ METHOD Search( cText ) CLASS HDBrowse
       ::nSearchColumn >= 1 .AND. ::nSearchColumn <= Len( ::aColumns )
       FOR n := 1 TO nCount
          ::GoTo( n )
-         xValue := Eval( ::aColumns[::nSearchColumn]:block, Self, ::nSearchColumn )
+         xValue := BrowseValue( ::aColumns[::nSearchColumn], Self, ::nSearchColumn )
          IF Left( Upper( AllTrim( hb_ValToStr( xValue ) ) ), Len( cPrefix ) ) == cPrefix
             nFound := n
             EXIT
@@ -138,7 +280,7 @@ METHOD CalcRow() CLASS HDBrowse
    LOCAL i, aRet := Array(Len(::aColumns))
 
    FOR i := 1 TO Len( ::aColumns )
-      aRet[i] := Eval( ::aColumns[i]:block, Self, i )
+      aRet[i] := BrowseValue( ::aColumns[i], Self, i )
    NEXT
 
    RETURN hb_jsonEncode(aRet)
@@ -172,6 +314,12 @@ METHOD ToArray( arr ) CLASS HDBrowse
    ENDIF
    IF ::sepColorHdr != Nil
       Aadd( arr, "seph:" + Iif( Valtype(::sepColorHdr)=="C", ::sepColorHdr, hd_ColorN2C(::sepColorHdr) ) )
+   ENDIF
+   IF HB_ISBLOCK( ::bPosChange )
+      Aadd( arr, "pos:1" )
+   ENDIF
+   IF HB_ISBLOCK( ::bRClick )
+      Aadd( arr, "rclk:1" )
    ENDIF
    IF ::bClick != Nil
       Aadd( arr, "bcli:1" )
@@ -226,6 +374,15 @@ METHOD ToArray( arr ) CLASS HDBrowse
    arr1 := {}
    FOR i := 1 TO Len( ::aColumns )
       arr2 := { "w:" + Ltrim(Str(::aColumns[i]:nWidth)) }
+      IF ::aColumns[i]:lEditable
+         Aadd( arr2, "edit:1" )
+      ENDIF
+      IF HB_ISBLOCK( ::aColumns[i]:bColorBlock )
+         Aadd( arr2, "color:1" )
+      ENDIF
+      IF HB_ISARRAY( ::aColumns[i]:aBitmaps )
+         Aadd( arr2, "bmp:1" )
+      ENDIF
       IF ::aColumns[i]:lBool
          Aadd( arr2, "bool:1" )
       ENDIF
@@ -290,6 +447,9 @@ CLASS HDBrwDbf INHERIT HDBrowse
    METHOD Refresh()
    METHOD RefreshRow( nRow )
    METHOD Search( cText )
+   METHOD CellStyles( nRow, lSelected )
+   METHOD EditInfo( nRow, nCol )
+   METHOD EditValue( nRow, nCol, cText )
 
    METHOD ToArray( arr )
 
@@ -307,6 +467,19 @@ METHOD New( cName, cAlias, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bCl
 
 METHOD RowCount() CLASS HDBrwDbf
    RETURN ::nRecCount
+
+METHOD CellStyles( nRow, lSelected ) CLASS HDBrwDbf
+   RETURN (::data)->( ::Super:CellStyles( nRow, lSelected ) )
+
+METHOD EditInfo( nRow, nCol ) CLASS HDBrwDbf
+   RETURN (::data)->( ::Super:EditInfo( nRow, nCol ) )
+
+METHOD EditValue( nRow, nCol, cText ) CLASS HDBrwDbf
+   LOCAL lSaved := (::data)->( ::Super:EditValue( nRow, nCol, cText ) )
+   IF lSaved
+      ::GetRow( nRow, .T. )
+   ENDIF
+   RETURN lSaved
 
 METHOD Search( cText ) CLASS HDBrwDbf
 

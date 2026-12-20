@@ -1,6 +1,8 @@
 package su.harbour.hDroidGUI
 
+import android.app.AlertDialog
 import android.graphics.Canvas
+import android.widget.ImageView
 import android.graphics.Paint
 import android.content.Context
 import android.view.inputmethod.EditorInfo
@@ -60,6 +62,10 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
     val headSeparator = if (grid) color(config["seph"].orEmpty()) ?: bodySeparator else null
     list.divider = null
     val section = LinearLayout(screen).apply { orientation = LinearLayout.VERTICAL }
+    fun browseAlign(value: String?): Int {
+        val flags = value?.toIntOrNull() ?: 0
+        return gravity(flags or (if (flags and 12 == 0) 4 else 0))
+    }
     fun spacing(column: Map<String, String>): LinearLayout.LayoutParams {
         val width = column["w"]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
         return LinearLayout.LayoutParams(size(width), LinearLayout.LayoutParams.MATCH_PARENT,
@@ -71,7 +77,7 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
         for (column in columns) {
             val cell = TextView(screen).apply {
                 text = column[key].orEmpty()
-                gravity = column["hali"]?.toIntOrNull()?.let(::gravity) ?: Gravity.CENTER_VERTICAL
+                gravity = browseAlign(column["hali"])
                 color(config[key + "cb"].orEmpty())?.let(::setBackgroundColor)
                 color(config[key + "ct"].orEmpty())?.let(::setTextColor)
                 font(this, config["hdf"])
@@ -105,6 +111,7 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
                 if (selectedSearchRow < 0) search.error = "Nenhum resultado"
                 if (selectedSearchRow >= 0) {
                     list.setItemChecked(row - 1, true)
+                    if ("pos" in config) Harbour.call("CB_BROWSE", "pos:$tag:${row - 1}")
                     list.setSelection(row - 1)
                 }
             }
@@ -148,13 +155,18 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
                 layoutParams = AbsListView.LayoutParams(AbsListView.LayoutParams.MATCH_PARENT,
                     rowSettings["h"]?.toIntOrNull()?.let(::size) ?: AbsListView.LayoutParams.WRAP_CONTENT)
                 columns.forEach { column ->
-                    val cell = if ("bool" in column) CheckBox(screen).apply { isFocusable = false }
-                    else TextView(screen)
-                    cell.minimumHeight = size(36)
-                    cell.gravity = column["ali"]?.toIntOrNull()?.let(::gravity) ?: Gravity.CENTER_VERTICAL
+                    val cell: View = when {
+                        "bmp" in column -> ImageView(screen).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+                        "bool" in column -> CheckBox(screen).apply { isFocusable = false }
+                        else -> TextView(screen)
+                    }
+                    if (cell is TextView) {
+                        cell.minimumHeight = size(36)
+                        cell.gravity = browseAlign(column["ali"])
+                        font(cell, config["f"])
+                        color(rowSettings["ct"].orEmpty())?.let(cell::setTextColor)
+                    }
                     cell.setPadding(size(4), 0, size(4), 0)
-                    font(cell, config["f"])
-                    color(rowSettings["ct"].orEmpty())?.let(cell::setTextColor)
                     addView(cell, spacing(column))
                 }
             }
@@ -166,10 +178,35 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
                 }
             }
             val item = getItem(position)
+            val styles = if (columns.any { "color" in it || "bmp" in it })
+                Harbour.json(Harbour.call("CB_BROWSE", "sty:$tag:$position:${if (position == selectedSearchRow) 1 else 0}"))
+                else null
             columns.indices.forEach { index ->
                 val value = item?.optString(index).orEmpty()
                 val cell = row.getChildAt(index)
-                if (cell is CheckBox) {
+                val style = styles?.optJSONArray(index)
+                if ("color" in columns[index]) {
+                    cell.setBackgroundColor(color(style?.optString(1).orEmpty()) ?: android.graphics.Color.TRANSPARENT)
+                    if (cell is TextView) {
+                        val foreground = color(style?.optString(0).orEmpty())
+                        if (foreground != null) cell.setTextColor(foreground)
+                        else {
+                            val default = color(rowSettings["ct"].orEmpty())
+                            if (default != null) cell.setTextColor(default)
+                            else cell.setTextColor(android.util.TypedValue().let { value ->
+                                screen.theme.resolveAttribute(android.R.attr.textColorPrimary, value, true)
+                                if (value.resourceId != 0) screen.getColor(value.resourceId) else value.data
+                            })
+                        }
+                    }
+                }
+                if (cell is ImageView) {
+                    val uri = style?.optString(2).orEmpty()
+                    if (cell.tag != uri) {
+                        image(cell, uri)
+                        cell.tag = uri
+                    }
+                } else if (cell is CheckBox) {
                     cell.isChecked = value == "1"
                     cell.setOnClickListener {
                         val checked = if (cell.isChecked) 1 else 0
@@ -180,17 +217,60 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
             return row
         }
     }
-    if ("bcli" in config || "srch" in config) list.setOnItemClickListener { _, _, position, _ ->
+    fun editCell(position: Int, col: Int): Boolean {
+        val info = Harbour.json(Harbour.call("CB_BROWSE", "edi:$tag:${position + 1}:${col + 1}")) ?: return false
+        if (info.length() < 2) return false
+        val input = EditText(screen).apply {
+            setText(info.optString(0))
+            selectAll()
+            if (info.optString(1) == "N") inputType = android.text.InputType.TYPE_CLASS_NUMBER or
+                android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
+        }
+        val dialog = AlertDialog.Builder(screen)
+            .setTitle(columns[col]["hd"].orEmpty())
+            .setView(input)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok, null).create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val payload = org.json.JSONArray().put(position + 1).put(col + 1).put(input.text.toString())
+                if (Harbour.call("CB_BROWSE", "put:$tag:$payload") == "1") {
+                    (list.adapter as? BaseAdapter)?.notifyDataSetChanged()
+                    dialog.dismiss()
+                } else input.error = "Valor inválido"
+            }
+        }
+        dialog.show()
+        return true
+    }
+    var lastTouchX = 0f
+    list.setOnTouchListener { _, event ->
+        lastTouchX = event.x
+        false
+    }
+    if ("bcli" in config || "srch" in config || "pos" in config || columns.any { "color" in it || "edit" in it }) list.setOnItemClickListener { _, row, position, _ ->
+        if (row is ViewGroup) {
+            val col = (0 until row.childCount).firstOrNull {
+                lastTouchX >= row.left + row.getChildAt(it).left && lastTouchX < row.left + row.getChildAt(it).right
+            }
+            if (col != null && "edit" in columns[col] && editCell(position, col)) return@setOnItemClickListener
+        }
+        selectedSearchRow = position
         if ("srch" in config) {
-            selectedSearchRow = position
             list.setItemChecked(position, true)
             (list.adapter as? BaseAdapter)?.notifyDataSetChanged()
         }
+        if ("pos" in config) Harbour.call("CB_BROWSE", "pos:$tag:$position")
         val command = if ("bcli" in config) "cli" else "sel"
         Harbour.call("CB_BROWSE", "$command:$tag:$position")
     }
-    if ("blong" in config) list.setOnItemLongClickListener { _, _, position, _ ->
-        Harbour.call("CB_BROWSE", "lng:$tag:$position")
+    if ("blong" in config || "rclk" in config) list.setOnItemLongClickListener { _, row, position, _ ->
+        if ("rclk" in config && row is ViewGroup) {
+            val col = (0 until row.childCount).firstOrNull {
+                lastTouchX >= row.left + row.getChildAt(it).left && lastTouchX < row.left + row.getChildAt(it).right
+            }
+            if (col != null) Harbour.call("CB_BROWSE", "rck:$tag:$position:$col")
+        } else Harbour.call("CB_BROWSE", "lng:$tag:$position")
         true
     }
     val result: View = if ("hscroll" in config) HorizontalScrollView(screen).apply {

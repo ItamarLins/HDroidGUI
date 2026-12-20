@@ -77,6 +77,33 @@ FUNCTION cb_Browse( cCmd )
          RETURN LTrim( Str( oItem:RowCount() ) )
       ELSEIF sq == "src"
          RETURN hb_ntos( oItem:Search( Substr( cCmd, nPos+1 ) ) )
+      ELSEIF sq == "pos"
+         sq := Substr( cCmd, nPos+1 )
+         oItem:GoTo( Val( sq ) + 1 )
+         IF HB_ISBLOCK( oItem:bPosChange )
+            Eval( oItem:bPosChange, oItem )
+         ENDIF
+         RETURN "1"
+      ELSEIF sq == "rck"
+         sq := Substr( cCmd, nPos+1 )
+         nRow := Val( hb_TokenGet( sq, 1, ":" ) ) + 1
+         oItem:GoTo( nRow )
+         IF HB_ISBLOCK( oItem:bRClick )
+            Eval( oItem:bRClick, oItem, nRow, Val( hb_TokenGet( sq, 2, ":" ) ) + 1 )
+         ENDIF
+         RETURN "1"
+      ELSEIF sq == "sty"
+         sq := Substr( cCmd, nPos+1 )
+         RETURN oItem:CellStyles( Val( hb_TokenGet( sq, 1, ":" ) ) + 1, hb_TokenGet( sq, 2, ":" ) == "1" )
+      ELSEIF sq == "edi"
+         sq := Substr( cCmd, nPos+1 )
+         RETURN oItem:EditInfo( Val( hb_TokenGet( sq, 1, ":" ) ), Val( hb_TokenGet( sq, 2, ":" ) ) )
+      ELSEIF sq == "put"
+         sq := Substr( cCmd, nPos+1 )
+         IF hb_jsonDecode( sq, @sq ) > 0 .AND. HB_ISARRAY( sq ) .AND. Len( sq ) == 3
+            RETURN Iif( oItem:EditValue( sq[1], sq[2], sq[3] ), "1", "0" )
+         ENDIF
+         RETURN "0"
       ELSEIF sq == "sel"
          oItem:GoTo( Val( Substr( cCmd, nPos+1 ) ) + 1 )
          RETURN "1"

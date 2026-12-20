@@ -159,8 +159,14 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
             return row
         }
     }
-    if ("bcli" in config) list.setOnItemClickListener { _, _, position, _ ->
-        Harbour.call("CB_BROWSE", "cli:$tag:$position")
+    if ("bcli" in config || "srch" in config) list.setOnItemClickListener { _, _, position, _ ->
+        if ("srch" in config) {
+            selectedSearchRow = position
+            list.setItemChecked(position, true)
+            (list.adapter as? BaseAdapter)?.notifyDataSetChanged()
+        }
+        val command = if ("bcli" in config) "cli" else "sel"
+        Harbour.call("CB_BROWSE", "$command:$tag:$position")
     }
     if ("blong" in config) list.setOnItemLongClickListener { _, _, position, _ ->
         Harbour.call("CB_BROWSE", "lng:$tag:$position")

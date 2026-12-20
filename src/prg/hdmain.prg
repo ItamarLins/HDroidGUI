@@ -77,6 +77,9 @@ FUNCTION cb_Browse( cCmd )
          RETURN LTrim( Str( oItem:RowCount() ) )
       ELSEIF sq == "src"
          RETURN hb_ntos( oItem:Search( Substr( cCmd, nPos+1 ) ) )
+      ELSEIF sq == "sel"
+         oItem:GoTo( Val( Substr( cCmd, nPos+1 ) ) + 1 )
+         RETURN "1"
       ELSEIF sq == "cli"
          oItem:GoTo( nRow := ( Val( Substr( cCmd, nPos+1 ) ) + 1 ) )
          RETURN Iif( !Empty(oItem:bClick), Eval( oItem:bClick, oItem, nRow ), "0" )

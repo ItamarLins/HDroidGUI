@@ -1,5 +1,12 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
   * scripts/xml-to-prg.py
+    Import HwGUI page and PageSheet structures into HDroidGUI tabs.
+    Validate page numbering and report unsupported controls.
+  * scripts/test_xml_to_prg.py
+    Add tests for HwGUI tab imports.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * scripts/xml-to-prg.py
     Generate tab controls and page layouts from XML, with optional change
     callbacks in Harbour.
   * demo/src/main/forms/produto.xml

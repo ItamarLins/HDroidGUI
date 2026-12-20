@@ -66,39 +66,67 @@ def import_hwgui(root):
     form = ET.Element('form', name=ident(name), id='formulario')
     for method in root.findall('method'):
         warn('evento ' + str(method.get('name')) + ' deve ser ligado no PRG')
-    rows = {}
-    for part in root.findall('part'):
-        kind = part.get('class', '').lower()
-        mapping = {'label': 'text', 'editbox': 'get', 'button': 'button',
-                   'checkbox': 'checkbox', 'combobox': 'combobox', 'radiogroup': 'radiogroup'}
-        if kind not in mapping:
-            raise ValueError(f'Classe HwGUI não suportada: {kind}')
-        p = properties(part)
-        geometry = re.fullmatch(r'\{\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\}', p.get('geometry', ''))
-        if not geometry:
-            raise ValueError('Geometry numérica obrigatória na importação HwGUI')
-        x, y, w, h = map(int, geometry.groups())
-        cid = unbox(p.get('varname', '') or p.get('name', ''))
-        if not cid:
-            cid = 'controle' + str(sum(map(len, rows.values())) + 1)
-        attrs = {'id': ident(cid)}
-        if 'caption' in p:
-            attrs['text'] = unbox(p['caption'])
-        if kind == 'editbox' and 'cpicture' in p:
-            attrs['picture'] = unbox(p['cpicture'])
-        if kind in ('combobox', 'radiogroup'):
-            raise ValueError(f'Importação de opções HwGUI não suportada: {kind}')
-        for method in part.findall('method'):
-            warn(f"{cid}: evento {method.get('name')} deve ser ligado no PRG")
-        if part.findall('part'):
-            raise ValueError('Partes HwGUI aninhadas ainda não suportadas')
-        rows.setdefault(y, []).append((x, mapping[kind], attrs))
-    for y, items in sorted(rows.items()):
-        parent = form
-        if len(items) > 1:
-            parent = ET.SubElement(form, 'layout', id='linha' + str(len(form) + 1), orientation='horizontal')
-        for _, tag, attrs in sorted(items, key=lambda item: item[0]):
-            ET.SubElement(parent, tag, attrs)
+    serial = 0
+
+    def convert_parts(parts, parent):
+        nonlocal serial
+        rows = {}
+        for part in parts:
+            kind = part.get('class', '').lower()
+            mapping = {'label': 'text', 'editbox': 'get', 'button': 'button',
+                       'ownerbutton': 'button', 'checkbox': 'checkbox'}
+            if kind not in mapping and kind != 'page':
+                raise ValueError(f'Classe HwGUI não suportada: {kind}')
+            p = properties(part)
+            geometry = re.fullmatch(r'\{\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\}', p.get('geometry', ''))
+            if not geometry:
+                raise ValueError('Geometry numérica obrigatória na importação HwGUI')
+            x, y, w, h = map(int, geometry.groups())
+            serial += 1
+            cid = ident(unbox(p.get('varname', '') or p.get('name', '')) or f'controle{serial}')
+            node = ET.Element('tabs' if kind == 'page' else mapping[kind], id=cid)
+            if 'caption' in p:
+                node.set('text', unbox(p['caption']))
+            if kind == 'editbox' and 'cpicture' in p:
+                node.set('picture', unbox(p['cpicture']))
+            for method in part.findall('method'):
+                warn(f"{cid}: evento {method.get('name')} deve ser ligado no PRG")
+            if kind == 'page':
+                match = re.fullmatch(r'\{(.*)\}', p.get('tabs', ''))
+                if not match:
+                    raise ValueError(f'{cid}: propriedade Tabs inválida')
+                titles = [unbox(t.strip()) for t in match[1].split(',')]
+                sheets = part.findall('part')
+                if not titles or any(not t for t in titles) or len(sheets) != len(titles):
+                    raise ValueError(f'{cid}: títulos e páginas devem corresponder')
+                numbered = {}
+                for sheet in sheets:
+                    if sheet.get('class', '').lower() != 'pagesheet':
+                        raise ValueError(f'{cid}: esperado PageSheet')
+                    try:
+                        index = int(sheet.attrib['page'])
+                    except (KeyError, ValueError):
+                        raise ValueError(f'{cid}: número de página inválido')
+                    if index in numbered:
+                        raise ValueError(f'{cid}: página duplicada')
+                    numbered[index] = sheet
+                if set(numbered) != set(range(1, len(titles) + 1)):
+                    raise ValueError(f'{cid}: numeração de páginas inválida')
+                for index, title in enumerate(titles, 1):
+                    page = ET.SubElement(node, 'page', id=f'{cid}_{index}', title=title)
+                    convert_parts(numbered[index].findall('part'), page)
+            elif part.findall('part'):
+                raise ValueError('Partes HwGUI aninhadas ainda não suportadas')
+            rows.setdefault(y, []).append((x, node))
+        for y, items in sorted(rows.items()):
+            target = parent
+            if len(items) > 1:
+                serial += 1
+                target = ET.SubElement(parent, 'layout', id=f'_linha{serial}', orientation='horizontal')
+            for _, node in sorted(items, key=lambda item: item[0]):
+                target.append(node)
+
+    convert_parts(root.findall('part'), form)
     warn('Geometria convertida em linhas; revise o layout e os vínculos.')
     return form
 

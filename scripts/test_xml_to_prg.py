@@ -35,6 +35,28 @@ class ConverterTest(unittest.TestCase):
             with self.subTest(xml=xml), self.assertRaises(ValueError):
                 mod.compile_form(xml, '')
 
+    def test_hwgui_pagesheets(self):
+        xml = """<part class="form"><part class="page">
+          <style><property name="Name">[oTab]</property>
+          <property name="Geometry">{0,0,400,300}</property>
+          <property name="Tabs">{Cadastro,Estoque}</property></style>
+          <part class="PageSheet" page="1"><part class="editbox"><style>
+            <property name="Geometry">{10,10,200,25}</property>
+            <property name="varName">[cNome]</property>
+          </style></part></part>
+          <part class="PageSheet" page="2"><part class="label"><style>
+            <property name="Geometry">{10,10,200,25}</property>
+            <property name="Name">[oQtd]</property>
+            <property name="Caption">[Quantidade]</property>
+          </style></part></part></part></part>"""
+        prg = mod.compile_form(xml, '')
+        self.assertIn('HDControl():New( "tab", "oTab", NIL, { "Cadastro", "Estoque" }', prg)
+        self.assertIn('hControls["oTab_1"] := HDLayout()', prg)
+        self.assertIn('HDFormHasBlock( hBindings, "cNome", "value" )', prg)
+        self.assertIn('hControls["oQtd"] := HDTextView()', prg)
+        with self.assertRaises(ValueError):
+            mod.compile_form(xml.replace('page="2"', 'page="1"'), '')
+
     def test_duplicate(self):
         with self.assertRaises(ValueError):
             mod.compile_form('<form name="Tela"><get id="x"/><text id="X"/></form>', '')

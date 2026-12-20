@@ -166,3 +166,16 @@ hBindings["oTab"] := { "change" => {|oTab, nPagina| MinhaAcao( nPagina ) } }
 
 Os controles de cada página mantêm seus vínculos usuais. IDs devem ser
 únicos em todo o formulário.
+
+### Abas de formulários HwGUI
+
+O importador também reconhece `part class="page"`, a propriedade `Tabs`
+com títulos simples separados por vírgula e filhos `PageSheet` numerados
+a partir de 1. Cada página vira um layout HDroidGUI. Controles internos seguem
+as mesmas limitações da importação de formulários simples. `ownerbutton` vira
+botão de texto e exige vínculo `click` no PRG. Recursos gráficos da HwGUI
+não são importados.
+
+O exemplo `utils/designer/samples/test_bmp.xml` da HwGUI usa essa estrutura,
+mas contém também menu, browse, tree e calendário ainda não importados.
+O conversor informa a classe não suportada e interrompe a conversão.

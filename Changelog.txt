@@ -1,4 +1,17 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/prg/hdlocale.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/Harbour.kt
+    Select Harbour language from Android locale while keeping UTF-8.
+    Add validated RDD helpers for per-table codepages.
+  * src/prg/hdbrowse.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
+    Format Portuguese decimals and accept comma in numeric edits.
+  * tests/locale_dbf_test.prg
+  * demo/src/dbf/harbour/browse_dbf.prg
+  * docs/controles-hdroidgui.md
+    Verify PTISO bytes and UTF-8 round trip, document RDD configuration.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
   * src/prg/hdbrowse.prg
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
     Draw the browse outer border using sepColor. Support lNoBorder.

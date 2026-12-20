@@ -13,7 +13,7 @@ CLASS HDColumn INHERIT HDGUIObject
    DATA cHead, cFoot
    DATA nAlign, nHeadAlign
    DATA lEditable INIT .F.
-   DATA bWhen, bValid, bColorBlock, aBitmaps
+   DATA bWhen, bValid, bColorBlock, aBitmaps, cPicture
 
    METHOD New( block, nWidth, cHeader, cFooter, nAlign, nHeadAlign )
 
@@ -41,7 +41,7 @@ METHOD New( cHeading, bValue, cType, nLength, nDec, lEditable, nHead, nLine, ;
 
    HB_SYMBOL_UNUSED( cType )
    HB_SYMBOL_UNUSED( nDec )
-   HB_SYMBOL_UNUSED( cPicture )
+   ::cPicture := cPicture
    HB_SYMBOL_UNUSED( bKeyDown )
    HB_SYMBOL_UNUSED( aItem )
    HB_SYMBOL_UNUSED( bHeadClick )
@@ -144,6 +144,15 @@ STATIC FUNCTION BrowseValue( oCol, oBrowse, nCol )
    ENDIF
    RETURN Eval( oCol:block, oBrowse, nCol )
 
+STATIC FUNCTION BrowseDisplayValue( oCol, xValue )
+   IF !Empty( oCol:cPicture )
+      RETURN AllTrim( Transform( xValue, oCol:cPicture ) )
+   ENDIF
+   IF HB_ISNUMERIC( xValue ) .AND. hd_IsPortuguese()
+      RETURN AllTrim( Transform( xValue, "@E" ) )
+   ENDIF
+   RETURN xValue
+
 STATIC FUNCTION BrowseColor( xColor )
    DO CASE
    CASE HB_ISCHAR( xColor )
@@ -171,6 +180,9 @@ METHOD EditInfo( nRow, nCol ) CLASS HDBrowse
    IF !HB_ISCHAR( xValue ) .AND. !HB_ISNUMERIC( xValue )
       RETURN "[]"
    ENDIF
+   IF HB_ISNUMERIC( xValue ) .AND. hd_IsPortuguese()
+      RETURN hb_jsonEncode( { AllTrim( Transform( xValue, "@E" ) ), "N" } )
+   ENDIF
    RETURN hb_jsonEncode( { hb_ValToStr( xValue ), ValType( xValue ) } )
 
 METHOD EditValue( nRow, nCol, cText ) CLASS HDBrowse
@@ -192,7 +204,7 @@ METHOD EditValue( nRow, nCol, cText ) CLASS HDBrowse
    CASE HB_ISCHAR( xOld )
       xNew := cText
    CASE HB_ISNUMERIC( xOld )
-      cText := AllTrim( cText )
+      cText := StrTran( AllTrim( cText ), ",", "." )
       IF Empty( cText )
          RETURN .F.
       ENDIF
@@ -281,7 +293,7 @@ METHOD CalcRow() CLASS HDBrowse
    LOCAL i, aRet := Array(Len(::aColumns))
 
    FOR i := 1 TO Len( ::aColumns )
-      aRet[i] := BrowseValue( ::aColumns[i], Self, i )
+      aRet[i] := BrowseDisplayValue( ::aColumns[i], BrowseValue( ::aColumns[i], Self, i ) )
    NEXT
 
    RETURN hb_jsonEncode(aRet)

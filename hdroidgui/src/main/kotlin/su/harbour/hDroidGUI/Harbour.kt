@@ -27,6 +27,7 @@ import android.widget.TextView
 import android.widget.Toast
 import org.json.JSONArray
 import java.io.File
+import java.util.Locale
 
 class Harbour(context: Context) {
     external fun vmInit()
@@ -45,6 +46,7 @@ class Harbour(context: Context) {
     fun Init(loadHrb: Boolean) {
         if (!initialized) {
             vmInit()
+            hrbCall("HD_SETLOCALE", Locale.getDefault().toLanguageTag())
             initialized = true
         }
         useHrb = loadHrb

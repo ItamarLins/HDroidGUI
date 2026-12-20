@@ -233,10 +233,13 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
         val info = Harbour.json(Harbour.call("CB_BROWSE", "edi:$tag:${position + 1}:${col + 1}")) ?: return false
         if (info.length() < 2) return false
         val input = EditText(screen).apply {
+            if (info.optString(1) == "N") {
+                keyListener = android.text.method.DigitsKeyListener.getInstance("0123456789.,+-")
+                setRawInputType(android.text.InputType.TYPE_CLASS_NUMBER or
+                    android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED)
+            }
             setText(info.optString(0))
             selectAll()
-            if (info.optString(1) == "N") inputType = android.text.InputType.TYPE_CLASS_NUMBER or
-                android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
         }
         val dialog = AlertDialog.Builder(screen)
             .setTitle(columns[col]["hd"].orEmpty())

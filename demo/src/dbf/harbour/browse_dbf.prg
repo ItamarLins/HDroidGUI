@@ -3,6 +3,7 @@ STATIC PROCEDURE DemoDbfBrowse()
    LOCAL lDbReady := OpenDemoDbf()
 
    IF lDbReady
+      hd_SetLocale( "pt-BR" ) // Demonstração em português, independentemente do Android.
       dbSelectArea( "DEMODBF" )
       @ 3,80 BROWSE oDbBrowse DATABASE SIZE -1, 260 ;
          ON POSCHANGE {|| NIL } ON RIGHTCLICK {|o,nLine,nCol| NIL }
@@ -27,7 +28,7 @@ STATIC PROCEDURE DemoDbfBrowse()
    RETURN
 
 STATIC FUNCTION OpenDemoDbf()
-   LOCAL cFile := hd_HomeDir() + "produtos-demo.dbf"
+   LOCAL cFile := hd_HomeDir() + "produtos-demo-ptiso.dbf"
    LOCAL aRow, bPrevious
    LOCAL lReady := .F.
 
@@ -38,9 +39,9 @@ STATIC FUNCTION OpenDemoDbf()
    bPrevious := ErrorBlock( {|oError| Break( oError ) } )
    BEGIN SEQUENCE
       IF ! File( cFile )
-         dbCreate( cFile, { { "CODIGO", "C", 8, 0 }, ;
-            { "DESCRICAO", "C", 40, 0 }, { "PRECO", "N", 10, 2 } }, "DBFCDX" )
-         dbUseArea( .T., "DBFCDX", cFile, "DEMODBF", .F., .F. )
+         hd_DbCreate( cFile, { { "CODIGO", "C", 8, 0 }, ;
+            { "DESCRICAO", "C", 40, 0 }, { "PRECO", "N", 10, 2 } }, "DBFCDX", "PTISO" )
+         hd_DbUseArea( .T., "DBFCDX", cFile, "DEMODBF", .F., .F., "PTISO" )
          FOR EACH aRow IN { { "001", "Argamassa", 39.72 }, { "002", "Rejunte", 12.50 }, ;
             { "003", "Tinta branca", 89.90 }, { "004", "Rolo para pintura", 18.75 } }
             DEMODBF->( dbAppend() )
@@ -50,7 +51,7 @@ STATIC FUNCTION OpenDemoDbf()
          NEXT
          DEMODBF->( dbCloseArea() )
       ENDIF
-      dbUseArea( .T., "DBFCDX", cFile, "DEMODBF", .T., .F. )
+      hd_DbUseArea( .T., "DBFCDX", cFile, "DEMODBF", .T., .F., "PTISO" )
       lReady := Used( "DEMODBF" )
    RECOVER
       IF Used( "DEMODBF" )

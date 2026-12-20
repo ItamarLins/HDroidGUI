@@ -193,7 +193,7 @@ especialmente pela rede.
 Para executar o teste de navegação com DBFCDX no computador:
 
 ```bash
-hbmk2 tests/browse_dbf_test.prg src/prg/hdbrowse.prg -o/tmp/test-browse
+hbmk2 tests/browse_dbf_test.prg src/prg/hdbrowse.prg src/prg/hdlocale.prg -o/tmp/test-browse
 /tmp/test-browse
 ```
 
@@ -281,3 +281,43 @@ locais. Objetos HBitmap nativos de GTK4/WinAPI não são transferidos ao Android
 
 A borda externa do BROWSE usa `sepColor`. Para ocultá-la, defina
 `oBrowse:lNoBorder := .T.` antes de exibir a tela.
+
+### Idioma e páginas de código
+
+O Android inicia o Harbour em UTF-8 e seleciona o idioma pela configuração
+regional do dispositivo. Para forçar pt-BR na aplicação, use
+`hd_SetLocale( "pt-BR" )`. O BROWSE mostra números com vírgula em português
+e aceita vírgula ou ponto na edição. `JUSTIFY LINE DT_RIGHT` alinha o valor
+à direita e `JUSTIFY HEAD DT_CENTER` centraliza o cabeçalho.
+
+Escolha a página da tabela conforme os bytes existentes. A escolha não depende
+do idioma do Android. Passe a mesma página ao criar e ao abrir o arquivo.
+
+```harbour
+hd_SetLocale( "pt-BR" )
+// A interface permanece UTF-8. Escolha PTISO, PT850 ou outra página registrada.
+hd_DbCreate( "produtos.dbf", { { "NOME", "C", 40, 0 } }, "DBFCDX", "PTISO" )
+IF hd_DbUseArea( .T., "DBFCDX", "produtos.dbf", "PROD", .T., .F., "PTISO" )
+   PROD->( dbAppend() )
+   PROD->NOME := "Ação"
+   PROD->( dbCloseArea() )
+ENDIF
+```
+
+As funções usam o parâmetro de página de código do RDD. O Harbour converte
+os campos entre a página da VM e a da tabela. A página precisa corresponder ao
+arquivo existente. Abrir com outra página pode produzir texto incorreto.
+Confira a página efetiva com `dbInfo( DBI_CODEPAGE )` de `dbinfo.ch`.
+
+`DBFCDX`, `DBFNTX`, `DBFFPT`, `DBFDBT` e as páginas `UTF8`,
+`UTF8EX`, `PTISO` e `PT850` são solicitados na biblioteca. Para LetoDBf,
+configure `LETO_SOURCE` no build. `SQLMIX` e `SDDPG` exigem os módulos
+RDD SQL e o cliente PostgreSQL compilados para Android. Eles não são
+incluídos no build padrão.
+
+Teste da codificação em disco
+
+```bash
+hbmk2 tests/locale_dbf_test.prg src/prg/hdlocale.prg -o/tmp/test-locale-dbf
+/tmp/test-locale-dbf
+```

@@ -1,4 +1,13 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * src/prg/hdbrowse.prg
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
+    Support horizontal and vertical separators using HwGUI lDispSep,
+    sepColor and sepColorHdr properties.
+  * demo/src/dbf/harbour/browse_dbf.prg
+  * docs/controles-hdroidgui.md
+    Demonstrate and document separator colors.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
   * src/prg/hdmain.prg
     Keep the highlighted browse row and current record in sync on touch.

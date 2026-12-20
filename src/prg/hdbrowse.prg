@@ -41,6 +41,8 @@ CLASS HDBrowse INHERIT HDWidget
    DATA nHeadHeight, HeadBColor, HeadTColor
    DATA nFootHeight, FootBColor, FootTColor
    DATA oFontHead
+   DATA lDispSep INIT .T.
+   DATA sepColor, sepColorHdr
 
    DATA bRowcount
    DATA bClick, bLong, bCheck
@@ -161,6 +163,15 @@ METHOD ToArray( arr ) CLASS HDBrowse
    ENDIF
    IF !Empty( ::lHScroll )
       Aadd( arr, "hscroll:t" )
+   ENDIF
+   IF !::lDispSep
+      Aadd( arr, "nosep:1" )
+   ENDIF
+   IF ::sepColor != Nil
+      Aadd( arr, "sepc:" + Iif( Valtype(::sepColor)=="C", ::sepColor, hd_ColorN2C(::sepColor) ) )
+   ENDIF
+   IF ::sepColorHdr != Nil
+      Aadd( arr, "seph:" + Iif( Valtype(::sepColorHdr)=="C", ::sepColorHdr, hd_ColorN2C(::sepColorHdr) ) )
    ENDIF
    IF ::bClick != Nil
       Aadd( arr, "bcli:1" )

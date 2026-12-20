@@ -1,5 +1,7 @@
 package su.harbour.hDroidGUI
 
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.content.Context
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -16,6 +18,21 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
+
+private class BrowseGridRow(screen: Context, private val separator: Int?) : LinearLayout(screen) {
+    private val pen = Paint()
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        val lineColor = separator ?: return
+        pen.color = lineColor
+        val stroke = resources.displayMetrics.density.coerceAtLeast(1f)
+        for (i in 0 until childCount - 1) {
+            val edge = getChildAt(i).right.toFloat()
+            canvas.drawRect(edge - stroke, 0f, edge, height.toFloat(), pen)
+        }
+        canvas.drawRect(0f, height - stroke, width.toFloat(), height.toFloat(), pen)
+    }
+}
 
 internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
     val columns = Harbour.json(config["col"].orEmpty())?.let(::arrays).orEmpty().map { column ->
@@ -38,6 +55,10 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
         this.tag = tag
         choiceMode = ListView.CHOICE_MODE_SINGLE
     }
+    val grid = "nosep" !in config
+    val bodySeparator = if (grid) color(config["sepc"].orEmpty()) ?: 0x407F8995 else null
+    val headSeparator = if (grid) color(config["seph"].orEmpty()) ?: bodySeparator else null
+    list.divider = null
     val section = LinearLayout(screen).apply { orientation = LinearLayout.VERTICAL }
     fun spacing(column: Map<String, String>): LinearLayout.LayoutParams {
         val width = column["w"]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
@@ -46,7 +67,7 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
     }
     fun labels(key: String) {
         if (columns.none { key in it }) return
-        val row = LinearLayout(screen)
+        val row = BrowseGridRow(screen, if (key == "hd") headSeparator else bodySeparator)
         for (column in columns) {
             val cell = TextView(screen).apply {
                 text = column[key].orEmpty()
@@ -122,7 +143,7 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
         override fun getItem(position: Int) = Harbour.json(Harbour.call("CB_BROWSE", "row:$tag:$position"))
         override fun getItemId(position: Int) = position.toLong()
         override fun getView(position: Int, recycled: View?, parent: ViewGroup): View {
-            val row = recycled as? LinearLayout ?: LinearLayout(screen).apply {
+            val row = recycled as? BrowseGridRow ?: BrowseGridRow(screen, bodySeparator).apply {
                 rowSettings["stl"]?.let { applyStyle(this, it) }
                 layoutParams = AbsListView.LayoutParams(AbsListView.LayoutParams.MATCH_PARENT,
                     rowSettings["h"]?.toIntOrNull()?.let(::size) ?: AbsListView.LayoutParams.WRAP_CONTENT)

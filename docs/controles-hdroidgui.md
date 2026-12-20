@@ -233,3 +233,17 @@ pela rede no bloco de busca.
 Ao confirmar pelo botão de busca do teclado, a linha encontrada é ativada
 se o browse tiver um bloco de clique. Sem bloco, a linha permanece selecionada.
 Quando não há correspondência, o campo informa que nenhum resultado foi encontrado.
+
+### Separadores do BROWSE
+
+As propriedades seguem o HBrowse do HwGUI. Configure antes de exibir a tela.
+
+```harbour
+oBrowse:lDispSep := .T.
+oBrowse:sepColor := 0x605040
+oBrowse:sepColorHdr := 0x907050
+```
+
+O padrão exibe separadores horizontais e verticais. `lDispSep := .F.`
+oculta os separadores. As cores numéricas usam a ordem RGB do Harbour
+(RED no byte menos significativo). Também são aceitas cores como `"#405060"`.

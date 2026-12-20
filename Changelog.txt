@@ -1,4 +1,15 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * README.md
+  * docs/manual.md
+    Clarify Android installation with the bundled LetoDBf RDD client and separate server setup.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * scripts/build-harbour.sh
+  * README.md
+  * docs/manual.md
+    Include the pinned LetoDBf client RDD by default in Android builds.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
   * src/prg/hdbrowse.prg
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
   * hdroidgui/src/main/res/drawable/hd_action_save.xml

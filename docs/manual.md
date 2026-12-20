@@ -19,6 +19,12 @@ Os caminhos usados pelo build nativo devem estar sem espaços. O build baixa
 uma revisão fixa do Harbour 3.2.0 e compila o compilador no computador.
 A compilação do APK não exige um Harbour previamente instalado.
 
+## Instalar um APK pronto
+
+Baixe o APK em [Releases](https://github.com/ItamarLins/HDroidGUI/releases).
+O APK já inclui DBFCDX e o cliente LetoDBf. Para acesso remoto, informe o
+endereço do seu servidor no aplicativo. O DBF local funciona sem servidor.
+
 ## Linux
 
 No Ubuntu ou Debian, instale os pré-requisitos do computador
@@ -151,26 +157,28 @@ O exemplo visual está em
 
 ## LetoDBf remoto
 
-O servidor LetoDBf compartilha DBFs pela rede. O APK precisa incluir o
-cliente RDD. Sem `LETO_SOURCE`, ele não é incluído.
+O cliente RDD LetoDBf é incluído automaticamente no APK e no AAR, como
+os demais RDDs disponíveis no HDroidGUI. Na primeira compilação, o build
+baixa uma revisão fixa dos fontes.
 
 ```bash
-git clone https://github.com/ItamarLins/LetoDBf.git ~/dev/LetoDBf
-export LETO_SOURCE="$HOME/dev/LetoDBf"
 ./gradlew :demo:assembleCompletaDebug
 ```
 
-A variável aponta para os fontes, não para o executável do servidor.
-Use a mesma versão compatível do cliente e do servidor. O script
-`scripts/build-harbour.sh` compila os fontes do cliente para Android.
-O servidor roda no computador que guarda os dados.
+Para testar o acesso remoto, configure um servidor LetoDBf acessível pela
+rede ou VPN e informe seu endereço no aplicativo. O DBF local dispensa
+servidor. Não é necessário instalar o cliente LetoDBf separadamente no Android
+nem definir `LETO_SOURCE` para compilar o HDroidGUI.
 
-No checkout do LetoDBf, com Harbour, compilador C e dependências instalados
+### Instalar o servidor
+
+No computador que guarda os dados, com Harbour, compilador C e dependências
+do LetoDBf instalados, compile o servidor
 
 ```bash
-cd "$LETO_SOURCE"
+git clone https://github.com/ItamarLins/LetoDBf.git ~/dev/LetoDBf
+cd ~/dev/LetoDBf
 hbmk2 letodb.hbp
-hbmk2 rddleto.hbp
 ```
 
 Consulte o README do LetoDBf para configurar o servidor e as permissões.
@@ -185,9 +193,8 @@ superior com cabeçalhos e biblioteca de desenvolvimento no servidor.
 No Ubuntu, o pacote de desenvolvimento é `libsqlite3-dev`.
 
 ```bash
-cd "$LETO_SOURCE"
+cd ~/dev/LetoDBf
 hbmk2 letodb.hbp -env:LETO_SQLITE=yes
-hbmk2 rddleto.hbp
 ```
 
 No `letodb.ini` usado pelo servidor, configure um alias e um caminho absoluto
@@ -252,7 +259,7 @@ Não use um alias de produção nos testes de escrita.
 
 - **NDK incorreto** — confira `ANDROID_NDK_HOME` e a versão em `source.properties`.
 - **SDK ausente** — confira `local.properties` e aceite as licenças.
-- **LETO não encontrado** — defina `LETO_SOURCE` e recompile o APK.
+- **LETO não encontrado** — confira se o APK foi gerado com uma versão atual do HDroidGUI. Verifique também o endereço e a disponibilidade do servidor.
 - **SQLite indisponível** — confira o build do servidor e a seção `[SQLITE]`.
 - **Texto com acentos incorretos** — confira a página de código original do DBF.
 - **Aplicativo não inicia** — consulte `adb logcat -s AndroidRuntime Harbour`.

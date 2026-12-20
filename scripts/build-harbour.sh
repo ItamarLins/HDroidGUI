@@ -32,6 +32,18 @@ work=${HDROID_NATIVE_BUILD_DIR:-"$project/hdroidgui/build/harbour"}
 }
 mkdir -p "$work"
 work=$(cd "$work" && pwd)
+# Use a pinned client checkout by default. LETO_SOURCE may point to a local checkout.
+if [[ -z ${LETO_SOURCE:-} ]]; then
+    leto_revision=1bfab7c036b5086ab14653fd56e6feec79659f90
+    LETO_SOURCE="$work/leto-source"
+    if [[ ! -d "$LETO_SOURCE/.git" ]]; then
+        git init -q "$LETO_SOURCE"
+    fi
+    if [[ $(git -C "$LETO_SOURCE" rev-parse HEAD 2>/dev/null || true) != "$leto_revision" ]]; then
+        git -C "$LETO_SOURCE" fetch --depth 1 https://github.com/ItamarLins/LetoDBf.git "$leto_revision"
+        git -C "$LETO_SOURCE" checkout --detach FETCH_HEAD
+    fi
+fi
 output="$work/jniLibs"
 jobs=${JOBS:-4}
 source="${HARBOUR_SOURCE:-"$work/source"}"

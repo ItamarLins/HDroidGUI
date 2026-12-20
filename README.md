@@ -33,10 +33,9 @@ local dessa mesma revisão, defina `HARBOUR_SOURCE`. O script `./ndkbuild.sh`
 gera somente as bibliotecas nativas em `hdroidgui/build/harbour/jniLibs/`.
 Para limitar o paralelismo nativo, use `JOBS`. Os módulos TIP e cliente
 NETIO usam os fontes da mesma versão do Harbour. O suporte a SSL no TIP
-depende do HBSSL. Para incluir o cliente RDD LetoDBf no AAR, defina `LETO_SOURCE` para
-a raiz de um checkout do LetoDBf, por exemplo `$HOME/dev/LetoDBf`, antes
-de compilar. O build usa apenas os fontes do cliente e as dependências
-compartilhadas dele.
+depende do HBSSL. O build inclui o cliente RDD LetoDBf no AAR e nos APKs e baixa uma revisão
+fixa dos fontes na primeira compilação. O aplicativo já contém o cliente.
+Para acesso remoto, configure apenas o servidor LetoDBf.
 
 ## Usar em um aplicativo
 
@@ -119,8 +118,8 @@ mudança feita diretamente na variável, chame `oCodigo:Refresh()`.
 No demo, abra a aba **Bancos**. O teste de DBF local cria, grava, reabre e
 remove uma tabela temporária em PTISO, com texto UTF-8 na aplicação.
 
-Para testar o LetoDBf, compile com `LETO_SOURCE` apontando para o checkout
-do cliente. Informe o servidor no formato `//192.168.0.125:2812/`.
+Para testar o LetoDBf, informe o servidor no formato
+`//192.168.0.125:2812/`. O cliente já acompanha o APK.
 O campo DBF remoto é opcional e abre a tabela somente para leitura.
 O alias SQLite também é opcional e exige um servidor LetoDBf com a extensão
 SQLT habilitada. Configure um alias exclusivo de testes no servidor.
@@ -135,8 +134,9 @@ Para repetir os testes no computador com Harbour instalado
 ./scripts/test-databases.sh
 ```
 
-Para incluir LetoDBf e SQLite remoto, informe uma biblioteca cliente
-`librddleto.a` compatível e um servidor de testes
+Para executar os testes no computador com LetoDBf e SQLite remoto, informe
+a biblioteca desktop `librddleto.a` e um servidor de testes. Os APKs já incluem
+o cliente Android.
 
 ```sh
 LETO_LIBRARY=/caminho/librddleto.a \

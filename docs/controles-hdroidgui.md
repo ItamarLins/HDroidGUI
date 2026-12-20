@@ -229,3 +229,7 @@ A posição retornada deve corresponder à linha exibida. Com filtro próprio
 do browse, converta a posição do índice para a linha filtrada. A busca é
 executada no fluxo da interface, após 250 ms sem digitação. Evite varreduras
 pela rede no bloco de busca.
+
+Ao confirmar pelo botão de busca do teclado, a linha encontrada é ativada
+se o browse tiver um bloco de clique. Sem bloco, a linha permanece selecionada.
+Quando não há correspondência, o campo informa que nenhum resultado foi encontrado.

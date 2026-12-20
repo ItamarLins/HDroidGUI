@@ -1,5 +1,8 @@
 package su.harbour.hDroidGUI
 
+import android.content.Context
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.EditText
@@ -63,10 +66,12 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
         val search = EditText(screen).apply {
             hint = this@browse.text(config["srch"].orEmpty())
             isSingleLine = true
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
         }
         val runSearch = object : Runnable {
             override fun run() {
                 val query = search.text.toString().trim()
+                search.error = null
                 if (query.isEmpty()) {
                     selectedSearchRow = -1
                     (list.adapter as? BaseAdapter)?.notifyDataSetChanged()
@@ -76,11 +81,28 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
                 val row = Harbour.call("CB_BROWSE", "src:$tag:$query").toIntOrNull() ?: 0
                 selectedSearchRow = if (row in 1..(list.adapter?.count ?: 0)) row - 1 else -1
                 (list.adapter as? BaseAdapter)?.notifyDataSetChanged()
+                if (selectedSearchRow < 0) search.error = "Nenhum resultado"
                 if (selectedSearchRow >= 0) {
                     list.setItemChecked(row - 1, true)
                     list.setSelection(row - 1)
                 }
             }
+        }
+        search.setOnEditorActionListener { _, actionId, event ->
+            val submitted = actionId == EditorInfo.IME_ACTION_SEARCH ||
+                (event?.keyCode == android.view.KeyEvent.KEYCODE_ENTER &&
+                    event.action == android.view.KeyEvent.ACTION_DOWN)
+            if (submitted) {
+                search.removeCallbacks(runSearch)
+                runSearch.run()
+                if (selectedSearchRow >= 0) {
+                    val keyboard = screen.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                    keyboard.hideSoftInputFromWindow(search.windowToken, 0)
+                    if ("bcli" in config)
+                        Harbour.call("CB_BROWSE", "cli:$tag:$selectedSearchRow")
+                }
+            }
+            submitted
         }
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit

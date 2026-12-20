@@ -1,4 +1,10 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
+    Support search confirmation from the keyboard and show missing results.
+  * docs/controles-hdroidgui.md
+    Document keyboard search behavior.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
   * src/prg/hdbrowse.prg
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
     Add opt-in incremental prefix search with a custom lookup callback.

@@ -41,7 +41,11 @@ android {
 
 dependencies {
     implementation(project(":hdroidgui"))
-    add("sciImplementation", "com.google.android.gms:play-services-code-scanner:16.1.0")
+    implementation("androidx.activity:activity:1.10.1")
+    implementation("androidx.camera:camera-camera2:1.4.2")
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.2")
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
 }
 
 abstract class CompileDemo : Exec() {

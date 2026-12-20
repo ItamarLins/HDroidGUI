@@ -1,4 +1,13 @@
 2026-12-20  ItamarLins <itamarlins@gmail.com>
+  * demo/build.gradle.kts
+  * demo/src/main/AndroidManifest.xml
+  * demo/src/main/harbour/main.prg
+  * demo/src/main/kotlin/su/harbour/hDroidGUI/demo/MainActivity.kt
+  * demo/src/main/kotlin/su/harbour/hDroidGUI/demo/ScanActivity.kt
+    Add embedded CameraX and ML Kit GTIN and QR Code scanning to the complete Android demo.
+    Validate camera reading on the connected tablet.
+
+2026-12-20  ItamarLins <itamarlins@gmail.com>
   * README.md
   * docs/manual.md
     Clarify Android installation with the bundled LetoDBf RDD client and separate server setup.

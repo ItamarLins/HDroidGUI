@@ -1,15 +1,18 @@
 #include "hdroidgui.ch"
 
+STATIC s_oScanResult, s_oScanStatus
+
 #include "browse_rest.prg"
 #include "browse_dbf.prg"
 #include "form-produto.prg"
+
 
 FUNCTION HDroidMain( lFirst )
 
    LOCAL oWindow, oRoot, oScroll, oForm, oTabs, oPage, oDetails, oAbout
    LOCAL oEmail, oStatus, oCombo, oSwitch, oRadio, oSlider, oProgress, oDate, oTime, oButton
 
-   LOCAL oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage, oSidePage, oDrawerPage, oTreePage, oScrollPage
+   LOCAL oScanGtin, oScanQr, oScanPage, oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage, oSidePage, oDrawerPage, oTreePage, oScrollPage
 
    HB_SYMBOL_UNUSED( lFirst )
 
@@ -19,7 +22,7 @@ FUNCTION HDroidMain( lFirst )
          BEGIN LAYOUT oForm
             SET oForm PADDING LEFT 16 TOP 12 RIGHT 16 BOTTOM 16
             TEXTVIEW oStatus TEXT "Harbour no Android"
-            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "Lateral", "Menu", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "TreeView", "Rolagem", "Sobre" } VALUE 1
+            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "Lateral", "Menu", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "TreeView", "Rolagem", "GTIN / QR", "Sobre" } VALUE 1
                BEGIN LAYOUT oPage
                   EDITBOX oEmail HINT "E-mail" INPUTTYPE "email"
                   COMBOBOX oCombo ITEMS { "Primeiro item", "Segundo item" } VALUE 1 ;
@@ -68,6 +71,12 @@ FUNCTION HDroidMain( lFirst )
                BEGIN LAYOUT oScrollPage
                   DemoScrollAxes()
                END LAYOUT oScrollPage
+               BEGIN LAYOUT oScanPage
+                  BUTTON oScanGtin TEXT "Ler GTIN" ON CLICK {|| hd_calljava_s_v( "app:scan-gtin:" ) }
+                  BUTTON oScanQr TEXT "Ler QR Code" ON CLICK {|| hd_calljava_s_v( "app:scan-qr:" ) }
+                  TEXTVIEW s_oScanStatus TEXT "Toque para iniciar a leitura."
+                  TEXTVIEW s_oScanResult TEXT ""
+               END LAYOUT oScanPage
                BEGIN LAYOUT oDetails
                   TEXTVIEW oAbout TEXT "Interface Kotlin com Harbour 3.2.0"
                END LAYOUT oDetails
@@ -242,3 +251,11 @@ STATIC PROCEDURE DemoScrollAxes()
       END LAYOUT oGrid
    END SCROLL oScroll
    RETURN
+
+FUNCTION DemoScanStatus( cMessage )
+   s_oScanStatus:SetText( cMessage )
+   RETURN ""
+
+FUNCTION DemoScanResult( cCode )
+   s_oScanResult:SetText( cCode )
+   RETURN ""

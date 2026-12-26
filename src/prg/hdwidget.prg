@@ -417,9 +417,10 @@ CLASS HDEdit INHERIT HDWidget
 
    DATA cHint, cInputType
    DATA lPass      INIT .F.
+   DATA lReveal    INIT .F.
    DATA bKeyDown, bChange, nMaxLength
 
-   METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, cHint, lPass, bKeyDown, cInputType )
+   METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, cHint, lPass, bKeyDown, cInputType, lReveal )
    METHOD GetValue()
    METHOD getCursorPos( n )
    METHOD setCursorPos( nPos )
@@ -427,7 +428,7 @@ CLASS HDEdit INHERIT HDWidget
 
 ENDCLASS
 
-METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, cHint, lPass, bKeyDown, cInputType ) CLASS HDEdit
+METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, cHint, lPass, bKeyDown, cInputType, lReveal ) CLASS HDEdit
 
    ::Super:New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont )
    ::cHint := cHint
@@ -435,6 +436,7 @@ METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, cHint, lPass, 
    IF Valtype( lPass ) == "L"
       ::lPass := lPass
    ENDIF
+   ::lReveal := lReveal == .T.
    ::bKeyDown := bKeyDown
 
    RETURN Self
@@ -469,6 +471,9 @@ METHOD ToArray( arr ) CLASS HDEdit
    ENDIF
    IF ::lPass
       Aadd( arr, "pass:" )
+      IF ::lReveal
+         Aadd( arr, "reveal:" )
+      ENDIF
    ENDIF
    IF ::bKeyDown != Nil
       Aadd( arr, "bkey:1" )

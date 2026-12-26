@@ -64,6 +64,9 @@ FUNCTION hd_ParseNumber( cText )
          ENDIF
          c := StrTran( c, ",", "" )
       ENDIF
+   ELSEIF hd_IsPortuguese() .AND. nDot > 0 .AND. ;
+         hb_regexLike( "^[0-9]{1,3}([.][0-9]{3})+$", c )
+      c := StrTran( c, ".", "" )
    ELSE
       c := StrTran( c, ",", "." )
    ENDIF
@@ -72,14 +75,35 @@ FUNCTION hd_ParseNumber( cText )
    ENDIF
    RETURN Val( cSign + c )
 
-/* Harbour picture masks use a dot for the decimal position, even with @E. */
+/* Format numeric values with explicit decimal and grouping separators. */
+FUNCTION hd_FormatNumber( nValue, nDecimals, lGrouping )
+   LOCAL cValue, cInteger, cFraction := "", cSign := "", nDot, nPos
+   nDecimals := Max( 0, Min( 15, hb_defaultValue( nDecimals, 0 ) ) )
+   cValue := LTrim( Str( Abs( nValue ), 40, nDecimals ) )
+   nDot := At( ".", cValue )
+   IF nDot > 0
+      cInteger := Left( cValue, nDot - 1 )
+      cFraction := SubStr( cValue, nDot + 1 )
+   ELSE
+      cInteger := cValue
+   ENDIF
+   IF nValue < 0
+      cSign := "-"
+   ENDIF
+   IF hb_defaultValue( lGrouping, .T. )
+      FOR nPos := Len( cInteger ) - 3 TO 1 STEP -3
+         cInteger := Stuff( cInteger, nPos + 1, 0, Iif( hd_IsPortuguese(), ".", "," ) )
+      NEXT
+   ENDIF
+   RETURN cSign + cInteger + Iif( nDecimals > 0, Iif( hd_IsPortuguese(), ",", "." ) + cFraction, "" )
+
+/* Harbour picture masks use a dot for the decimal position, including with @E. */
 FUNCTION hd_PictureNumber( nValue, cPicture )
-   LOCAL cMask := AllTrim( hb_defaultValue( cPicture, "" ) ), nSpace, nDot, nDecimals, cFormatted
+   LOCAL cMask := AllTrim( hb_defaultValue( cPicture, "" ) ), nSpace, nDot, nDecimals := 0, cFraction
    IF Empty( cMask )
       RETURN nValue
    ENDIF
-   cFormatted := Transform( nValue, cMask )
-   IF "*" $ cFormatted
+   IF "*" $ Transform( nValue, cMask )
       RETURN NIL
    ENDIF
    IF Left( cMask, 1 ) == "@"
@@ -88,12 +112,11 @@ FUNCTION hd_PictureNumber( nValue, cPicture )
    ENDIF
    IF !Empty( cMask )
       nDot := RAt( ".", cMask )
-      nDecimals := 0
       IF nDot > 0
-         nDecimals := Len( SubStr( cMask, nDot + 1 ) ) - ;
-            Len( hb_StrReplace( SubStr( cMask, nDot + 1 ), "9#$*", "" ) )
+         cFraction := SubStr( cMask, nDot + 1 )
+         nDecimals := Len( cFraction )
       ENDIF
-      nValue := Round( nValue, nDecimals )
+      RETURN Round( nValue, nDecimals )
    ENDIF
    RETURN nValue
 

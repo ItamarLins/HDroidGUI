@@ -61,6 +61,7 @@ CLASS HDBrowse INHERIT HDWidget
    DATA data
    DATA cSourceType INIT "CUSTOM"
    DATA nCurrent   INIT  1
+   DATA nColCurrent INIT 1
 
    DATA nRowHeight INIT 0
    DATA RowTColor, oRowStyle
@@ -90,6 +91,8 @@ CLASS HDBrowse INHERIT HDWidget
    METHOD AddColumn( oColumn )
    METHOD InsColumn( oColumn, nPos )
    METHOD GoTo( nRow )
+   METHOD Navigate( cAction, nVisible, nFrom )
+   METHOD SetColumn( nCol )
    METHOD RowCount()
    METHOD CalcRow()
    METHOD GetRow( nRow )
@@ -154,6 +157,10 @@ STATIC FUNCTION BrowseDisplayValue( oCol, xValue )
    IF HB_ISLOGICAL( xValue )
       RETURN Iif( xValue, "T", "F" )
    ENDIF
+   IF HB_ISNUMERIC( xValue ) .AND. hd_IsPortuguese() .AND. ;
+         HB_ISNUMERIC( oCol:nDec ) .AND. oCol:nDec >= 0 .AND. oCol:nDec <= 15
+      RETURN hd_FormatNumber( xValue, oCol:nDec, .T. )
+   ENDIF
    IF !Empty( oCol:cPicture )
       RETURN AllTrim( Transform( xValue, oCol:cPicture ) )
    ENDIF
@@ -200,8 +207,9 @@ METHOD EditInfo( nRow, nCol ) CLASS HDBrowse
       RETURN "[]"
    ENDIF
    IF HB_ISNUMERIC( xValue )
-      RETURN hb_jsonEncode( { Iif( hd_IsPortuguese() .OR. "@E" $ Upper( hb_defaultValue( oCol:cPicture, "" ) ), ;
-         StrTran( hb_ntos( xValue ), ".", "," ), hb_ntos( xValue ) ), "N" } )
+      RETURN hb_jsonEncode( { Iif( hd_IsPortuguese() .AND. HB_ISNUMERIC( oCol:nDec ), ;
+         hd_FormatNumber( xValue, oCol:nDec, .F. ), ;
+         Iif( hd_IsPortuguese(), StrTran( hb_ntos( xValue ), ".", "," ), hb_ntos( xValue ) ) ), "N" } )
    ENDIF
    RETURN hb_jsonEncode( { hb_ValToStr( xValue ), ValType( xValue ) } )
 
@@ -347,6 +355,37 @@ METHOD GoTo( nRow ) CLASS HDBrowse
    ::nCurrent := nRow
 
    RETURN nRow
+
+METHOD SetColumn( nCol ) CLASS HDBrowse
+   IF HB_ISNUMERIC( nCol ) .AND. nCol >= 1 .AND. nCol <= Len( ::aColumns )
+      ::nColCurrent := nCol
+   ENDIF
+   RETURN ::nColCurrent
+
+METHOD Navigate( cAction, nVisible, nFrom ) CLASS HDBrowse
+   LOCAL nTarget := Iif( HB_ISNUMERIC( nFrom ) .AND. nFrom > 0, nFrom, ::nCurrent ), nCount := ::RowCount()
+   IF nCount == 0
+      RETURN 0
+   ENDIF
+   DO CASE
+   CASE cAction == "down"
+      nTarget++
+   CASE cAction == "up"
+      nTarget--
+   CASE cAction == "pageDown"
+      nTarget += Max( 1, nVisible - 1 )
+   CASE cAction == "pageUp"
+      nTarget -= Max( 1, nVisible - 1 )
+   CASE cAction == "top"
+      nTarget := 1
+   CASE cAction == "bottom"
+      nTarget := nCount
+   ENDCASE
+   ::GoTo( Max( 1, Min( nCount, nTarget ) ) )
+   IF HB_ISBLOCK( ::bPosChange )
+      Eval( ::bPosChange, Self )
+   ENDIF
+   RETURN ::nCurrent
 
 METHOD RowCount() CLASS HDBrowse
 
@@ -526,7 +565,8 @@ CLASS HDBrwDbf INHERIT HDBrowse
    DATA  nBufSize  INIT  0
    DATA  nBufCurr  INIT  0
    DATA  aBuffer
-   DATA  nRecno, nRecCount
+   DATA  nRecno INIT 0
+   DATA  nRecCount INIT 0
    DATA  lFilter   INIT .F.
    DATA  xFilter
 
@@ -553,21 +593,36 @@ METHOD New( cName, cAlias, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bCl
    ::data := cAlias
    ::cSourceType := "DBF"
 
-   ::Rebuild( xFilter )
+   IF !Empty( cAlias )
+      ::Rebuild( xFilter )
+   ENDIF
 
    RETURN Self
 
 METHOD RowCount() CLASS HDBrwDbf
+   IF ::cSourceType == "ARRAY"
+      RETURN Len( ::data )
+   ENDIF
    RETURN ::nRecCount
 
 METHOD CellStyles( nRow, lSelected ) CLASS HDBrwDbf
+   IF ::cSourceType == "ARRAY"
+      RETURN ::Super:CellStyles( nRow, lSelected )
+   ENDIF
    RETURN (::data)->( ::Super:CellStyles( nRow, lSelected ) )
 
 METHOD EditInfo( nRow, nCol ) CLASS HDBrwDbf
+   IF ::cSourceType == "ARRAY"
+      RETURN ::Super:EditInfo( nRow, nCol )
+   ENDIF
    RETURN (::data)->( ::Super:EditInfo( nRow, nCol ) )
 
 METHOD EditValue( nRow, nCol, cText ) CLASS HDBrwDbf
-   LOCAL lSaved := (::data)->( ::Super:EditValue( nRow, nCol, cText ) )
+   LOCAL lSaved
+   IF ::cSourceType == "ARRAY"
+      RETURN ::Super:EditValue( nRow, nCol, cText )
+   ENDIF
+   lSaved := (::data)->( ::Super:EditValue( nRow, nCol, cText ) )
    IF lSaved
       ::GetRow( nRow, .T. )
    ENDIF
@@ -575,12 +630,18 @@ METHOD EditValue( nRow, nCol, cText ) CLASS HDBrwDbf
 
 METHOD Search( cText ) CLASS HDBrwDbf
 
+   IF ::cSourceType == "ARRAY"
+      RETURN ::Super:Search( cText )
+   ENDIF
    RETURN (::data)->( ::Super:Search( cText ) )
 
 METHOD GoTo( nRow ) CLASS HDBrwDbf
 
-   IF !HB_ISNUMERIC( nRow ) .OR. nRow < 1 .OR. nRow > ::nRecCount
+   IF !HB_ISNUMERIC( nRow ) .OR. nRow < 1 .OR. nRow > ::RowCount()
       RETURN 0
+   ENDIF
+   IF ::cSourceType == "ARRAY"
+      RETURN ::nCurrent := nRow
    ENDIF
    IF ::lFilter
       (::data)->( dbGoTo( ::aBuffer[nRow,3] ) )
@@ -600,6 +661,12 @@ METHOD GoTo( nRow ) CLASS HDBrwDbf
 METHOD GetRow( nRow, lUpd ) CLASS HDBrwDbf
 
    LOCAL i, sRet
+   IF ::cSourceType == "ARRAY"
+      IF ::GoTo( nRow ) == 0
+         RETURN "[]"
+      ENDIF
+      RETURN ::CalcRow()
+   ENDIF
 
    IF !HB_ISNUMERIC( nRow ) .OR. nRow < 1 .OR. nRow > ::nRecCount
       RETURN "[]"
@@ -698,6 +765,74 @@ METHOD ToArray( arr ) CLASS HDBrwDbf
    ENDIF
    RETURN ::Super:ToArray( arr )
 
+/* Android browse with the HWGUI Edit entry point. */
+CLASS HBrowse INHERIT HDBrwDbf
+   METHOD New( cName, xSource, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bClick )
+   METHOD Attach( xSource )
+   METHOD Edit( nRow, nCol, cText )
+   METHOD EditValue( nRow, nCol, cText )
+   METHOD Refresh()
+   METHOD ToArray( arr )
+ENDCLASS
+
+METHOD New( cName, xSource, nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bClick ) CLASS HBrowse
+   ::Super:New( cName, Iif( HB_ISARRAY( xSource ), NIL, xSource ), ;
+      nWidth, nHeight, tcolor, bcolor, oFont, lHScroll, bClick )
+   IF HB_ISARRAY( xSource )
+      ::cSourceType := "ARRAY"
+      ::data := xSource
+      ::nCurrent := Iif( Len( xSource ) > 0, 1, 0 )
+   ENDIF
+   RETURN Self
+
+METHOD Attach( xSource ) CLASS HBrowse
+   ::cSourceType := Iif( HB_ISARRAY( xSource ), "ARRAY", "DBF" )
+   ::data := xSource
+   ::nCurrent := Iif( Empty( xSource ), 0, 1 )
+   ::Refresh()
+   RETURN Self
+
+METHOD Edit( nRow, nCol, cText ) CLASS HBrowse
+   RETURN ::Super:EditValue( nRow, nCol, cText )
+
+METHOD EditValue( nRow, nCol, cText ) CLASS HBrowse
+   RETURN ::Edit( nRow, nCol, cText )
+
+METHOD Refresh() CLASS HBrowse
+   IF ::cSourceType == "ARRAY"
+      ::nCurrent := Iif( Len( ::data ) > 0, Max( 1, Min( ::nCurrent, Len( ::data ) ) ), 0 )
+      RETURN hd_calljava_s_v( "adachg:" + ::objname + ":" )
+   ENDIF
+   IF Empty( ::data )
+      ::nRecCount := ::nCurrent := ::nRecno := 0
+      ::aBuffer := {}
+      ::nBufSize := ::nBufCurr := 0
+      RETURN hd_calljava_s_v( "adachg:" + ::objname + ":" )
+   ENDIF
+   RETURN ::Super:Refresh()
+
+METHOD ToArray( arr ) CLASS HBrowse
+   LOCAL n, nColumns, aStruct
+   IF Len( ::aColumns ) == 0
+      IF ::cSourceType == "ARRAY" .AND. Len( ::data ) > 0
+         nColumns := Iif( HB_ISARRAY( ::data[ 1 ] ), Len( ::data[ 1 ] ), 1 )
+         FOR n := 1 TO nColumns
+            ::AddColumn( HDColumn():New( ;
+               {|value, o, col| Iif( HB_ISARRAY( o:data[ o:nCurrent ] ), ;
+                  Iif( value == NIL, o:data[ o:nCurrent, col ], ( o:data[ o:nCurrent, col ] := value ) ), ;
+                  Iif( value == NIL, o:data[ o:nCurrent ], ( o:data[ o:nCurrent ] := value ) ) ) }, 0, "" ) )
+         NEXT
+      ELSEIF ::cSourceType == "DBF" .AND. !Empty( ::data ) .AND. Select( ::data ) != 0
+         aStruct := (::data)->( dbStruct() )
+         FOR n := 1 TO Len( aStruct )
+            ::AddColumn( HColumn():New( aStruct[ n, 1 ], FieldWBlock( aStruct[ n, 1 ], Select( ::data ) ), ;
+               aStruct[ n, 2 ], aStruct[ n, 3 ], aStruct[ n, 4 ], .F. ) )
+         NEXT
+      ENDIF
+   ENDIF
+   RETURN ::Super:ToArray( arr )
+
+
 FUNCTION HDCompatInsertColumn( oBrowse, oColumn, nPos, xBitmap )
    IF HB_ISCHAR( xBitmap )
       oColumn:aBitmaps := { { {|value, selected| .T. }, xBitmap } }
@@ -705,7 +840,7 @@ FUNCTION HDCompatInsertColumn( oBrowse, oColumn, nPos, xBitmap )
    RETURN oBrowse:InsColumn( oColumn, nPos )
 
 FUNCTION HDCompatArrayBrowse( name, w, h, font, click, right, pos )
-   LOCAL o := HDBrwArray():New( name, {}, w, h, NIL, NIL, font, .T., click )
+   LOCAL o := HBrowse():New( name, {}, w, h, NIL, NIL, font, .T., click )
    o:bRClick := right
    o:bPosChange := pos
    RETURN o

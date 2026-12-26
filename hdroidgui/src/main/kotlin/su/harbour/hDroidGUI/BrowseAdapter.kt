@@ -162,7 +162,13 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
     gridView.addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
     labels("ft")
     list.adapter = object : BaseAdapter() {
-        override fun getCount() = Harbour.call("CB_BROWSE", "cou:$tag:").toIntOrNull()?.coerceAtLeast(0) ?: 0
+        private var count = readCount()
+        private fun readCount() = Harbour.call("CB_BROWSE", "cou:$tag:").toIntOrNull()?.coerceAtLeast(0) ?: 0
+        override fun getCount() = count
+        override fun notifyDataSetChanged() {
+            count = readCount()
+            super.notifyDataSetChanged()
+        }
         override fun getItem(position: Int) = Harbour.json(Harbour.call("CB_BROWSE", "row:$tag:$position"))
         override fun getItemId(position: Int) = position.toLong()
         override fun getView(position: Int, recycled: View?, parent: ViewGroup): View {
@@ -246,6 +252,8 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
         val info = Harbour.json(Harbour.call("CB_BROWSE", "edi:$tag:${position + 1}:${col + 1}")) ?: return false
         if (info.length() < 2) return false
         val input = EditText(screen).apply {
+            textSize = 24f
+            minHeight = size(56)
             if (info.optString(1) == "N") {
                 keyListener = android.text.method.DigitsKeyListener.getInstance("0123456789.,+-")
                 setRawInputType(android.text.InputType.TYPE_CLASS_NUMBER or
@@ -267,13 +275,15 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
         val checked = if (info.optString(1) == "L") CheckBox(screen).apply {
             isChecked = info.optString(0) == "T"
         } else null
+        val saveLabel = screen.resources.getIdentifier("save", "string", "android")
+            .takeIf { it != 0 } ?: R.string.hd_save
         val dialog = AlertDialog.Builder(screen)
             .setTitle(columns[col]["hd"].orEmpty())
             .setView(selector ?: checked ?: input)
             .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(android.R.string.ok, null).create()
+            .setPositiveButton(screen.getString(saveLabel), null).create()
         if (info.optString(1) == "D") {
-            dialog.setButton(AlertDialog.BUTTON_NEUTRAL, "Calendário") { _, _ -> }
+            dialog.setButton(AlertDialog.BUTTON_NEUTRAL, screen.getString(su.harbour.hDroidGUI.R.string.hd_calendar)) { _, _ -> }
         }
         if (info.optString(1) == "D") {
             input.setOnKeyListener { _, code, event ->
@@ -306,6 +316,16 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
             } else handled
         }
         dialog.setOnShowListener {
+            for ((button, icon) in listOf(
+                AlertDialog.BUTTON_NEGATIVE to android.R.drawable.ic_menu_close_clear_cancel,
+                AlertDialog.BUTTON_POSITIVE to android.R.drawable.ic_menu_save
+            )) {
+                dialog.getButton(button).apply {
+                    setCompoundDrawablesWithIntrinsicBounds(icon, 0, 0, 0)
+                    compoundDrawablePadding = size(4)
+                    compoundDrawableTintList = textColors
+                }
+            }
             if (info.optString(1) == "D") {
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
                     showHarbourDatePicker(screen, info.optString(2)) { value ->
@@ -324,15 +344,114 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
                 if (Harbour.call("CB_BROWSE", "put:$tag:$payload") == "1") {
                     (list.adapter as? BaseAdapter)?.notifyDataSetChanged()
                     dialog.dismiss()
-                } else input.error = "Valor inválido"
+                } else input.error = screen.getString(su.harbour.hDroidGUI.R.string.hd_invalid_value)
             }
         }
         dialog.show()
+        // Place the enlarged editor close to the cell that opened it.
+        val row = list.getChildAt(position - list.firstVisiblePosition) as? ViewGroup
+        val cell = row?.getChildAt(col)
+        val window = dialog.window
+        if (cell != null && window != null) {
+            val visible = android.graphics.Rect()
+            list.getWindowVisibleDisplayFrame(visible)
+            val location = IntArray(2)
+            cell.getLocationOnScreen(location)
+            val width = maxOf(size(280), (cell.width * 1.5f).toInt())
+                .coerceAtMost(visible.width() - size(16)).coerceAtLeast(1)
+            window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+            window.setGravity(Gravity.TOP or Gravity.START)
+            window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            val decor = window.decorView
+            val reposition = android.view.ViewTreeObserver.OnGlobalLayoutListener {
+                val frame = android.graphics.Rect()
+                decor.getWindowVisibleDisplayFrame(frame)
+                val height = decor.height
+                if (height > 0 && frame.height() > 0) {
+                    val x = (location[0] - frame.left).coerceIn(0, (frame.width() - width).coerceAtLeast(0))
+                    val y = (location[1] - frame.top).coerceIn(0, (frame.height() - height).coerceAtLeast(0))
+                    val attributes = window.attributes
+                    if (attributes.x != x || attributes.y != y) {
+                        attributes.x = x
+                        attributes.y = y
+                        window.attributes = attributes
+                    }
+                }
+            }
+            decor.viewTreeObserver.addOnGlobalLayoutListener(reposition)
+            dialog.setOnDismissListener {
+                if (decor.viewTreeObserver.isAlive) decor.viewTreeObserver.removeOnGlobalLayoutListener(reposition)
+            }
+            decor.requestLayout()
+        }
         return true
+    }
+    var navigationPosition = -1
+    var currentColumn = 0
+    list.isFocusable = true
+    list.setOnKeyListener { _, key, event ->
+        if (key == android.view.KeyEvent.KEYCODE_DPAD_LEFT || key == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) {
+            if (event.action == android.view.KeyEvent.ACTION_DOWN && columns.isNotEmpty()) {
+                val delta = if (key == android.view.KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1
+                currentColumn = (currentColumn + delta).coerceIn(0, columns.lastIndex)
+                Harbour.call("CB_BROWSE", "col:$tag:${currentColumn + 1}")
+            }
+            return@setOnKeyListener true
+        }
+        if (key == android.view.KeyEvent.KEYCODE_DPAD_CENTER || key == android.view.KeyEvent.KEYCODE_ENTER) {
+            if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                val row = if (navigationPosition in list.firstVisiblePosition..list.lastVisiblePosition)
+                    navigationPosition else list.firstVisiblePosition
+                if (row >= 0 && currentColumn in columns.indices && "edit" in columns[currentColumn]) {
+                    editCell(row, currentColumn)
+                    return@setOnKeyListener true
+                }
+            }
+        }
+        val action = when (key) {
+            android.view.KeyEvent.KEYCODE_DPAD_DOWN -> "down"
+            android.view.KeyEvent.KEYCODE_DPAD_UP -> "up"
+            android.view.KeyEvent.KEYCODE_PAGE_DOWN -> "pageDown"
+            android.view.KeyEvent.KEYCODE_PAGE_UP -> "pageUp"
+            android.view.KeyEvent.KEYCODE_MOVE_HOME -> "top"
+            android.view.KeyEvent.KEYCODE_MOVE_END -> "bottom"
+            else -> null
+        }
+        if (action == null) false
+        else {
+            if (event.action == android.view.KeyEvent.ACTION_DOWN) {
+                val visible = (list.lastVisiblePosition - list.firstVisiblePosition + 1).coerceAtLeast(1)
+                val from = when {
+                    !list.isInTouchMode && list.selectedItemPosition >= 0 -> list.selectedItemPosition
+                    navigationPosition in list.firstVisiblePosition..list.lastVisiblePosition -> navigationPosition
+                    else -> list.firstVisiblePosition.coerceAtLeast(0)
+                } + 1
+                val target = Harbour.call("CB_BROWSE", "nav:$tag:$action:$visible:$from").toIntOrNull() ?: 0
+                if (target > 0) {
+                    val position = target - 1
+                    val child = list.getChildAt(position - list.firstVisiblePosition)
+                    val bottom = list.height - list.paddingBottom
+                    val offset = when {
+                        child != null && child.bottom <= bottom -> child.top - list.paddingTop
+                        position >= list.lastVisiblePosition -> {
+                            val height = child?.height ?: list.getChildAt(list.childCount - 1)?.height ?: 0
+                            (bottom - list.paddingTop - height).coerceAtLeast(0)
+                        }
+                        else -> 0
+                    }
+                    navigationPosition = position
+                    list.setSelectionFromTop(position, offset)
+                }
+            }
+            true
+        }
     }
     var lastTouchX = 0f
     list.setOnTouchListener { _, event ->
         lastTouchX = event.x
+        if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+            navigationPosition = list.pointToPosition(event.x.toInt(), event.y.toInt())
+        }
         false
     }
     if ("bcli" in config || "srch" in config || "pos" in config || columns.any { "color" in it || "edit" in it }) list.setOnItemClickListener { _, row, position, _ ->
@@ -340,7 +459,11 @@ internal fun CreateUI.browse(tag: String, config: Map<String, String>): View {
             val col = (0 until row.childCount).firstOrNull {
                 lastTouchX >= row.left + row.getChildAt(it).left && lastTouchX < row.left + row.getChildAt(it).right
             }
-            if (col != null && "edit" in columns[col] && editCell(position, col)) return@setOnItemClickListener
+            if (col != null) {
+                currentColumn = col
+                Harbour.call("CB_BROWSE", "col:$tag:${col + 1}")
+                if ("edit" in columns[col] && editCell(position, col)) return@setOnItemClickListener
+            }
         }
         selectedSearchRow = position
         if ("srch" in config) {

@@ -1,3 +1,42 @@
+2026-12-26 09:44 UTC-0300  Itamar Lins
+  * src/prg/hdbrowse.prg, src/prg/hdmain.prg, src/include/hdroidgui.ch
+    Unify array and database browses through HBrowse with editing, column
+    selection and keyboard navigation.
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
+    Cache browse row counts, support keyboard navigation and position the
+    enlarged cell editor within the visible area when the keyboard opens.
+    Add localized editor actions and icons.
+  * src/prg/hdlocale.prg, src/prg/hdwidget.prg, src/include/hdroidgui.ch
+    Format and parse Portuguese numeric values and add optional password reveal.
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/CreateUI.kt, Tabs.kt
+    Support password visibility controls and fill-height tab pages.
+  * hdroidgui/src/main/res, demo/src/main/res/values/styles.xml, docs/tema-android.md
+    Follow the Android light or dark theme and provide localized editor labels.
+  * src/prg/hd-dbcheck.prg, tests/browse_dbf_test.prg
+    Register LetoDBf file access and connection helpers and extend browse tests.
+
+2026-12-26 09:45 UTC-0300  Itamar Lins
+  * src/prg/hd-argon2.c, hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/NativeArgon2.kt
+    Add native Argon2id v1.3 verification using OpenSSL with bounded parameters
+    and constant-time comparison.
+  * scripts/build-harbour.sh, hdroidgui/consumer-rules.pro
+    Link the native verifier into the Android bridge and preserve its JNI entry point.
+
+2026-12-26 01:53 UTC-0300  Itamar Lins
+  * scripts/build-harbour.sh, scripts/build-openssl-android.sh
+    Build the LetoDBf TLS client with OpenSSL 3.5.10 for Android. Pin the
+    LetoDBf client to eee4fa4 and verify the OpenSSL source revision.
+  * hdroidgui/build.gradle.kts
+    Track the OpenSSL build script as a native build input.
+
+2026-12-23  Local maintenance
+  * src/prg/hdbrowse.prg, src/prg/hdmain.prg
+    Add HBrowse/Edit and shared keyboard navigation for database and array browses.
+  * scripts/build-harbour.sh
+    Link rddleto by default and register LETO_DBDRIVER and LETO_NEEDRESYNC.
+    Pin the Android LetoDBf client to 5a26a4e and compile letovf.c.
+    Verified release builds for arm64-v8a, armeabi-v7a, x86_64 and x86.
+
 2026-12-20  ItamarLins <itamarlins@gmail.com>
   * demo/build.gradle.kts
   * demo/src/main/AndroidManifest.xml

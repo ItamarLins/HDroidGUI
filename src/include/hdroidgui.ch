@@ -170,13 +170,14 @@
              [ HINT <cHint> ]               ;
              [ INPUTTYPE <cInputType> ]     ;
              [<lPass: PASSWORD>]            ;
+             [<lReveal: REVEAL>]            ;
              [ SIZE <width>, <height> ]     ;
              [ TEXTCOLOR <tcolor> ]         ;
              [ BACKCOLOR <bcolor> ]         ;
              [ FONT <oFont> ]               ;
              [ ON KEYDOWN <bKeyDown>]       ;
           => ;
-   <oEdit> := HDEdit():New( <(oEdit)>,<cText>,<width>,<height>,<tcolor>,<bcolor>,<oFont>,<cHint>,<.lPass.>,<bKeyDown>,<cInputType> )
+   <oEdit> := HDEdit():New( <(oEdit)>,<cText>,<width>,<height>,<tcolor>,<bcolor>,<oFont>,<cHint>,<.lPass.>,<bKeyDown>,<cInputType>,<.lReveal.> )
 
 #xcommand CHECKBOX <oChe>                   ;
              [ TEXT <cText> ]               ;
@@ -222,7 +223,7 @@
              [<lHScroll: HSCROLL>]          ;
              [ ON CLICK <bClick> ]          ;
           => ;
-   <oBrw> := HDBrwArray():New( <(oBrw)>,<aArr>,<width>,<height>,<tcolor>,<bcolor>,<oFont>,<.lHScroll.>,<bClick> )
+   <oBrw> := HBrowse():New( <(oBrw)>,<aArr>,<width>,<height>,<tcolor>,<bcolor>,<oFont>,<.lHScroll.>,<bClick> )
 
 #xcommand BROWSE <oBrw> DBF <cAlias>        ;
              [ FILTER <xFilter> ]           ;
@@ -233,14 +234,14 @@
              [<lHScroll: HSCROLL>]          ;
              [ ON CLICK <bClick> ]          ;
           => ;
-   <oBrw> := HDBrwDbf():New( <(oBrw)>,<cAlias>,<width>,<height>,<tcolor>,<bcolor>,<oFont>,<.lHScroll.>,<bClick>,<xFilter> )
+   <oBrw> := HBrowse():New( <(oBrw)>,<cAlias>,<width>,<height>,<tcolor>,<bcolor>,<oFont>,<.lHScroll.>,<bClick>,<xFilter> )
 
 /* Coordinate and WinAPI style arguments are ignored by Android layouts. */
 #xcommand @ <x>,<y> BROWSE <oBrw> DATABASE ;
              [ OF <oWnd> ] [ SIZE <width>,<height> ] [ FONT <oFont> ] ;
              [ STYLE <nStyle> ] [ ON POSCHANGE <bPos> ] [ ON RIGHTCLICK <bRight> ] ;
           => ;
-   <oBrw> := HDBrwDbf():New( <(oBrw)>, Alias(), <width>, <height>, NIL, NIL, <oFont>, .T., NIL ) ;
+   <oBrw> := HBrowse():New( <(oBrw)>, Alias(), <width>, <height>, NIL, NIL, <oFont>, .T., NIL ) ;
    [; <oBrw>:bPosChange := <bPos> ] [; <oBrw>:bRClick := <bRight> ]
 
 #ifndef DT_LEFT

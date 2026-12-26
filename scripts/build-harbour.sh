@@ -34,7 +34,7 @@ mkdir -p "$work"
 work=$(cd "$work" && pwd)
 # Use a pinned client checkout by default. LETO_SOURCE may point to a local checkout.
 if [[ -z ${LETO_SOURCE:-} ]]; then
-    leto_revision=1bfab7c036b5086ab14653fd56e6feec79659f90
+    leto_revision=eee4fa499d4cc0db08efad731dc036982c096e55
     LETO_SOURCE="$work/leto-source"
     if [[ ! -d "$LETO_SOURCE/.git" ]]; then
         git init -q "$LETO_SOURCE"
@@ -69,29 +69,24 @@ host_bin="$host/bin/$host_platform/$host_compiler"
 shopt -s nullglob
 mkdir -p "$work/generated"
 generated=()
-prgflags=()
-if [[ -n ${LETO_SOURCE:-} ]]; then
-    prgflags+=(-dHDROID_LETO)
-fi
+prgflags=(-dHDROID_LETO)
 for input in "$project"/src/prg/*.prg; do
     generated_c="$work/generated/$(basename "${input%.prg}").c"
     "$host_bin/harbour" "$input" "${prgflags[@]}" -n -q -w2 -i"$host/include" -i"$project/src/include" -o"$generated_c"
     generated+=("$generated_c")
 done
 
-bridge=("$project/src/prg/h4droid.c")
-if [[ -n ${LETO_SOURCE:-} ]]; then
-    leto=$(cd "$LETO_SOURCE" && pwd)
-    if [[ ! -f "$leto/rddleto.hbp" ]]; then
-        echo "LETO_SOURCE deve indicar a raiz dos fontes do LetoDBf." >&2
-        exit 1
-    fi
-    "$host_bin/harbour" "$leto/source/client/rddsys.prg" -n -q -i"$host/include" -i"$leto/include" \
-        -o"$work/generated/rddleto.c"
-    bridge+=(-I"$leto/include" -I"$leto/source/3rd/lz4/lib" -DUSE_LZ4=1 -DUSE_PMURHASH=1
-        "$work/generated/rddleto.c" "$leto"/source/client/{letocl,leto1,letomgmn,letosqlt}.c
-        "$leto"/source/common/{blowfish,common_c,lz4net,PMurHash}.c "$leto/source/3rd/lz4/lib/lz4.c")
+bridge=("$project/src/prg/h4droid.c" "$project/src/prg/hd-argon2.c")
+leto=$(cd "$LETO_SOURCE" && pwd)
+if [[ ! -f "$leto/rddleto.hbp" ]]; then
+    echo "LETO_SOURCE deve indicar a raiz dos fontes do LetoDBf." >&2
+    exit 1
 fi
+"$host_bin/harbour" "$leto/source/client/rddsys.prg" -n -q -i"$host/include" -i"$leto/include" \
+    -o"$work/generated/rddleto.c"
+bridge+=(-I"$leto/include" -I"$leto/source/3rd/lz4/lib" -DUSE_LZ4=1 -DUSE_PMURHASH=1 -DLETO_TLS=1
+    "$work/generated/rddleto.c" "$leto"/source/client/{letocl,leto1,letomgmn,letosqlt,letovf}.c
+    "$leto"/source/common/{blowfish,common_c,lz4net,PMurHash,letotls,letoscram}.c "$leto/source/3rd/lz4/lib/lz4.c")
 
 prepare_extras() {
     local target=$1
@@ -143,8 +138,12 @@ for abi in "${abis[@]}"; do
     [[ -s "$harbour" ]] || { echo "libharbour.so ausente para $abi." >&2; exit 1; }
     mkdir -p "$output/$abi"
     install -m 755 "$harbour" "$output/$abi/libharbour.so"
-    "$cc" -shared -fPIC -O2 -I"$target/include" "${bridge[@]}" \
+    openssl="$work/openssl-3.5.10-$abi"
+    "$project/scripts/build-openssl-android.sh" "$work" "$ndk" "$tag" "$abi"
+    "$cc" -shared -fPIC -O2 -I"$target/include" -I"$openssl/include" \
+        -I"$work/openssl-source-3.5.10/include" "${bridge[@]}" \
         "${generated[@]}" -L"$output/$abi" -lharbour \
+        "$openssl/libssl.a" "$openssl/libcrypto.a" -ldl \
         -Wl,--no-undefined,-z,max-page-size=16384,-soname,libh4droid.so \
         -o "$output/$abi/libh4droid.so"
 done

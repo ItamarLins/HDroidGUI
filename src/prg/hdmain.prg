@@ -78,6 +78,11 @@ FUNCTION cb_Browse( cCmd )
          RETURN oItem:GetRow( Val( Substr( cCmd, nPos+1 ) ) + 1 )
       ELSEIF sq == "cou"
          RETURN LTrim( Str( oItem:RowCount() ) )
+      ELSEIF sq == "col"
+         RETURN hb_ntos( oItem:SetColumn( Val( Substr( cCmd, nPos+1 ) ) ) )
+      ELSEIF sq == "nav"
+         sq := Substr( cCmd, nPos+1 )
+         RETURN hb_ntos( oItem:Navigate( hb_TokenGet( sq, 1, ":" ), Val( hb_TokenGet( sq, 2, ":" ) ), Val( hb_TokenGet( sq, 3, ":" ) ) ) )
       ELSEIF sq == "src"
          RETURN hb_ntos( oItem:Search( Substr( cCmd, nPos+1 ) ) )
       ELSEIF sq == "pos"

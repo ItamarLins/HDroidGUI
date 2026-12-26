@@ -12,6 +12,9 @@ import android.graphics.drawable.StateListDrawable
 import android.net.Uri
 import android.os.Build
 import android.text.InputType
+import android.text.method.PasswordTransformationMethod
+import android.view.MotionEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -180,6 +183,7 @@ internal class CreateUI(internal val screen: HDActivity) {
                     p["input"] == "multi" -> InputType.TYPE_TEXT_FLAG_MULTI_LINE
                     else -> 0
                 }
+                if ("pass" in p && "reveal" in p) enablePasswordReveal()
                 if ("pass" !in p) when (p["input"]) {
                     "number" -> inputType = InputType.TYPE_CLASS_NUMBER
                     "decimal" -> inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
@@ -588,7 +592,7 @@ internal class CreateUI(internal val screen: HDActivity) {
     }
 
     private fun tabs(tag: String, p: Map<String, String>, children: JSONArray?): Tabs {
-        val result = Tabs(screen).apply { canChange = ::commitGet }
+        val result = Tabs(screen, p["h"] == "-1").apply { canChange = ::commitGet }
         val pages = children?.let(::arrays).orEmpty()
         val titles = options(p)
         pages.forEachIndexed { index, page ->
@@ -636,6 +640,47 @@ internal class CreateUI(internal val screen: HDActivity) {
 
     private fun changed(view: View, tag: String) {
         if (view !in muted) Harbour.call("EVENT_CHANGE", "$tag:" + value(view))
+    }
+
+    private fun EditText.enablePasswordReveal() {
+        val field = this
+        val iconSize = size(24)
+        var visible = false
+        fun updateIcon() {
+            val icon = screen.getDrawable(if (visible) R.drawable.hd_password_visible else R.drawable.hd_password_hidden)!!
+            icon.setTint(0xffa9b8c8.toInt())
+            icon.setBounds(0, 0, iconSize, iconSize)
+            field.setCompoundDrawables(null, null, icon, null)
+            field.compoundDrawablePadding = size(8)
+        }
+        fun toggle() {
+            val start = field.selectionStart
+            val end = field.selectionEnd
+            visible = !visible
+            field.transformationMethod = if (visible) null else PasswordTransformationMethod.getInstance()
+            if (start >= 0 && end >= 0) field.setSelection(start.coerceAtMost(field.length()), end.coerceAtMost(field.length()))
+            updateIcon()
+            field.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+        }
+        updateIcon()
+        setOnTouchListener { _, event ->
+            val onIcon = event.x >= field.width - field.paddingRight - iconSize - size(8)
+            if (onIcon) {
+                if (event.action == MotionEvent.ACTION_UP) toggle()
+                true
+            } else false
+        }
+        accessibilityDelegate = object : View.AccessibilityDelegate() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.addAction(AccessibilityNodeInfo.AccessibilityAction(
+                    R.id.hd_toggle_password, if (visible) "Ocultar senha" else "Mostrar senha"))
+            }
+            override fun performAccessibilityAction(host: View, action: Int, args: android.os.Bundle?): Boolean {
+                if (action == R.id.hd_toggle_password) { toggle(); return true }
+                return super.performAccessibilityAction(host, action, args)
+            }
+        }
     }
 
     internal fun decorate(view: View, p: Map<String, String>) {

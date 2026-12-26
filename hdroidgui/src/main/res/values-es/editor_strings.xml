@@ -1,0 +1,5 @@
+<resources>
+    <string name="hd_calendar">Calendario</string>
+    <string name="hd_invalid_value">Valor inválido</string>
+    <string name="hd_save">Guardar</string>
+</resources>

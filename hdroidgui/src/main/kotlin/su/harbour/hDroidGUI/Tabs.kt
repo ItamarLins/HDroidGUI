@@ -8,7 +8,7 @@ import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 
-internal class Tabs(context: Context) : LinearLayout(context) {
+internal class Tabs(context: Context, fill: Boolean = false) : LinearLayout(context) {
     private val bar = RadioGroup(context).apply { orientation = HORIZONTAL }
     private val pages = FrameLayout(context)
     var selected = 0
@@ -22,7 +22,8 @@ internal class Tabs(context: Context) : LinearLayout(context) {
             isHorizontalScrollBarEnabled = false
             addView(bar)
         })
-        addView(pages, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        addView(pages, if (fill) LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
+            else LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         bar.setOnCheckedChangeListener { _, id ->
             val position = bar.indexOfChild(bar.findViewById<RadioButton>(id)) + 1
             if (position in 1..pages.childCount && position != selected) {

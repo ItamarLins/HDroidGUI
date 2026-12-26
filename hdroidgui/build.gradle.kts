@@ -17,6 +17,7 @@ val letoSource = providers.environmentVariable("LETO_SOURCE").orElse("")
 val buildHarbour by tasks.registering(BuildHarbour::class) {
     val script = rootProject.file("scripts/build-harbour.sh")
     inputs.file(script)
+    inputs.file(rootProject.file("scripts/build-openssl-android.sh"))
     inputs.dir(rootProject.file("scripts/harbour-extras"))
     inputs.dir(rootProject.file("src/prg"))
     inputs.dir(rootProject.file("src/include"))

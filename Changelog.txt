@@ -1,3 +1,11 @@
+2026-12-26 18:46 UTC-0300  Itamar Lins
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/Tabs.kt
+    Use native Android TabHost and TabWidget with a selected-tab indicator.
+    Avoid theme-dependent layout resources and preserve tab change validation.
+  * src/prg/hd-leto-exports.prg
+    Register LetoDBf server time and transaction functions for dynamic
+    Harbour modules on Android.
+
 2026-12-26 09:44 UTC-0300  Itamar Lins
   * src/prg/hdbrowse.prg, src/prg/hdmain.prg, src/include/hdroidgui.ch
     Unify array and database browses through HBrowse with editing, column

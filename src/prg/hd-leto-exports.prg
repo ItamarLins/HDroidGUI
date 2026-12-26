@@ -1,0 +1,8 @@
+/* Register optional LetoDBf functions for dynamically loaded Harbour modules. */
+#ifdef HDROID_LETO
+REQUEST LETO_MGGETTIME, LETO_BEGINTRANSACTION, LETO_INTRANSACTION
+REQUEST LETO_COMMITTRANSACTION, LETO_ROLLBACK
+#endif
+
+PROCEDURE hd_LetoExports()
+RETURN

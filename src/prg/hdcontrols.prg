@@ -7,11 +7,13 @@ CLASS HDControl INHERIT HDWidget
    DATA xValue
    DATA nMaximum, nMinimum
    DATA bChange
+   DATA lDraggable
+   DATA bReorder
    DATA aItems
    DATA lHorizontal
    DATA oPreviousParent
 
-   METHOD New( cKind, cName, cText, aOptions, xValue, bChange, nMaximum, lHorizontal )
+   METHOD New( cKind, cName, cText, aOptions, xValue, bChange, nMaximum, lHorizontal, lDraggable, bReorder )
    METHOD Begin()
    METHOD End()
    METHOD FindByName( cName )
@@ -21,13 +23,15 @@ CLASS HDControl INHERIT HDWidget
 
 ENDCLASS
 
-METHOD New( cKind, cName, cText, aOptions, xValue, bChange, nMaximum, lHorizontal ) CLASS HDControl
+METHOD New( cKind, cName, cText, aOptions, xValue, bChange, nMaximum, lHorizontal, lDraggable, bReorder ) CLASS HDControl
 
    ::Super:New( cName, cText )
    ::cKind := cKind
    ::aOptions := aOptions
    ::xValue := xValue
    ::bChange := bChange
+   ::lDraggable := hb_defaultValue( lDraggable, .F. )
+   ::bReorder := bReorder
    ::nMaximum := nMaximum
    ::lHorizontal := hb_defaultValue( lHorizontal, .F. )
    ::aItems := {}
@@ -96,6 +100,12 @@ METHOD ToArray( arr ) CLASS HDControl
    IF HB_ISBLOCK( ::bChange )
       AAdd( arr, "chg:1" )
    ENDIF
+   IF ::lDraggable
+      AAdd( arr, "drag:1" )
+   ENDIF
+   IF HB_ISBLOCK( ::bReorder )
+      AAdd( arr, "reorder:1" )
+   ENDIF
    IF ::nMinimum != NIL
       AAdd( arr, "min:" + hd_ControlValue( ::nMinimum ) )
    ENDIF
@@ -131,6 +141,19 @@ FUNCTION event_Change( cCommand )
       ENDIF
    ENDIF
 
+   RETURN ""
+
+FUNCTION event_Reorder( cCommand )
+   LOCAL oWindow := hd_getCurrWindow(), oItem
+   LOCAL cName := hb_TokenGet( cCommand, 1, ":" )
+   IF oWindow != NIL
+      oItem := oWindow:FindByName( cName )
+      IF oItem != NIL .AND. __objHasMsg( oItem, "BREORDER" ) .AND. HB_ISBLOCK( oItem:bReorder )
+         oItem:xValue := oItem:GetValue()
+         Eval( oItem:bReorder, oItem, Val( hb_TokenGet( cCommand, 2, ":" ) ), ;
+            Val( hb_TokenGet( cCommand, 3, ":" ) ) )
+      ENDIF
+   ENDIF
    RETURN ""
 
 STATIC FUNCTION hd_ControlValue( xValue )

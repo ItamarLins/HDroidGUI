@@ -592,7 +592,7 @@ internal class CreateUI(internal val screen: HDActivity) {
     }
 
     private fun tabs(tag: String, p: Map<String, String>, children: JSONArray?): Tabs {
-        val result = Tabs(screen, p["h"] == "-1").apply { canChange = ::commitGet }
+        val result = Tabs(screen, p["h"] == "-1", "drag" in p).apply { canChange = ::commitGet }
         val pages = children?.let(::arrays).orEmpty()
         val titles = options(p)
         pages.forEachIndexed { index, page ->
@@ -601,6 +601,9 @@ internal class CreateUI(internal val screen: HDActivity) {
         }
         result.select(p["v"]?.toIntOrNull() ?: 1)
         if ("chg" in p) result.onChange = { changed(result, tag) }
+        if ("reorder" in p) result.onReorder = { from, to ->
+            if (result !in muted) Harbour.call("EVENT_REORDER", "$tag:$from:$to")
+        }
         return result
     }
 

@@ -150,8 +150,8 @@
 
 #xcommand END GROUPBOX <o> => <o>:oDefaultParent := <o>:oParent
 
-#xcommand BEGIN TABS <o> ITEMS <a> [ VALUE <v> ] [ ON CHANGE <b> ] ;
-   => <o> := HDControl():New( "tab", <(o)>, NIL, <a>, <v>, <b> ):Begin()
+#xcommand BEGIN TABS <o> ITEMS <a> [ VALUE <v> ] [ <drag: DRAGGABLE> ] [ ON CHANGE <b> ] [ ON REORDER <r> ] ;
+   => <o> := HDControl():New( "tab", <(o)>, NIL, <a>, <v>, <b>, NIL, .F., <.drag.>, <r> ):Begin()
 
 #xcommand END TABS <o> => <o>:End()
 

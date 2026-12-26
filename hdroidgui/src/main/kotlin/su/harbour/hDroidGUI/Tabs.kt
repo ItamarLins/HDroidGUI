@@ -1,6 +1,7 @@
 package su.harbour.hDroidGUI
 
 import android.content.Context
+import android.view.DragEvent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -17,23 +18,24 @@ import android.widget.TabHost
 import android.widget.TabWidget
 
 /** Native Android tabs with the 1-based selection used by HDroidGUI. */
-internal class Tabs(context: Context, fill: Boolean = false) : LinearLayout(context) {
+internal class Tabs(context: Context, fill: Boolean = false, private val draggable: Boolean = false) : LinearLayout(context) {
+    private class Page(val label: String, val view: View)
     private val host = TabHost(context)
-    private var count = 0
+    private val pages = mutableListOf<Page>()
+    private val strip = HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false }
     private var changing = false
     var selected = 0
         private set
     var onChange: (() -> Unit)? = null
     var canChange: (() -> Boolean)? = null
+    var onReorder: ((Int, Int) -> Unit)? = null
 
     init {
         orientation = VERTICAL
         val content = LinearLayout(context).apply { orientation = VERTICAL }
         val tabs = TabWidget(context).apply { id = android.R.id.tabs }
-        content.addView(HorizontalScrollView(context).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(tabs)
-        }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        strip.addView(tabs)
+        content.addView(strip, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         content.addView(FrameLayout(context).apply { id = android.R.id.tabcontent },
             LayoutParams(LayoutParams.MATCH_PARENT,
                 if (fill) 0 else LayoutParams.WRAP_CONTENT, if (fill) 1f else 0f))
@@ -49,14 +51,64 @@ internal class Tabs(context: Context, fill: Boolean = false) : LinearLayout(cont
     }
 
     fun add(label: String, page: View) {
-        val tag = (++count).toString()
+        val item = Page(label, page)
+        pages.add(item)
+        changing = true
+        try { addTab(item) } finally { changing = false }
+    }
+
+    private fun addTab(page: Page) {
+        val tab = indicator(page.label)
+        if (draggable) {
+            tab.setOnLongClickListener {
+                if (pages.size < 2) false
+                else it.startDragAndDrop(null, View.DragShadowBuilder(it), page, 0)
+            }
+            tab.setOnDragListener { view, event ->
+                val source = event.localState as? Page ?: return@setOnDragListener false
+                if (source !in pages) return@setOnDragListener false
+                when (event.action) {
+                    DragEvent.ACTION_DRAG_LOCATION -> {
+                        val tabPosition = IntArray(2)
+                        val stripPosition = IntArray(2)
+                        view.getLocationOnScreen(tabPosition)
+                        strip.getLocationOnScreen(stripPosition)
+                        val x = tabPosition[0] + event.x - stripPosition[0]
+                        val edge = 36 * resources.displayMetrics.density
+                        val step = (24 * resources.displayMetrics.density).toInt()
+                        if (x < edge) strip.scrollBy(-step, 0)
+                        else if (x > strip.width - edge) strip.scrollBy(step, 0)
+                        true
+                    }
+                    DragEvent.ACTION_DROP -> {
+                        movePage(source, page)
+                        true
+                    }
+                    else -> true
+                }
+            }
+        }
+        host.addTab(host.newTabSpec(pages.indexOf(page).toString()).setIndicator(tab)
+            .setContent(TabHost.TabContentFactory { page.view }))
+    }
+
+    private fun movePage(source: Page, target: Page) {
+        val from = pages.indexOf(source)
+        val to = pages.indexOf(target)
+        if (from < 0 || to < 0 || from == to || canChange?.invoke() == false) return
+        val previous = selected
+        val newSelection = TabOrder.move(pages, from, to, selected)
         changing = true
         try {
-            host.addTab(host.newTabSpec(tag).setIndicator(indicator(label))
-                .setContent(TabHost.TabContentFactory { page }))
+            host.clearAllTabs()
+            pages.forEach(::addTab)
+            selected = newSelection
+            host.currentTab = selected - 1
         } finally {
             changing = false
         }
+        onReorder?.invoke(from + 1, to + 1)
+        if (selected != previous) onChange?.invoke()
     }
 
     private fun indicator(label: String): View {
@@ -87,8 +139,8 @@ internal class Tabs(context: Context, fill: Boolean = false) : LinearLayout(cont
     }
 
     fun select(position: Int) {
-        if (count == 0) return
-        val target = if (position in 1..count) position else 1
+        if (pages.isEmpty()) return
+        val target = if (position in 1..pages.size) position else 1
         if (target == selected) return
         if (selected > 0 && canChange?.invoke() == false) return
         changing = true

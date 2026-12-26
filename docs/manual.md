@@ -265,3 +265,28 @@ Não use um alias de produção nos testes de escrita.
 - **Aplicativo não inicia** — consulte `adb logcat -s AndroidRuntime Harbour`.
 
 O build de produção exige assinatura própria. O APK debug serve para testes.
+
+## Abas reordenáveis
+
+Use `DRAGGABLE` para permitir pressionar e arrastar as abas. Sem essa
+opção, a ordem permanece fixa. A página selecionada acompanha seu conteúdo.
+
+```harbour
+BEGIN TABS oTabs ITEMS { "Estoque", "Clientes", "Histórico" } VALUE 1 DRAGGABLE ;
+   ON REORDER {|o, nFrom, nTo| SalvarOrdem(nFrom, nTo) }
+   BEGIN LAYOUT oStock
+      TEXTVIEW oTitle TEXT "Estoque"
+   END LAYOUT oStock
+   BEGIN LAYOUT oClients
+      TEXTVIEW oClientTitle TEXT "Clientes"
+   END LAYOUT oClients
+   BEGIN LAYOUT oHistory
+      TEXTVIEW oHistoryTitle TEXT "Histórico"
+   END LAYOUT oHistory
+END TABS oTabs
+```
+
+`ON REORDER` recebe as posições anterior e nova, começando em 1.
+`ON CHANGE` continua recebendo a posição da página selecionada e é
+executado quando essa posição muda. O aplicativo pode usar o evento de
+reordenação para persistir a ordem.

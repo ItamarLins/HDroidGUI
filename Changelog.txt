@@ -1,3 +1,16 @@
+2026-12-26 19:09 UTC-0300  Itamar Lins
+  * src/include/hdcontrols.ch, src/prg/hdcontrols.prg
+    Add optional DRAGGABLE tabs and an ON REORDER callback with 1-based
+    source and destination positions. Tabs remain fixed by default.
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/Tabs.kt,
+    TabOrder.kt, CreateUI.kt
+    Support long-press dragging and preserve the selected page when tabs move.
+    Keep ON CHANGE and selection validation consistent after reordering.
+  * demo/src/main/harbour/main.prg, docs/manual.md,
+    hdroidgui/src/test/kotlin/su/harbour/hDroidGUI/TabOrderCheck.kt
+    Demonstrate and document tab reordering. Check selection and order on
+    the JVM and build the demo and release library.
+
 2026-12-26 18:46 UTC-0300  Itamar Lins
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/Tabs.kt
     Use native Android TabHost and TabWidget with a selected-tab indicator.

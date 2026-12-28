@@ -229,6 +229,9 @@ class Harbour(context: Context) {
                             if (parts.size == 2) it.disable(parts[0].toIntOrNull() ?: 0, parts[1] == "1")
                         }
                         "tabdelete" -> (view as? Tabs)?.delete(value.toIntOrNull() ?: 0)
+                        "setchart" -> (view as? ChartView)?.let {
+                            runCatching { it.update(org.json.JSONObject(value)) }
+                        }
                         "setnodes" -> (view as? TreeList)?.let {
                             runCatching { it.setNodes(org.json.JSONArray(value)) }
                         }

@@ -1,6 +1,19 @@
 #ifndef __HD_CONTROLS_CH
 #define __HD_CONTROLS_CH
 
+#ifndef CHART_BAR
+#define CHART_BAR  1
+#define CHART_LINE 2
+#define CHART_PIE  3
+#endif
+
+#xcommand CHART <o> TYPE <nType> DATA <aData> [ TITLE <cTitle> ] [ SIZE <w>,<h> ] ;
+   [ COLORS <aColors> ] => <o> := HChart():New( <(o)>, <nType>, <aData>, <cTitle>, <w>, <h>, <aColors> )
+
+#xcommand SPLITTER <o> [ SIZE <w>,<h> ] [ <horizontal: HORIZONTAL> ] [ MIN <nMin> ] [ ON END <b> ] ;
+   => <o> := HSplitter():New( <(o)>, <w>, <h>, !<.horizontal.>, <nMin>, <b> )
+
+
 #xcommand CHECKLIST <o> ITEMS <a> [ SIZE <w>,<h> ] [ ON CHANGE <b> ] ;
    => <o> := HCheckList():New( <(o)>, <a>, <w>, <h>, <b> )
 

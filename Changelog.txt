@@ -1,3 +1,11 @@
+2026-12-28 18:13 UTC-0300  Itamar Lins
+  * src/prg/hdchart.prg, src/include/hdcontrols.ch, ChartView.kt
+    Add HChart with native Canvas bar, line and pie charts, data and color
+    updates, titles and optional grid and value labels.
+  * SplitterView.kt, CreateUI.kt, Harbour.kt
+    Add HSplitter for resizing adjacent children in horizontal or vertical
+    LinearLayouts. Notify Harbour when dragging ends.
+
 2026-12-28 18:09 UTC-0300  Itamar Lins
   * src/prg/hdtabs.prg, hdget.prg, hdcontrols.prg, src/include/hdcontrols.ch
     Add HTab and HTabPage methods for selection, moving, disabling and

@@ -275,6 +275,12 @@ internal class CreateUI(internal val screen: HDActivity) {
                 if (kind == "lst") select(p["v"].orEmpty())
                 if ("chg" in p) setOnItemClickListener { _, _, _, _ -> changed(this, tag) }
             }
+            "cht" -> ChartView(screen).apply {
+                update(runCatching { org.json.JSONObject(p["chart"].orEmpty()) }.getOrDefault(org.json.JSONObject()))
+            }
+            "spt" -> SplitterView(screen, p["vertical"] != "0", size(p["min"]?.toIntOrNull() ?: 48)) {
+                Harbour.call("EVENT_SPLIT", tag)
+            }
             "tre" -> treeView(tag, p)
             "brw" -> browse(tag, p)
             else -> return null

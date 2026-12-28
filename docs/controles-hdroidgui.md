@@ -562,3 +562,36 @@ HTree mantém AddNode() e SelectNode() e oferece GetSelected(), Select(),
 Expand(), Clean() e Refresh(). Os nós oferecem AddNode(), Delete(),
 GetText(), SetText(), getNodeIndex(), PrevNode() e NextNode().
 A navegação percorre os nós visíveis na ordem da árvore.
+
+
+## HChart e HSplitter
+
+HChart desenha gráficos nativos de barras, linhas e pizza. Cada linha
+dos dados contém um rótulo e um ou mais valores. Linhas adicionais de
+valores representam séries no gráfico de linhas. As cores são números
+RGB no formato 0xRRGGBB.
+
+```harbour
+CHART oChart TYPE CHART_LINE DATA { { "Jan", 10, 12 }, { "Fev", 15, 9 } } ;
+   TITLE "Vendas" SIZE -1, 220
+oChart:SetData( { { "Mar", 18, 11 }, { "Abr", 20, 14 } } )
+```
+
+HChart oferece SetData(), SetColors(), SetType(), SetTitle() e Refresh().
+
+HSplitter deve ficar entre dois filhos de um layout linear. Em um layout
+horizontal, o divisor vertical redimensiona a largura dos vizinhos.
+Para um layout vertical, use HORIZONTAL. Defina os tamanhos iniciais
+dos painéis para que possam compartilhar o espaço disponível.
+
+```harbour
+BEGIN LAYOUT oRow HORIZONTAL SIZE -1, -1
+   BEGIN LAYOUT oLeft SIZE 0, -1
+      TEXTVIEW oLabel TEXT "Esquerda"
+   END LAYOUT oLeft
+   SPLITTER oSplit SIZE 8, -1 MIN 48
+   BEGIN LAYOUT oRight SIZE 0, -1
+      TEXTVIEW oLabel2 TEXT "Direita"
+   END LAYOUT oRight
+END LAYOUT oRow
+```

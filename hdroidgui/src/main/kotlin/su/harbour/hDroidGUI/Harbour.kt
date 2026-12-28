@@ -219,6 +219,24 @@ class Harbour(context: Context) {
                         "setdrawer" -> (view as? CreateUI.DrawerHost)?.setOpen(value == "1")
                         "setauto" -> (view as? CreateUI.SidePanel)?.setAutoCollapse(value == "1")
                         "setcollapse" -> (view as? CreateUI.SidePanel)?.applyCollapsed(value == "1")
+                        "tabdrag" -> (view as? Tabs)?.setDraggable(value == "1")
+                        "tabmove" -> (view as? Tabs)?.let {
+                            val parts = value.split(',')
+                            if (parts.size == 2) it.move(parts[0].toIntOrNull() ?: 0, parts[1].toIntOrNull() ?: 0)
+                        }
+                        "tabdisable" -> (view as? Tabs)?.let {
+                            val parts = value.split(',')
+                            if (parts.size == 2) it.disable(parts[0].toIntOrNull() ?: 0, parts[1] == "1")
+                        }
+                        "tabdelete" -> (view as? Tabs)?.delete(value.toIntOrNull() ?: 0)
+                        "setnodes" -> (view as? TreeList)?.let {
+                            runCatching { it.setNodes(org.json.JSONArray(value)) }
+                        }
+                        "setentries" -> (view as? SelectionList)?.let {
+                            screen.renderer.withoutEvents(it) {
+                                runCatching { it.setEntries(org.json.JSONArray(value)) }
+                            }
+                        }
                         "setena" -> view.isEnabled = value == "1"
                         "settxt" -> (view as? TextView)?.text = screen.renderer.text(value)
                         "setimg" -> (view as? ImageView)?.let { screen.renderer.image(it, value) }

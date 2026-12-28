@@ -270,6 +270,11 @@ internal class CreateUI(internal val screen: HDActivity) {
                 if (Uri.parse(label).scheme in setOf("https", "http")) loadUrl(label)
             }
             "img" -> ImageView(screen).apply { image(this, p["uri"].orEmpty()) }
+            "lst", "ckl" -> SelectionList(screen, kind == "ckl", ::text).apply {
+                setEntries(try { JSONArray(p["entries"] ?: "[]") } catch (_: Exception) { JSONArray() })
+                if (kind == "lst") select(p["v"].orEmpty())
+                if ("chg" in p) setOnItemClickListener { _, _, _, _ -> changed(this, tag) }
+            }
             "tre" -> treeView(tag, p)
             "brw" -> browse(tag, p)
             else -> return null
@@ -467,59 +472,13 @@ internal class CreateUI(internal val screen: HDActivity) {
             (expandedWidth / density).roundToInt()
     }
 
-    private fun treeView(tag: String, p: Map<String, String>): View {
-        val nodes = Harbour.json(p["nodes"].orEmpty()) ?: JSONArray()
-        val expanded = mutableSetOf<Int>()
-        var selected = 0
-        val rows = LinearLayout(screen).apply { orientation = LinearLayout.VERTICAL }
-        val scroll = ScrollView(screen).apply { addView(rows) }
-        fun render() {
-            rows.removeAllViews()
-            fun append(parent: Int, depth: Int) {
-                for (index in 0 until nodes.length()) {
-                    val node = nodes.optJSONArray(index) ?: continue
-                    if (node.optInt(1) != parent) continue
-                    val id = index + 1
-                    val hasChildren = (0 until nodes.length()).any { nodes.optJSONArray(it)?.optInt(1) == id }
-                    val row = LinearLayout(screen).apply {
-                        orientation = LinearLayout.HORIZONTAL
-                        gravity = Gravity.CENTER_VERTICAL
-                        setPadding(size(depth * 20), 0, 0, 0)
-                        if (selected == id) setBackgroundColor(0x553399ff)
-                    }
-                    row.addView(TextView(screen).apply {
-                        text = if (!hasChildren) "" else if (id in expanded) "▾" else "▸"
-                        textSize = 16f
-                        gravity = Gravity.CENTER
-                        if (hasChildren) {
-                            contentDescription = if (id in expanded) "Recolher" else "Expandir"
-                            setOnClickListener {
-                                if (!expanded.add(id)) expanded.remove(id)
-                                render()
-                            }
-                        }
-                    }, LinearLayout.LayoutParams(size(32), size(44)))
-                    row.addView(TextView(screen).apply {
-                        text = text(node.optString(0))
-                        gravity = Gravity.CENTER_VERTICAL
-                        minHeight = size(44)
-                        setOnClickListener {
-                            if (commitGet()) {
-                                selected = id
-                                Harbour.call("EVENT_BTNCLICK", "$tag:$id")
-                                render()
-                            }
-                        }
-                    }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-                    rows.addView(row)
-                    if (id in expanded) append(id, depth + 1)
-                }
-            }
-            append(0, 0)
+    private fun treeView(tag: String, p: Map<String, String>): TreeList =
+        TreeList(screen, ::size, ::text, { id ->
+            if (commitGet()) Harbour.call("EVENT_BTNCLICK", "$tag:$id")
+        }, { id, open -> Harbour.call("EVENT_TREEEXPAND", "$tag:$id:${if (open) 1 else 0}") }).apply {
+            setNodes(Harbour.json(p["nodes"].orEmpty()) ?: JSONArray())
+            select(p["v"]?.toIntOrNull() ?: 0)
         }
-        render()
-        return scroll
-    }
 
     private fun ownerButton(tag: String, label: String, p: Map<String, String>): Button =
         Button(screen).apply {
@@ -601,13 +560,15 @@ internal class CreateUI(internal val screen: HDActivity) {
         }
         result.select(p["v"]?.toIntOrNull() ?: 1)
         if ("chg" in p) result.onChange = { changed(result, tag) }
-        if ("reorder" in p) result.onReorder = { from, to ->
+        result.onReorder = { from, to ->
             if (result !in muted) Harbour.call("EVENT_REORDER", "$tag:$from:$to")
         }
         return result
     }
 
     fun value(view: View): String = when (view) {
+        is TreeList -> view.selected.toString()
+        is SelectionList -> view.selection()
         is CompoundButton -> if (view.isChecked) "1" else "0"
         is RadioGroup -> (view.indexOfChild(view.findViewById<RadioButton>(view.checkedRadioButtonId)) + 1).toString()
         is Spinner -> (view.selectedItemPosition + 1).toString()
@@ -619,6 +580,8 @@ internal class CreateUI(internal val screen: HDActivity) {
     fun setValue(view: View, value: String) {
         val index = value.toIntOrNull()
         when (view) {
+            is TreeList -> view.select(index ?: 0)
+            is SelectionList -> view.select(value)
             is RadioGroup -> {
                 val child = if (index != null && index in 1..view.childCount) view.getChildAt(index - 1) else null
                 if (child == null) view.clearCheck() else view.check(child.id)

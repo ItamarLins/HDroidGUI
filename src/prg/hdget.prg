@@ -436,7 +436,7 @@ FUNCTION HDCompatSelect( kind, block, items, when, valid, change, w, h, color, b
    RETURN HDCompatSize( o, w, h, color, back )
 
 FUNCTION HDCompatTab( items, w, h, color, back, font, change )
-   LOCAL o := HDControl():New( "tab", "", NIL, items, 1, change )
+   LOCAL o := HTab():New( "", items, 1, change )
    RETURN HDCompatSize( o, w, h, color, back, font )
 
 FUNCTION HDCompatPage( oTab, caption )

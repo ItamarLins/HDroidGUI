@@ -526,3 +526,39 @@ END SCROLL oScroll
 apenas na horizontal ou `BOTH` para ambos os eixos. Inclua um layout como
 filho da rolagem. Os controles precisam ocupar espaço além da área visível
 para que a rolagem apareça.
+
+
+## HCheckList e HListBox
+
+Os controles usam índices a partir de 1. A lista de marcação aceita
+`{ descrição, marcado, valor }` por item. A lista simples aceita textos
+ou pares `{ descrição, valor }`. Os valores permanecem no Harbour.
+
+```harbour
+CHECKLIST oChecks ITEMS { { "Loja", .T., 1 }, { "Depósito", .F., 2 } } ;
+   SIZE -1, 200 ON CHANGE {|o, aIndices| /* tratar seleção */ }
+
+LISTBOX oList ITEMS { { "Loja", 1 }, { "Depósito", 2 } } SIZE -1, 200
+
+// Após a interação
+aValores := oChecks:GetCheckedValues()
+nSelecionado := oList:GetValue()
+```
+
+HCheckList oferece SetItems(), AddItem(), DeleteItem(), Clear(),
+GetCount(), IsChecked(), SetChecked(), GetChecked(), GetCheckedItems()
+e GetCheckedValues(). HListBox oferece também AddItems(), SetItem(),
+GetValue() e SetValue().
+
+
+## HTab e HTree
+
+As abas criadas com BEGIN TABS ou com a sintaxe de TAB usam HTab.
+SetTab(), GetActivePage(), MovePage(), DeletePage(), SetTabDisabled()
+e SetDraggable() usam índices a partir de 1. Page(n) devolve um
+HTabPage com Disable(), Enable() e IsDisabled().
+
+HTree mantém AddNode() e SelectNode() e oferece GetSelected(), Select(),
+Expand(), Clean() e Refresh(). Os nós oferecem AddNode(), Delete(),
+GetText(), SetText(), getNodeIndex(), PrevNode() e NextNode().
+A navegação percorre os nós visíveis na ordem da árvore.

@@ -1,3 +1,19 @@
+2026-12-28 18:09 UTC-0300  Itamar Lins
+  * src/prg/hdtabs.prg, hdget.prg, hdcontrols.prg, src/include/hdcontrols.ch
+    Add HTab and HTabPage methods for selection, moving, disabling and
+    deleting pages. Keep Harbour page order synchronized after dragging.
+  * src/prg/hdtree.prg, TreeList.kt, CreateUI.kt, Harbour.kt, Tabs.kt
+    Add tree selection, expansion, node deletion, text updates and visible
+    node navigation. Synchronize expansion with the Android control.
+
+2026-12-28 18:03 UTC-0300  Itamar Lins
+  * src/prg/hdlists.prg, src/include/hdcontrols.ch
+    Add HCheckList and HListBox with item management, selection and
+    Harbour-side application values.
+  * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/SelectionList.kt,
+    CreateUI.kt, Harbour.kt
+    Use Android list controls and synchronize selection with Harbour.
+
 2026-12-26 19:09 UTC-0300  Itamar Lins
   * src/include/hdcontrols.ch, src/prg/hdcontrols.prg
     Add optional DRAGGABLE tabs and an ON REORDER callback with 1-based

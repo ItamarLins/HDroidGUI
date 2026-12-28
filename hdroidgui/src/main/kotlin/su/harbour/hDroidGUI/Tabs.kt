@@ -18,8 +18,8 @@ import android.widget.TabHost
 import android.widget.TabWidget
 
 /** Native Android tabs with the 1-based selection used by HDroidGUI. */
-internal class Tabs(context: Context, fill: Boolean = false, private val draggable: Boolean = false) : LinearLayout(context) {
-    private class Page(val label: String, val view: View)
+internal class Tabs(context: Context, fill: Boolean = false, private var draggable: Boolean = false) : LinearLayout(context) {
+    private class Page(val label: String, val view: View, var disabled: Boolean = false)
     private val host = TabHost(context)
     private val pages = mutableListOf<Page>()
     private val strip = HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false }
@@ -58,7 +58,7 @@ internal class Tabs(context: Context, fill: Boolean = false, private val draggab
     }
 
     private fun addTab(page: Page) {
-        val tab = indicator(page.label)
+        val tab = indicator(page.label).apply { isEnabled = !page.disabled }
         if (draggable) {
             tab.setOnLongClickListener {
                 if (pages.size < 2) false
@@ -92,10 +92,10 @@ internal class Tabs(context: Context, fill: Boolean = false, private val draggab
             .setContent(TabHost.TabContentFactory { page.view }))
     }
 
-    private fun movePage(source: Page, target: Page) {
+    private fun movePage(source: Page, target: Page, notify: Boolean = true) {
         val from = pages.indexOf(source)
         val to = pages.indexOf(target)
-        if (from < 0 || to < 0 || from == to || canChange?.invoke() == false) return
+        if (from < 0 || to < 0 || from == to || (notify && canChange?.invoke() == false)) return
         val previous = selected
         val newSelection = TabOrder.move(pages, from, to, selected)
         changing = true
@@ -107,8 +107,55 @@ internal class Tabs(context: Context, fill: Boolean = false, private val draggab
         } finally {
             changing = false
         }
-        onReorder?.invoke(from + 1, to + 1)
-        if (selected != previous) onChange?.invoke()
+        if (notify) onReorder?.invoke(from + 1, to + 1)
+        if (notify && selected != previous) onChange?.invoke()
+    }
+
+    private fun rebuild() {
+        changing = true
+        try {
+            host.clearAllTabs()
+            pages.forEach(::addTab)
+            if (selected in 1..pages.size) host.currentTab = selected - 1
+        } finally { changing = false }
+    }
+
+    fun setDraggable(value: Boolean) {
+        if (draggable != value) {
+            draggable = value
+            rebuild()
+        }
+    }
+
+    fun move(from: Int, to: Int) {
+        if (from in 1..pages.size && to in 1..pages.size)
+            movePage(pages[from - 1], pages[to - 1], false)
+    }
+
+    fun disable(position: Int, disabled: Boolean) {
+        if (position !in 1..pages.size) return
+        pages[position - 1].disabled = disabled
+        if (disabled && selected == position) {
+            val next = pages.indexOfFirst { !it.disabled } + 1
+            if (next > 0) selected = next
+        }
+        rebuild()
+    }
+
+    fun delete(position: Int) {
+        if (position !in 1..pages.size) return
+        pages.removeAt(position - 1)
+        selected = when {
+            pages.isEmpty() -> 0
+            selected > position -> selected - 1
+            selected == position -> position.coerceAtMost(pages.size)
+            else -> selected
+        }
+        if (selected > 0 && pages[selected - 1].disabled) {
+            val next = pages.indexOfFirst { !it.disabled } + 1
+            if (next > 0) selected = next
+        }
+        rebuild()
     }
 
     private fun indicator(label: String): View {
@@ -141,7 +188,7 @@ internal class Tabs(context: Context, fill: Boolean = false, private val draggab
     fun select(position: Int) {
         if (pages.isEmpty()) return
         val target = if (position in 1..pages.size) position else 1
-        if (target == selected) return
+        if (target == selected || pages[target - 1].disabled) return
         if (selected > 0 && canChange?.invoke() == false) return
         changing = true
         try {
@@ -155,7 +202,7 @@ internal class Tabs(context: Context, fill: Boolean = false, private val draggab
     }
 
     private fun changeTo(target: Int) {
-        if (target == selected) return
+        if (target == selected || pages[target - 1].disabled) return
         if (canChange?.invoke() == false) {
             changing = true
             try { host.currentTab = selected - 1 } finally { changing = false }

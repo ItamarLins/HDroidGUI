@@ -1,0 +1,137 @@
+#include "hbclass.ch"
+
+CLASS HTab INHERIT HDControl
+   DATA aPages INIT {}
+   METHOD New( cName, aTabs, xValue, bChange, lDraggable, bReorder )
+   METHOD SetDraggable( lEnable, bReorder )
+   METHOD MovePage( nFrom, nTo, lNative )
+   METHOD SetTab( nPage )
+   METHOD GetActivePage( nFirst, nEnd )
+   METHOD Page( nPage )
+   METHOD DeletePage( nPage )
+   METHOD SetTabDisabled( nPage, lDisable )
+ENDCLASS
+
+METHOD New( cName, aTabs, xValue, bChange, lDraggable, bReorder ) CLASS HTab
+   ::Super:New( "tab", cName, NIL, hb_defaultValue( aTabs, {} ), ;
+      hb_defaultValue( xValue, 1 ), bChange, NIL, .F., lDraggable, bReorder )
+   ::aPages := {}
+   RETURN Self
+
+METHOD Page( nPage ) CLASS HTab
+   IF nPage < 1 .OR. nPage > Len( ::aOptions )
+      RETURN NIL
+   ENDIF
+   DO WHILE Len( ::aPages ) < Len( ::aOptions )
+      AAdd( ::aPages, HTabPage():New( Self, Len( ::aPages ) + 1 ) )
+   ENDDO
+   RETURN ::aPages[ nPage ]
+
+METHOD SetDraggable( lEnable, bReorder ) CLASS HTab
+   ::lDraggable := hb_defaultValue( lEnable, .T. )
+   IF bReorder != NIL
+      ::bReorder := bReorder
+   ENDIF
+   hd_calljava_s_v( "tabdrag:" + ::objName + ":" + Iif( ::lDraggable, "1", "0" ) )
+   RETURN Self
+
+STATIC PROCEDURE MoveEntry( aList, nFrom, nTo )
+   LOCAL xValue := aList[ nFrom ], nIndex
+   IF nFrom < nTo
+      FOR nIndex := nFrom TO nTo - 1
+         aList[ nIndex ] := aList[ nIndex + 1 ]
+      NEXT
+   ELSE
+      FOR nIndex := nFrom TO nTo + 1 STEP -1
+         aList[ nIndex ] := aList[ nIndex - 1 ]
+      NEXT
+   ENDIF
+   aList[ nTo ] := xValue
+   RETURN
+
+METHOD MovePage( nFrom, nTo, lNative ) CLASS HTab
+   LOCAL nIndex
+   IF !HB_ISNUMERIC( nFrom ) .OR. !HB_ISNUMERIC( nTo )
+      RETURN .F.
+   ENDIF
+   IF nFrom < 1 .OR. nTo < 1 .OR. nFrom > Len( ::aOptions ) .OR. ;
+      nTo > Len( ::aOptions ) .OR. nFrom == nTo
+      RETURN .F.
+   ENDIF
+   ::Page( nFrom )
+   MoveEntry( ::aOptions, nFrom, nTo )
+   MoveEntry( ::aPages, nFrom, nTo )
+   IF Len( ::aItems ) == Len( ::aOptions )
+      MoveEntry( ::aItems, nFrom, nTo )
+   ENDIF
+   FOR nIndex := 1 TO Len( ::aPages )
+      ::aPages[ nIndex ]:nTab := nIndex
+   NEXT
+   IF !hb_defaultValue( lNative, .F. )
+      hd_calljava_s_v( "tabmove:" + ::objName + ":" + hb_ntos( nFrom ) + "," + hb_ntos( nTo ) )
+   ENDIF
+   RETURN .T.
+
+METHOD SetTab( nPage ) CLASS HTab
+   IF nPage >= 1 .AND. nPage <= Len( ::aOptions ) .AND. !::Page( nPage ):IsDisabled()
+      ::SetValue( nPage )
+   ENDIF
+   RETURN Self
+
+METHOD GetActivePage( nFirst, nEnd ) CLASS HTab
+   nFirst := 1
+   nEnd := Len( ::aItems )
+   RETURN ::GetValue()
+
+METHOD DeletePage( nPage ) CLASS HTab
+   LOCAL nIndex
+   IF nPage >= 1 .AND. nPage <= Len( ::aOptions )
+      ::Page( nPage )
+      ADel( ::aOptions, nPage )
+      ASize( ::aOptions, Len( ::aOptions ) - 1 )
+      ADel( ::aPages, nPage )
+      ASize( ::aPages, Len( ::aPages ) - 1 )
+      IF Len( ::aItems ) > Len( ::aOptions )
+         ADel( ::aItems, nPage )
+         ASize( ::aItems, Len( ::aItems ) - 1 )
+      ENDIF
+      FOR nIndex := 1 TO Len( ::aPages )
+         ::aPages[ nIndex ]:nTab := nIndex
+      NEXT
+      hd_calljava_s_v( "tabdelete:" + ::objName + ":" + hb_ntos( nPage ) )
+   ENDIF
+   RETURN Self
+
+METHOD SetTabDisabled( nPage, lDisable ) CLASS HTab
+   LOCAL oPage := ::Page( nPage )
+   IF oPage != NIL
+      oPage:lDisabled := hb_defaultValue( lDisable, .T. )
+      hd_calljava_s_v( "tabdisable:" + ::objName + ":" + hb_ntos( nPage ) + "," + ;
+         Iif( oPage:lDisabled, "1", "0" ) )
+   ENDIF
+   RETURN Self
+
+CLASS HTabPage
+   DATA oTab, nTab
+   DATA lDisabled INIT .F.
+   METHOD New( oTab, nTab )
+   METHOD Disable()
+   METHOD Enable()
+   METHOD IsDisabled()
+ENDCLASS
+
+METHOD New( oTab, nTab ) CLASS HTabPage
+   ::oTab := oTab
+   ::nTab := nTab
+   RETURN Self
+
+METHOD Disable() CLASS HTabPage
+   ::oTab:SetTabDisabled( ::nTab, .T. )
+   RETURN Self
+
+METHOD Enable() CLASS HTabPage
+   ::oTab:SetTabDisabled( ::nTab, .F. )
+   RETURN Self
+
+METHOD IsDisabled() CLASS HTabPage
+   RETURN ::lDisabled

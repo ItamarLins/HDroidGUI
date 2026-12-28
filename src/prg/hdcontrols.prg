@@ -132,6 +132,9 @@ FUNCTION event_Change( cCommand )
 
    IF oWindow != NIL
       oItem := oWindow:FindByName( cName )
+      IF oItem != NIL .AND. __objHasMsg( oItem, "SYNCSELECTION" )
+         oItem:SyncSelection()
+      ENDIF
       IF oItem != NIL .AND. __objHasMsg( oItem, "BCHANGE" ) .AND. HB_ISBLOCK( oItem:bChange )
          xValue := oItem:GetValue()
          IF __objHasMsg( oItem, "XVALUE" )
@@ -148,6 +151,10 @@ FUNCTION event_Reorder( cCommand )
    LOCAL cName := hb_TokenGet( cCommand, 1, ":" )
    IF oWindow != NIL
       oItem := oWindow:FindByName( cName )
+      IF oItem != NIL .AND. __objHasMsg( oItem, "MOVEPAGE" )
+         oItem:MovePage( Val( hb_TokenGet( cCommand, 2, ":" ) ), ;
+            Val( hb_TokenGet( cCommand, 3, ":" ) ), .T. )
+      ENDIF
       IF oItem != NIL .AND. __objHasMsg( oItem, "BREORDER" ) .AND. HB_ISBLOCK( oItem:bReorder )
          oItem:xValue := oItem:GetValue()
          Eval( oItem:bReorder, oItem, Val( hb_TokenGet( cCommand, 2, ":" ) ), ;

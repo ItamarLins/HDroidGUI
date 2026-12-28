@@ -1,6 +1,18 @@
 #ifndef __HD_CONTROLS_CH
 #define __HD_CONTROLS_CH
 
+#xcommand CHECKLIST <o> ITEMS <a> [ SIZE <w>,<h> ] [ ON CHANGE <b> ] ;
+   => <o> := HCheckList():New( <(o)>, <a>, <w>, <h>, <b> )
+
+#xcommand LISTBOX <o> ITEMS <a> [ SIZE <w>,<h> ] [ ON CHANGE <b> ] ;
+   => <o> := HListBox():New( <(o)>, <a>, <w>, <h>, <b> )
+
+#xcommand @ <x>,<y> CHECKLIST [<oList>] ITEMS <a> [ SIZE <w>,<h> ] [ ON CHANGE <b> ] ;
+   => [<oList> :=] HCheckList():New( "", <a>, <w>, <h>, <b> )
+
+#xcommand @ <x>,<y> LISTBOX [<oList>] ITEMS <a> [ SIZE <w>,<h> ] [ ON CHANGE <b> ] ;
+   => [<oList> :=] HListBox():New( "", <a>, <w>, <h>, <b> )
+
 #xcommand COMBOBOX <o> ITEMS <a> [ VALUE <v> ] [ ON CHANGE <b> ] ;
    => <o> := HDControl():New( "cmb", <(o)>, NIL, <a>, <v>, <b> )
 
@@ -151,7 +163,7 @@
 #xcommand END GROUPBOX <o> => <o>:oDefaultParent := <o>:oParent
 
 #xcommand BEGIN TABS <o> ITEMS <a> [ VALUE <v> ] [ <drag: DRAGGABLE> ] [ ON CHANGE <b> ] [ ON REORDER <r> ] ;
-   => <o> := HDControl():New( "tab", <(o)>, NIL, <a>, <v>, <b>, NIL, .F., <.drag.>, <r> ):Begin()
+   => <o> := HTab():New( <(o)>, <a>, <v>, <b>, <.drag.>, <r> ):Begin()
 
 #xcommand END TABS <o> => <o>:End()
 

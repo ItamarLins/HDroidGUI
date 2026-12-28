@@ -18,7 +18,8 @@ import android.widget.TabHost
 import android.widget.TabWidget
 
 /** Native Android tabs with the 1-based selection used by HDroidGUI. */
-internal class Tabs(context: Context, fill: Boolean = false, private var draggable: Boolean = false) : LinearLayout(context) {
+internal class Tabs(context: Context, fill: Boolean = false, private var draggable: Boolean = false,
+    tabsVisible: Boolean = true) : LinearLayout(context) {
     private class Page(val label: String, val view: View, var disabled: Boolean = false)
     private val host = TabHost(context)
     private val pages = mutableListOf<Page>()
@@ -35,6 +36,7 @@ internal class Tabs(context: Context, fill: Boolean = false, private var draggab
         val content = LinearLayout(context).apply { orientation = VERTICAL }
         val tabs = TabWidget(context).apply { id = android.R.id.tabs }
         strip.addView(tabs)
+        strip.visibility = if (tabsVisible) View.VISIBLE else View.GONE
         content.addView(strip, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         content.addView(FrameLayout(context).apply { id = android.R.id.tabcontent },
             LayoutParams(LayoutParams.MATCH_PARENT,
@@ -118,6 +120,10 @@ internal class Tabs(context: Context, fill: Boolean = false, private var draggab
             pages.forEach(::addTab)
             if (selected in 1..pages.size) host.currentTab = selected - 1
         } finally { changing = false }
+    }
+
+    fun setTabsVisible(visible: Boolean) {
+        strip.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
     fun setDraggable(value: Boolean) {

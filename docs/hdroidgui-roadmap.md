@@ -9,7 +9,7 @@ Evaluate existing classes and methods before adding controls.
 | 2 | Tile grid | HGridList using native GridView |
 | 3 | Selection | HComboBox with native Spinner, dropdown or dialog |
 | 4 | Inline text editing | HEditableLabel with bound native text editor |
-| 5 | Page navigation | Existing tabs and layouts |
+| 5 | Page navigation | HTab with optional hidden tab bar and page navigation |
 | 6 | Sidebar navigation | Existing drawer and panel infrastructure |
 | 7 | Animated visibility | Android view transitions |
 | 8 | Level indicator | Native progress indicator |

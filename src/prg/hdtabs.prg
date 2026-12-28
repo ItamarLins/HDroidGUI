@@ -2,7 +2,13 @@
 
 CLASS HTab INHERIT HDControl
    DATA aPages INIT {}
-   METHOD New( cName, aTabs, xValue, bChange, lDraggable, bReorder )
+   DATA lTabsVisible INIT .T.
+   METHOD New( cName, aTabs, xValue, bChange, lDraggable, bReorder, lTabsVisible )
+   METHOD ToArray( arr )
+   METHOD SetTabsVisible( lVisible )
+   METHOD NextPage()
+   METHOD PreviousPage()
+   METHOD StepPage( nStep )
    METHOD SetDraggable( lEnable, bReorder )
    METHOD MovePage( nFrom, nTo, lNative )
    METHOD SetTab( nPage )
@@ -12,11 +18,45 @@ CLASS HTab INHERIT HDControl
    METHOD SetTabDisabled( nPage, lDisable )
 ENDCLASS
 
-METHOD New( cName, aTabs, xValue, bChange, lDraggable, bReorder ) CLASS HTab
+METHOD New( cName, aTabs, xValue, bChange, lDraggable, bReorder, lTabsVisible ) CLASS HTab
    ::Super:New( "tab", cName, NIL, hb_defaultValue( aTabs, {} ), ;
       hb_defaultValue( xValue, 1 ), bChange, NIL, .F., lDraggable, bReorder )
    ::aPages := {}
+   ::lTabsVisible := hb_defaultValue( lTabsVisible, .T. )
    RETURN Self
+
+METHOD ToArray( arr ) CLASS HTab
+   arr := ::Super:ToArray( arr )
+   IF !::lTabsVisible
+      AAdd( arr, "tabhide:1" )
+   ENDIF
+   RETURN arr
+
+METHOD SetTabsVisible( lVisible ) CLASS HTab
+   ::lTabsVisible := hb_defaultValue( lVisible, .T. )
+   hd_calljava_s_v( "tabvisible:" + ::objName + ":" + Iif( ::lTabsVisible, "1", "0" ) )
+   RETURN Self
+
+METHOD StepPage( nStep ) CLASS HTab
+   LOCAL nPage
+   IF nStep != 1 .AND. nStep != -1
+      RETURN Self
+   ENDIF
+   nPage := ::GetValue() + nStep
+   DO WHILE nPage >= 1 .AND. nPage <= Len( ::aOptions )
+      IF !::Page( nPage ):IsDisabled()
+         ::SetTab( nPage )
+         EXIT
+      ENDIF
+      nPage += nStep
+   ENDDO
+   RETURN Self
+
+METHOD NextPage() CLASS HTab
+   RETURN ::StepPage( 1 )
+
+METHOD PreviousPage() CLASS HTab
+   RETURN ::StepPage( -1 )
 
 METHOD Page( nPage ) CLASS HTab
    IF nPage < 1 .OR. nPage > Len( ::aOptions )

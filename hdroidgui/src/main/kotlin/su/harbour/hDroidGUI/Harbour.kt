@@ -220,6 +220,7 @@ class Harbour(context: Context) {
                         "setdrawer" -> (view as? CreateUI.DrawerHost)?.setOpen(value == "1")
                         "setauto" -> (view as? CreateUI.SidePanel)?.setAutoCollapse(value == "1")
                         "setcollapse" -> (view as? CreateUI.SidePanel)?.applyCollapsed(value == "1")
+                        "tabvisible" -> (view as? Tabs)?.setTabsVisible(value == "1")
                         "tabdrag" -> (view as? Tabs)?.setDraggable(value == "1")
                         "tabmove" -> (view as? Tabs)?.let {
                             val parts = value.split(',')

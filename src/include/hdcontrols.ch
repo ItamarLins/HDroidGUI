@@ -184,8 +184,9 @@
 
 #xcommand END GROUPBOX <o> => <o>:oDefaultParent := <o>:oParent
 
-#xcommand BEGIN TABS <o> ITEMS <a> [ VALUE <v> ] [ <drag: DRAGGABLE> ] [ ON CHANGE <b> ] [ ON REORDER <r> ] ;
-   => <o> := HTab():New( <(o)>, <a>, <v>, <b>, <.drag.>, <r> ):Begin()
+#xcommand BEGIN TABS <o> ITEMS <a> [ VALUE <v> ] [ <drag: DRAGGABLE> ] [ <hide: HIDE TABS> ] ;
+   [ ON CHANGE <b> ] [ ON REORDER <r> ] ;
+   => <o> := HTab():New( <(o)>, <a>, <v>, <b>, <.drag.>, <r>, !<.hide.> ):Begin()
 
 #xcommand END TABS <o> => <o>:End()
 

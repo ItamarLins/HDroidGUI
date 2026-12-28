@@ -1,3 +1,10 @@
+2026-12-28 19:44 UTC-0300  Itamar Lins
+  * src/prg/hdtabs.prg, src/include/hdcontrols.ch
+    Add optional hidden tabs, visibility control and next/previous page
+    navigation that skips disabled pages.
+  * Tabs.kt, CreateUI.kt, Harbour.kt, docs/hdroidgui-roadmap.md
+    Support the native tab strip visibility setting.
+
 2026-12-28 19:33 UTC-0300  Itamar Lins
   * src/prg/hdget.prg, src/include/hdcontrols.ch
     Add HEditableLabel with Harbour binding and validation.

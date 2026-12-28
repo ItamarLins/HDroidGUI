@@ -91,7 +91,8 @@ FUNCTION HDroidMain( lFirst )
 
 STATIC PROCEDURE DemoGet()
    LOCAL cNome := "Produto demo", cCodigo := "123456", nPreco := 15.90
-   LOCAL cInline := "Toque para editar", oInline
+   LOCAL cInline := "Toque para editar", oInline, oStack, oStackPrev, oStackNext
+   LOCAL oStackFirst, oStackSecond, oStackThird
    LOCAL lEditar := .F., lAtivo := .F., nStatus := 1, nVisibilidade := 1
    LOCAL oNome, oCodigo, oPreco, oAtivo, oStatus, oVisibilidade
    LOCAL oPermitir, oRefresh, oMostrar, oInfo, oGrupo, oQuantidade
@@ -99,6 +100,19 @@ STATIC PROCEDURE DemoGet()
 
    EDITABLELABEL oInline VAR cInline SIZE -1,48 ;
       VALID {|cValor| !Empty(cValor) }
+   BEGIN TABS oStack ITEMS { "Primeira", "Segunda", "Terceira" } HIDE TABS
+      BEGIN PAGE "Primeira" OF oStack
+         TEXTVIEW oStackFirst TEXT "Página 1"
+      END PAGE OF oStack
+      BEGIN PAGE "Segunda" OF oStack
+         TEXTVIEW oStackSecond TEXT "Página 2"
+      END PAGE OF oStack
+      BEGIN PAGE "Terceira" OF oStack
+         TEXTVIEW oStackThird TEXT "Página 3"
+      END PAGE OF oStack
+   END TABS oStack
+   BUTTON oStackPrev TEXT "Página anterior" ON CLICK {|| oStack:PreviousPage() }
+   BUTTON oStackNext TEXT "Próxima página" ON CLICK {|| oStack:NextPage() }
    GET oNome VAR cNome HINT "Nome" PICTURE "@!" ;
       VALID {|cValor| DemoGetValid( !Empty( cValor ), oInfo, "Informe o nome." ) }
    GET oCodigo VAR cCodigo HINT "Código" PICTURE "@R 999-999" INPUTTYPE "number" ;

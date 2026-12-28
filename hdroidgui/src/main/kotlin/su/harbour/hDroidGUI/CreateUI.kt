@@ -576,7 +576,7 @@ internal class CreateUI(internal val screen: HDActivity) {
     }
 
     private fun tabs(tag: String, p: Map<String, String>, children: JSONArray?): Tabs {
-        val result = Tabs(screen, p["h"] == "-1", "drag" in p).apply { canChange = ::commitGet }
+        val result = Tabs(screen, p["h"] == "-1", "drag" in p, p["tabhide"] != "1").apply { canChange = ::commitGet }
         val pages = children?.let(::arrays).orEmpty()
         val titles = options(p)
         pages.forEachIndexed { index, page ->

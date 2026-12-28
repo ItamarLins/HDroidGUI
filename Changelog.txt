@@ -1,3 +1,10 @@
+2026-12-28 19:48 UTC-0300  Itamar Lins
+  * src/prg/hdwidget.prg, src/prg/hdtabs.prg
+    Add drawer navigation to tab pages. Keep the drawer open when
+    navigation is rejected or the page is disabled.
+  * demo/src/main/harbour/main.prg, docs/hdroidgui-roadmap.md
+    Demonstrate navigation to pages with hidden tabs.
+
 2026-12-28 19:44 UTC-0300  Itamar Lins
   * src/prg/hdtabs.prg, src/include/hdcontrols.ch
     Add optional hidden tabs, visibility control and next/previous page

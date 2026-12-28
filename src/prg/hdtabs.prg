@@ -12,6 +12,7 @@ CLASS HTab INHERIT HDControl
    METHOD SetDraggable( lEnable, bReorder )
    METHOD MovePage( nFrom, nTo, lNative )
    METHOD SetTab( nPage )
+   METHOD GoPage( nPage )
    METHOD GetActivePage( nFirst, nEnd )
    METHOD Page( nPage )
    METHOD DeletePage( nPage )
@@ -117,6 +118,16 @@ METHOD SetTab( nPage ) CLASS HTab
       ::SetValue( nPage )
    ENDIF
    RETURN Self
+
+METHOD GoPage( nPage ) CLASS HTab
+   IF !HB_ISNUMERIC( nPage ) .OR. nPage < 1 .OR. nPage > Len( ::aOptions )
+      RETURN .F.
+   ENDIF
+   IF ::Page( nPage ):IsDisabled()
+      RETURN .F.
+   ENDIF
+   ::SetTab( nPage )
+   RETURN ::GetValue() == nPage
 
 METHOD GetActivePage( nFirst, nEnd ) CLASS HTab
    nFirst := 1

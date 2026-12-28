@@ -234,13 +234,21 @@ STATIC PROCEDURE DemoSidePanel()
    RETURN
 
 STATIC PROCEDURE DemoDrawer()
-   LOCAL oDrawer, oHome, oProducts, oContent, oStatus
+   LOCAL oDrawer, oHome, oProducts, oContent, oPages, oFirst, oSecond, oText
    BEGIN LAYOUT oContent SIZE -1, -1
       BEGIN DRAWER oDrawer WIDTH 248 CAPTION "Navegação"
-         BUTTON oHome TEXT "Painel principal" ON CLICK {|| oDrawer:Close(), oStatus:SetText( "Painel principal" ) }
-         BUTTON oProducts TEXT "Mercadorias" ON CLICK {|| oDrawer:Close(), oStatus:SetText( "Mercadorias" ) }
+         BUTTON oHome TEXT "Painel principal" ON CLICK {|| oDrawer:Navigate( oPages, 1 ) }
+         BUTTON oProducts TEXT "Mercadorias" ON CLICK {|| oDrawer:Navigate( oPages, 2 ) }
       END DRAWER oDrawer
-      TEXTVIEW oStatus TEXT "Toque em ☰ para abrir o menu."
+      BEGIN TABS oPages ITEMS { "Início", "Mercadorias" } HIDE TABS
+         BEGIN PAGE "Início" OF oPages
+            TEXTVIEW oFirst TEXT "Painel principal"
+         END PAGE OF oPages
+         BEGIN PAGE "Mercadorias" OF oPages
+            TEXTVIEW oSecond TEXT "Mercadorias"
+         END PAGE OF oPages
+      END TABS oPages
+      TEXTVIEW oText TEXT "Toque em ☰ para navegar."
    END LAYOUT oContent
    RETURN
 

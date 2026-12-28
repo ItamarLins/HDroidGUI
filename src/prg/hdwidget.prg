@@ -304,6 +304,7 @@ CLASS HDDrawer INHERIT HDLayout
    METHOD Close()
    METHOD Toggle()
    METHOD NativeClosed()
+   METHOD Navigate( oTabs, nPage )
 ENDCLASS
 
 METHOD New( cName, cTitle, nWidth ) CLASS HDDrawer
@@ -336,6 +337,15 @@ METHOD Close() CLASS HDDrawer
 
 METHOD Toggle() CLASS HDDrawer
    RETURN ::SetOpen( !::lOpen )
+
+METHOD Navigate( oTabs, nPage ) CLASS HDDrawer
+   IF HB_ISOBJECT( oTabs ) .AND. __objHasMsg( oTabs, "GOPAGE" )
+      IF oTabs:GoPage( nPage )
+         ::Close()
+         RETURN .T.
+      ENDIF
+   ENDIF
+   RETURN .F.
 
 METHOD NativeClosed() CLASS HDDrawer
    IF ::lOpen

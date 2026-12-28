@@ -10,7 +10,7 @@ Evaluate existing classes and methods before adding controls.
 | 3 | Selection | HComboBox with native Spinner, dropdown or dialog |
 | 4 | Inline text editing | HEditableLabel with bound native text editor |
 | 5 | Page navigation | HTab with optional hidden tab bar and page navigation |
-| 6 | Sidebar navigation | Existing drawer and panel infrastructure |
+| 6 | Sidebar navigation | HDDrawer:Navigate with HTab page selection |
 | 7 | Animated visibility | Android view transitions |
 | 8 | Level indicator | Native progress indicator |
 | 9 | Menu and search | Native menu and search controls |

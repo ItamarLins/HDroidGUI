@@ -26,6 +26,10 @@
 #xcommand @ <x>,<y> LISTBOX [<oList>] ITEMS <a> [ SIZE <w>,<h> ] [ ON CHANGE <b> ] ;
    => [<oList> :=] HListBox():New( "", <a>, <w>, <h>, <b> )
 
+#xcommand GRIDLIST <o> ITEMS <a> [ SIZE <w>,<h> ] [ COLUMNS <nCols> ] ;
+   [ TILE <nTileW>,<nTileH> ] [ ON CHANGE <b> ] ;
+   => <o> := HGridList():New( <(o)>, <a>, <w>, <h>, <b>, <nCols>, <nTileW>, <nTileH> )
+
 #xcommand COMBOBOX <o> ITEMS <a> [ VALUE <v> ] [ ON CHANGE <b> ] ;
    => <o> := HDControl():New( "cmb", <(o)>, NIL, <a>, <v>, <b> )
 

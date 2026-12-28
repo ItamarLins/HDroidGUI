@@ -235,9 +235,13 @@ class Harbour(context: Context) {
                         "setnodes" -> (view as? TreeList)?.let {
                             runCatching { it.setNodes(org.json.JSONArray(value)) }
                         }
-                        "setentries" -> (view as? SelectionList)?.let {
-                            screen.renderer.withoutEvents(it) {
-                                runCatching { it.setEntries(org.json.JSONArray(value)) }
+                        "setentries" -> screen.renderer.withoutEvents(view) {
+                            runCatching {
+                                val entries = org.json.JSONArray(value)
+                                when (view) {
+                                    is SelectionList -> view.setEntries(entries)
+                                    is SelectionGrid -> view.setEntries(entries)
+                                }
                             }
                         }
                         "setena" -> view.isEnabled = value == "1"

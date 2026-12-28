@@ -275,6 +275,12 @@ internal class CreateUI(internal val screen: HDActivity) {
                 if (kind == "lst") select(p["v"].orEmpty())
                 if ("chg" in p) setOnItemClickListener { _, _, _, _ -> changed(this, tag) }
             }
+            "grd" -> SelectionGrid(screen, p["cols"]?.toIntOrNull() ?: 0,
+                p["tilew"]?.toIntOrNull() ?: 120, p["tileh"]?.toIntOrNull() ?: 80, ::text).apply {
+                setEntries(try { JSONArray(p["entries"] ?: "[]") } catch (_: Exception) { JSONArray() })
+                select(p["v"]?.toIntOrNull() ?: 0)
+                if ("chg" in p) setOnItemClickListener { _, _, _, _ -> changed(this, tag) }
+            }
             "cht" -> ChartView(screen).apply {
                 update(runCatching { org.json.JSONObject(p["chart"].orEmpty()) }.getOrDefault(org.json.JSONObject()))
             }
@@ -299,7 +305,7 @@ internal class CreateUI(internal val screen: HDActivity) {
             else widget
         val dimensions = when {
             kind == "tre" && "h" !in p -> p + ("h" to "240")
-            kind == "brw" && "h" !in p -> p + ("h" to "240")
+            (kind == "brw" || kind == "grd") && "h" !in p -> p + ("h" to "240")
             kind == "stp" && "w" !in p -> p + ("w" to "200")
             kind == "own" && "w" !in p -> p + ("w" to "-2")
             else -> p
@@ -575,6 +581,7 @@ internal class CreateUI(internal val screen: HDActivity) {
     fun value(view: View): String = when (view) {
         is TreeList -> view.selected.toString()
         is SelectionList -> view.selection()
+        is SelectionGrid -> view.selection()
         is CompoundButton -> if (view.isChecked) "1" else "0"
         is RadioGroup -> (view.indexOfChild(view.findViewById<RadioButton>(view.checkedRadioButtonId)) + 1).toString()
         is Spinner -> (view.selectedItemPosition + 1).toString()
@@ -588,6 +595,7 @@ internal class CreateUI(internal val screen: HDActivity) {
         when (view) {
             is TreeList -> view.select(index ?: 0)
             is SelectionList -> view.select(value)
+            is SelectionGrid -> view.select(index ?: 0)
             is RadioGroup -> {
                 val child = if (index != null && index in 1..view.childCount) view.getChildAt(index - 1) else null
                 if (child == null) view.clearCheck() else view.check(child.id)

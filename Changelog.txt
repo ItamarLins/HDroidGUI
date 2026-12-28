@@ -1,3 +1,10 @@
+2026-12-28 19:29 UTC-0300  Itamar Lins
+  * src/prg/hdlists.prg, src/include/hdcontrols.ch, SelectionGrid.kt
+    Add HGridList and GRIDLIST with native Android GridView, recyclable
+    cells, configurable columns and tile dimensions.
+  * CreateUI.kt, Harbour.kt, docs/hdroidgui-roadmap.md
+    Connect selection, change events and item updates to Harbour.
+
 2026-12-28 18:13 UTC-0300  Itamar Lins
   * src/prg/hdchart.prg, src/include/hdcontrols.ch, ChartView.kt
     Add HChart with native Canvas bar, line and pie charts, data and color

@@ -195,3 +195,27 @@ METHOD AddItems( aItems ) CLASS HListBox
       ::SendItems()
    ENDIF
    RETURN Self
+
+/* A single-selection tile grid. A zero column count fits the available width. */
+CLASS HGridList INHERIT HListBox
+   DATA nColumns INIT 0
+   DATA nTileWidth INIT 120
+   DATA nTileHeight INIT 80
+   METHOD New( cName, aItems, nWidth, nHeight, bChange, nColumns, nTileWidth, nTileHeight )
+   METHOD ToArray( arr )
+ENDCLASS
+
+METHOD New( cName, aItems, nWidth, nHeight, bChange, nColumns, nTileWidth, nTileHeight ) CLASS HGridList
+   ::Super:New( cName, aItems, nWidth, nHeight, bChange )
+   ::cKind := "grd"
+   ::nColumns := Max( 0, hb_defaultValue( nColumns, 0 ) )
+   ::nTileWidth := Max( 1, hb_defaultValue( nTileWidth, 120 ) )
+   ::nTileHeight := Max( 1, hb_defaultValue( nTileHeight, 80 ) )
+   RETURN Self
+
+METHOD ToArray( arr ) CLASS HGridList
+   arr := ::Super:ToArray( arr )
+   AAdd( arr, "cols:" + hb_ntos( ::nColumns ) )
+   AAdd( arr, "tilew:" + hb_ntos( ::nTileWidth ) )
+   AAdd( arr, "tileh:" + hb_ntos( ::nTileHeight ) )
+   RETURN arr

@@ -10,6 +10,7 @@ STATIC s_oScanResult, s_oScanStatus
 FUNCTION HDroidMain( lFirst )
 
    LOCAL oWindow, oRoot, oScroll, oForm, oTabs, oPage, oDetails, oAbout
+   LOCAL oFade, oFadeShow, oFadeHide
    LOCAL oEmail, oStatus, oCombo, oSwitch, oRadio, oSlider, oProgress, oDate, oTime, oButton
 
    LOCAL oScanGtin, oScanQr, oScanPage, oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage, oSidePage, oDrawerPage, oTreePage, oScrollPage
@@ -25,6 +26,9 @@ FUNCTION HDroidMain( lFirst )
             BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "Lateral", "Menu", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "TreeView", "Rolagem", "GTIN / QR", "Sobre" } VALUE 1 DRAGGABLE ;
                ON REORDER {|o, nFrom, nTo| oStatus:SetText( "Aba " + hb_ntos(nFrom) + " movida para " + hb_ntos(nTo) ) }
                BEGIN LAYOUT oPage
+                  TEXTVIEW oFade TEXT "Visibilidade animada"
+                  BUTTON oFadeShow TEXT "Mostrar" ON CLICK {|| oFade:Show( 250 ) }
+                  BUTTON oFadeHide TEXT "Ocultar" ON CLICK {|| oFade:Hide( 250 ) }
                   EDITBOX oEmail HINT "E-mail" INPUTTYPE "email"
                   COMBOBOX oCombo ITEMS { "Primeiro item", "Segundo item" } VALUE 1 ;
                      ON CHANGE { |o, n| oStatus:SetText( "Item " + hb_ntos( n ) ) }

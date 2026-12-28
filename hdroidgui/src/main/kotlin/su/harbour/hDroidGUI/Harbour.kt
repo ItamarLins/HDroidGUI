@@ -251,6 +251,25 @@ class Harbour(context: Context) {
                                 }
                             }
                         }
+                        "setvisible" -> {
+                            val args = value.split(',')
+                            val visible = args.firstOrNull() == "1"
+                            val duration = args.getOrNull(1)?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L
+                            view.animate().cancel()
+                            if (duration == 0L) {
+                                view.alpha = 1f
+                                view.visibility = if (visible) android.view.View.VISIBLE else android.view.View.GONE
+                            } else if (visible) {
+                                if (view.visibility != android.view.View.VISIBLE) view.alpha = 0f
+                                view.visibility = android.view.View.VISIBLE
+                                view.animate().alpha(1f).setDuration(duration).withEndAction(null).start()
+                            } else if (view.visibility == android.view.View.VISIBLE) {
+                                view.animate().alpha(0f).setDuration(duration).withEndAction {
+                                    view.visibility = android.view.View.GONE
+                                    view.alpha = 1f
+                                }.start()
+                            }
+                        }
                         "setena" -> view.isEnabled = value == "1"
                         "settxt" -> (view as? TextView)?.text = screen.renderer.text(value)
                         "setimg" -> (view as? ImageView)?.let { screen.renderer.image(it, value) }

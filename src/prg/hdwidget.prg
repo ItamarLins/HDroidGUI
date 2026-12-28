@@ -24,6 +24,9 @@ CLASS HDWidget INHERIT HDGUIObject
    METHOD setText( cText )
    METHOD getSize()
    METHOD setSize( nWidth, nHeight )
+   METHOD SetVisible( lVisible, nDuration )
+   METHOD Show( nDuration )
+   METHOD Hide( nDuration )
    METHOD ToArray( arr )
 
 ENDCLASS
@@ -84,6 +87,22 @@ METHOD setSize( nWidth, nHeight ) CLASS HDWidget
    hd_calljava_s_v( "setsiz:" + ::objname + ":" + Iif( nWidth==Nil,"",Ltrim(Str(nWidth)) ) + ;
       "/" + Iif( nHeight==Nil,"",Ltrim(Str(nHeight)) ) )
    RETURN Nil
+
+METHOD SetVisible( lVisible, nDuration ) CLASS HDWidget
+
+   IF ValType( lVisible ) != "L"
+      RETURN Self
+   ENDIF
+   nDuration := Max( 0, Int( hb_defaultValue( nDuration, 0 ) ) )
+   hd_calljava_s_v( "setvisible:" + ::objName + ":" + Iif( lVisible, "1", "0" ) + "," + hb_ntos( nDuration ) )
+
+   RETURN Self
+
+METHOD Show( nDuration ) CLASS HDWidget
+   RETURN ::SetVisible( .T., nDuration )
+
+METHOD Hide( nDuration ) CLASS HDWidget
+   RETURN ::SetVisible( .F., nDuration )
 
 METHOD ToArray( arr ) CLASS HDWidget
 

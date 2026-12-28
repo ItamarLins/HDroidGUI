@@ -11,7 +11,7 @@ Evaluate existing classes and methods before adding controls.
 | 4 | Inline text editing | HEditableLabel with bound native text editor |
 | 5 | Page navigation | HTab with optional hidden tab bar and page navigation |
 | 6 | Sidebar navigation | HDDrawer:Navigate with HTab page selection |
-| 7 | Animated visibility | Android view transitions |
+| 7 | Animated visibility | HDWidget:SetVisible / Show / Hide with optional fade duration |
 | 8 | Level indicator | Native progress indicator |
 | 9 | Menu and search | Native menu and search controls |
 | 10 | Text and SVG display | Existing text and image rendering |

@@ -1,3 +1,8 @@
+2026-12-28 19:53 UTC-0300  Itamar Lins
+  * src/prg/hdwidget.prg, Harbour.kt, docs/hdroidgui-roadmap.md
+    Add optional fade visibility to widgets through SetVisible, Show
+    and Hide. Visibility changes remain immediate by default.
+
 2026-12-28 19:48 UTC-0300  Itamar Lins
   * src/prg/hdwidget.prg, src/prg/hdtabs.prg
     Add drawer navigation to tab pages. Keep the drawer open when

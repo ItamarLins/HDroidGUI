@@ -172,6 +172,23 @@ internal class CreateUI(internal val screen: HDActivity) {
             "btn" -> Button(screen).apply {
                 if ("bcli" in p) setOnClickListener { if (commitGet()) Harbour.call("EVENT_BTNCLICK", tag) }
             }
+            "search" -> SearchView(screen).apply {
+                setIconifiedByDefault(false)
+                queryHint = text(p["t"].orEmpty())
+                setQuery(p["v"].orEmpty(), false)
+                setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                    override fun onQueryTextChange(newText: String): Boolean {
+                        if ("chg" in p && this@apply !in muted)
+                            Harbour.call("EVENT_CHANGE", "$tag:$newText")
+                        return true
+                    }
+                    override fun onQueryTextSubmit(query: String): Boolean {
+                        if (commitGet()) Harbour.call("EVENT_BTNCLICK", tag)
+                        clearFocus()
+                        return true
+                    }
+                })
+            }
             "edi", "get" -> (if (kind == "get") BoundGet(screen, tag, gets) else EditText(screen)).apply {
                 hint = text(p["hint"].orEmpty())
                 p["maxlen"]?.toIntOrNull()?.takeIf { it > 0 }?.let {
@@ -609,6 +626,7 @@ internal class CreateUI(internal val screen: HDActivity) {
     }
 
     fun value(view: View): String = when (view) {
+        is SearchView -> view.query.toString()
         is TreeList -> view.selected.toString()
         is SelectionList -> view.selection()
         is SelectionGrid -> view.selection()

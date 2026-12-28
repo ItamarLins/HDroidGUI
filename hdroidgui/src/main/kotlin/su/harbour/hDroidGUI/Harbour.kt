@@ -270,6 +270,9 @@ class Harbour(context: Context) {
                                 }.start()
                             }
                         }
+                        "searchtext" -> (view as? android.widget.SearchView)?.let {
+                            screen.renderer.withoutEvents(it) { it.setQuery(value, false) }
+                        }
                         "setena" -> view.isEnabled = value == "1"
                         "settxt" -> (view as? TextView)?.text = screen.renderer.text(value)
                         "setimg" -> (view as? ImageView)?.let { screen.renderer.image(it, value) }

@@ -49,6 +49,9 @@
    [ NORMALCOLOR <normalcolor> ] [ WARNINGCOLOR <warncolor> ] [ CRITICALCOLOR <critcolor> ] ;
    => <o> := HLevelBar():New( <(o)>, <v>, <min>, <max>, <warn>, <crit>, <normalcolor>, <warncolor>, <critcolor> )
 
+#xcommand SEARCHVIEW <o> [ HINT <hint> ] [ ON CHANGE <change> ] [ ON SUBMIT <submit> ] ;
+   => <o> := HSearchView():New( <(o)>, <hint>, <change>, <submit> )
+
 #xcommand DATEPICKER <o> [ TEXT <t> ] [ VALUE <v> ] [ ON CHANGE <b> ] ;
    => <o> := HDControl():New( "dat", <(o)>, <t>, NIL, <v>, <b> )
 

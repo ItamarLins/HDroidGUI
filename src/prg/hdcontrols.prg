@@ -203,3 +203,26 @@ METHOD ToArray( arr ) CLASS HLevelBar
    AAdd( arr, "warncolor:" + ::cWarningColor )
    AAdd( arr, "critcolor:" + ::cCriticalColor )
    RETURN arr
+
+/* Native Android search field. Change and submit callbacks receive the query. */
+CLASS HSearchView INHERIT HDControl
+   DATA bSubmit
+   METHOD New( cName, cHint, bChange, bSubmit, nWidth, nHeight )
+   METHOD GetValue()
+   METHOD SetValue( cValue )
+ENDCLASS
+
+METHOD New( cName, cHint, bChange, bSubmit, nWidth, nHeight ) CLASS HSearchView
+   ::Super:New( "search", cName, cHint, NIL, "", bChange )
+   ::bSubmit := bSubmit
+   ::nWidth := nWidth
+   ::nHeight := nHeight
+   RETURN Self
+
+METHOD GetValue() CLASS HSearchView
+   RETURN hd_calljava_s_s( "getval:" + ::objName + ":" )
+
+METHOD SetValue( cValue ) CLASS HSearchView
+   ::xValue := hb_defaultValue( cValue, "" )
+   hd_calljava_s_v( "searchtext:" + ::objName + ":" + ::xValue )
+   RETURN ::xValue

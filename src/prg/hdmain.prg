@@ -25,6 +25,10 @@ FUNCTION event_BtnClick( cName )
    IF ":" $ cName
       RETURN event_TreeClick( cName )
    ENDIF
+   oItem := oWnd:FindByName( cName )
+   IF oItem != NIL .AND. __ObjHasMsg( oItem, "BSUBMIT" ) .AND. HB_ISBLOCK( oItem:bSubmit )
+      RETURN Eval( oItem:bSubmit, oItem, oItem:GetValue() )
+   ENDIF
    IF __ObjHasMsg( oWnd, "ONBTNCLICK" )
       RETURN oWnd:onBtnClick( cName )
    ELSE

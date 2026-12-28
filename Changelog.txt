@@ -1,3 +1,12 @@
+2026-12-28 20:06 UTC-0300  Itamar Lins
+  * src/prg/hdcontrols.prg, src/prg/hdmain.prg, src/include/hdcontrols.ch
+    Add HSearchView and SEARCHVIEW with query change and submit callbacks.
+  * CreateUI.kt, Harbour.kt, demo/src/main/harbour/main.prg
+    Use the native Android search control and support setting its query.
+    Verify typing and submission on the tablet.
+  * docs/hdroidgui-roadmap.md
+    Record native options menu and search support.
+
 2026-12-28 20:01 UTC-0300  Itamar Lins
   * src/prg/hdcontrols.prg, src/include/hdcontrols.ch
     Add HLevelBar and LEVELBAR with configurable thresholds and colors.

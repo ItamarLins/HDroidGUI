@@ -45,6 +45,10 @@
 #xcommand PROGRESSBAR <o> [ MAX <m> ] [ VALUE <v> ] ;
    => <o> := HDControl():New( "prg", <(o)>, NIL, NIL, <v>, NIL, <m> )
 
+#xcommand LEVELBAR <o> [ MIN <min> ] [ MAX <max> ] [ VALUE <v> ] [ WARNING <warn> ] [ CRITICAL <crit> ] ;
+   [ NORMALCOLOR <normalcolor> ] [ WARNINGCOLOR <warncolor> ] [ CRITICALCOLOR <critcolor> ] ;
+   => <o> := HLevelBar():New( <(o)>, <v>, <min>, <max>, <warn>, <crit>, <normalcolor>, <warncolor>, <critcolor> )
+
 #xcommand DATEPICKER <o> [ TEXT <t> ] [ VALUE <v> ] [ ON CHANGE <b> ] ;
    => <o> := HDControl():New( "dat", <(o)>, <t>, NIL, <v>, <b> )
 

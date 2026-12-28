@@ -1,3 +1,10 @@
+2026-12-28 20:01 UTC-0300  Itamar Lins
+  * src/prg/hdcontrols.prg, src/include/hdcontrols.ch
+    Add HLevelBar and LEVELBAR with configurable thresholds and colors.
+  * LevelBar.kt, CreateUI.kt, demo/src/main/harbour/main.prg
+    Update the native indicator when its value changes and demonstrate
+    the level ranges. Update the HDroidGUI roadmap.
+
 2026-12-28 19:53 UTC-0300  Itamar Lins
   * src/prg/hdwidget.prg, Harbour.kt, docs/hdroidgui-roadmap.md
     Add optional fade visibility to widgets through SetVisible, Show

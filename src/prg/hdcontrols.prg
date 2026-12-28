@@ -175,3 +175,31 @@ STATIC FUNCTION hd_ControlValue( xValue )
    ENDCASE
 
    RETURN ""
+
+/* Read-only level indicator with configurable warning and critical thresholds. */
+CLASS HLevelBar INHERIT HDControl
+   DATA nWarning, nCritical, cNormalColor, cWarningColor, cCriticalColor
+   METHOD New( cName, nValue, nMinimum, nMaximum, nWarning, nCritical, cNormalColor, cWarningColor, cCriticalColor )
+   METHOD ToArray( arr )
+ENDCLASS
+
+METHOD New( cName, nValue, nMinimum, nMaximum, nWarning, nCritical, cNormalColor, cWarningColor, cCriticalColor ) CLASS HLevelBar
+   nMinimum := hb_defaultValue( nMinimum, 0 )
+   nMaximum := Max( nMinimum + 1, hb_defaultValue( nMaximum, 100 ) )
+   ::Super:New( "lvl", cName, NIL, NIL, hb_defaultValue( nValue, nMinimum ), NIL, nMaximum )
+   ::nMinimum := nMinimum
+   ::cNormalColor := hb_defaultValue( cNormalColor, "#2E7D32" )
+   ::cWarningColor := hb_defaultValue( cWarningColor, "#F59E0B" )
+   ::cCriticalColor := hb_defaultValue( cCriticalColor, "#C62828" )
+   ::nWarning := Min( nMaximum, Max( nMinimum, hb_defaultValue( nWarning, nMinimum + ( nMaximum - nMinimum ) * 0.7 ) ) )
+   ::nCritical := Min( nMaximum, Max( ::nWarning, hb_defaultValue( nCritical, nMinimum + ( nMaximum - nMinimum ) * 0.9 ) ) )
+   RETURN Self
+
+METHOD ToArray( arr ) CLASS HLevelBar
+   arr := ::Super:ToArray( arr )
+   AAdd( arr, "warn:" + hb_ntos( Int( ::nWarning ) ) )
+   AAdd( arr, "crit:" + hb_ntos( Int( ::nCritical ) ) )
+   AAdd( arr, "normalcolor:" + ::cNormalColor )
+   AAdd( arr, "warncolor:" + ::cWarningColor )
+   AAdd( arr, "critcolor:" + ::cCriticalColor )
+   RETURN arr

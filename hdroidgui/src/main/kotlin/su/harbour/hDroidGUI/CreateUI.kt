@@ -239,6 +239,23 @@ internal class CreateUI(internal val screen: HDActivity) {
                     override fun onStopTrackingTouch(bar: SeekBar) = Unit
                 })
             }
+            "lvl" -> {
+                val minimum = p["min"]?.toIntOrNull() ?: 0
+                val maximum = p["max"]?.toIntOrNull() ?: 100
+                val range = (maximum.toLong() - minimum).coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
+                val warning = p["warn"]?.toIntOrNull() ?: minimum
+                val critical = p["crit"]?.toIntOrNull() ?: maximum
+                fun levelColor(key: String, fallback: Int) =
+                    runCatching { Color.parseColor(p[key]) }.getOrDefault(fallback)
+                val colors = intArrayOf(levelColor("normalcolor", Color.rgb(46, 125, 50)),
+                    levelColor("warncolor", Color.rgb(245, 158, 11)),
+                    levelColor("critcolor", Color.rgb(198, 40, 40)))
+                LevelBar(screen, minimum, warning, critical, colors).apply {
+                    minimums[this] = minimum
+                    max = range
+                    setLevel(p["v"]?.toIntOrNull() ?: minimum)
+                }
+            }
             "prg" -> ProgressBar(screen, null, android.R.attr.progressBarStyleHorizontal).apply {
                 val minimum = p["min"]?.toIntOrNull() ?: 0
                 minimums[this] = minimum
@@ -617,6 +634,7 @@ internal class CreateUI(internal val screen: HDActivity) {
                 values[view] = value
                 view.setSelection(index - 1)
             }
+            is LevelBar -> if (index != null) view.setLevel(index)
             is ProgressBar -> if (index != null) view.progress = (index - (minimums[view] ?: 0)).coerceIn(0, view.max)
             is Tabs -> if (index != null) view.select(index)
             is Button -> {

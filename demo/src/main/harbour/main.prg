@@ -10,7 +10,7 @@ STATIC s_oScanResult, s_oScanStatus
 FUNCTION HDroidMain( lFirst )
 
    LOCAL oWindow, oRoot, oScroll, oForm, oTabs, oPage, oDetails, oAbout
-   LOCAL oFade, oFadeShow, oFadeHide
+   LOCAL oFade, oFadeShow, oFadeHide, oLevel
    LOCAL oEmail, oStatus, oCombo, oSwitch, oRadio, oSlider, oProgress, oDate, oTime, oButton
 
    LOCAL oScanGtin, oScanQr, oScanPage, oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage, oSidePage, oDrawerPage, oTreePage, oScrollPage
@@ -34,8 +34,9 @@ FUNCTION HDroidMain( lFirst )
                      ON CHANGE { |o, n| oStatus:SetText( "Item " + hb_ntos( n ) ) }
                   SWITCH oSwitch TEXT "Ativo" VALUE .T.
                   RADIOGROUP oRadio ITEMS { "Opção A", "Opção B" } VALUE 1
+                  LEVELBAR oLevel MIN 0 MAX 100 VALUE 25 WARNING 70 CRITICAL 90
                   SLIDER oSlider MAX 100 VALUE 25 ;
-                     ON CHANGE { |o, n| oProgress:SetValue( n ) }
+                     ON CHANGE { |o, n| oProgress:SetValue( n ), oLevel:SetValue( n ) }
                   PROGRESSBAR oProgress MAX 100 VALUE 25
                   DATEPICKER oDate TEXT "Escolher data"
                   TIMEPICKER oTime TEXT "Escolher hora"

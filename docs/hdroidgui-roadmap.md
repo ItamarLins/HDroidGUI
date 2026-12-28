@@ -12,7 +12,7 @@ Evaluate existing classes and methods before adding controls.
 | 5 | Page navigation | HTab with optional hidden tab bar and page navigation |
 | 6 | Sidebar navigation | HDDrawer:Navigate with HTab page selection |
 | 7 | Animated visibility | HDWidget:SetVisible / Show / Hide with optional fade duration |
-| 8 | Level indicator | Native progress indicator |
+| 8 | Level indicator | HLevelBar with native progress indicator and warning/critical levels |
 | 9 | Menu and search | Native menu and search controls |
 | 10 | Text and SVG display | Existing text and image rendering |
 | 11 | Media playback | Android media playback |

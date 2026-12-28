@@ -20,6 +20,8 @@ internal class GetFocus {
 internal class BoundGet(
     context: Context, private val name: String, private val focus: GetFocus
 ) : EditText(context) {
+    var onEditingChanged: ((Boolean) -> Unit)? = null
+    val displayText: String get() = committedDisplay
     private var editing = false
     private var validating = false
     private var committedText: String? = null
@@ -109,6 +111,17 @@ internal class BoundGet(
         return true
     }
 
+    fun cancelEdit() {
+        if (!editing) return
+        editing = false
+        committedText = null
+        error = null
+        if (focus.blocked === this) focus.blocked = null
+        if (focus.current === this) focus.current = null
+        onEditingChanged?.invoke(false)
+        clearFocus()
+    }
+
     private fun enter() {
         val blocked = focus.blocked
         if (blocked != null && blocked !== this && blocked.isShown) {
@@ -119,6 +132,7 @@ internal class BoundGet(
         if (editing) return
         val result = event("when", "")
         if (result == null || !result.optBoolean(0)) {
+            onEditingChanged?.invoke(false)
             focus.current = null
             post { if (hasFocus()) moveFocus(View.FOCUS_FORWARD) }
             return
@@ -127,6 +141,7 @@ internal class BoundGet(
         dateStamp = result.optString(2)
         committedText = null
         show(result.optString(1))
+        onEditingChanged?.invoke(true)
     }
 
     private fun leave() {
@@ -136,6 +151,7 @@ internal class BoundGet(
         editing = false
         committedText = null
         if (focus.current === this) focus.current = null
+        onEditingChanged?.invoke(false)
     }
 
     private fun advance(direction: Int) {

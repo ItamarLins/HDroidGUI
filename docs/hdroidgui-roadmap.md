@@ -7,8 +7,8 @@ Evaluate existing classes and methods before adding controls.
 |---:|---|---|
 | 1 | Virtualized lists | Existing native ListView |
 | 2 | Tile grid | HGridList using native GridView |
-| 3 | Selection | Existing Spinner with compatible interface |
-| 4 | Inline text editing | Native text editing in place |
+| 3 | Selection | HComboBox with native Spinner, dropdown or dialog |
+| 4 | Inline text editing | HEditableLabel with bound native text editor |
 | 5 | Page navigation | Existing tabs and layouts |
 | 6 | Sidebar navigation | Existing drawer and panel infrastructure |
 | 7 | Animated visibility | Android view transitions |

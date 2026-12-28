@@ -214,6 +214,7 @@ class Harbour(context: Context) {
                     when (parts[0]) {
                         "getrefresh" -> when (view) {
                             is BoundGet -> view.refresh(value)
+                            is EditableLabel -> view.refresh(value)
                             is BoundStep -> view.field.refresh(value)
                         }
                         "setdrawer" -> (view as? CreateUI.DrawerHost)?.setOpen(value == "1")
@@ -234,6 +235,11 @@ class Harbour(context: Context) {
                         }
                         "setnodes" -> (view as? TreeList)?.let {
                             runCatching { it.setNodes(org.json.JSONArray(value)) }
+                        }
+                        "setoptions" -> (view as? android.widget.Spinner)?.let {
+                            screen.renderer.withoutEvents(it) {
+                                runCatching { screen.renderer.setSpinnerOptions(it, org.json.JSONArray(value)) }
+                            }
                         }
                         "setentries" -> screen.renderer.withoutEvents(view) {
                             runCatching {

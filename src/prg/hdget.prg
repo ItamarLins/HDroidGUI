@@ -534,3 +534,18 @@ FUNCTION HDCompatBoundEdit( block, pic, when, valid, w, h, pass, color, back, fo
    o:bChange := change
    o:nMaxLength := maxlen
    RETURN o
+
+/* Text displayed as a label until the user starts editing. */
+CLASS HEditableLabel INHERIT HDBoundEdit
+   METHOD New( cName, bSetGet, bWhen, bValid, nWidth, nHeight )
+   METHOD ToArray( arr )
+ENDCLASS
+
+METHOD New( cName, bSetGet, bWhen, bValid, nWidth, nHeight ) CLASS HEditableLabel
+   ::Super:New( cName, bSetGet, NIL, bWhen, bValid, NIL, nWidth, nHeight )
+   RETURN Self
+
+METHOD ToArray( arr ) CLASS HEditableLabel
+   arr := ::Super:ToArray( arr )
+   arr[ 1 ] := "elbl:" + ::objName
+   RETURN arr

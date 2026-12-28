@@ -1,3 +1,19 @@
+2026-12-28 19:33 UTC-0300  Itamar Lins
+  * src/prg/hdget.prg, src/include/hdcontrols.ch
+    Add HEditableLabel with Harbour binding and validation.
+  * EditableLabel.kt, BoundGet.kt, CreateUI.kt, Harbour.kt
+    Switch between a label and the native editor in place, with
+    keyboard confirmation and cancellation.
+  * docs/hdroidgui-roadmap.md
+    Record the inline editing implementation.
+
+2026-12-28 19:31 UTC-0300  Itamar Lins
+  * src/prg/hdlists.prg, src/include/hdcontrols.ch
+    Add HComboBox with Harbour-side item values and selection methods.
+    Support the DIALOG option in COMBOBOX.
+  * CreateUI.kt, Harbour.kt, docs/hdroidgui-roadmap.md
+    Update native Spinner entries and record the selection roadmap item.
+
 2026-12-28 19:29 UTC-0300  Itamar Lins
   * src/prg/hdlists.prg, src/include/hdcontrols.ch, SelectionGrid.kt
     Add HGridList and GRIDLIST with native Android GridView, recyclable

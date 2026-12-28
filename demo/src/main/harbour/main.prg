@@ -91,11 +91,14 @@ FUNCTION HDroidMain( lFirst )
 
 STATIC PROCEDURE DemoGet()
    LOCAL cNome := "Produto demo", cCodigo := "123456", nPreco := 15.90
+   LOCAL cInline := "Toque para editar", oInline
    LOCAL lEditar := .F., lAtivo := .F., nStatus := 1, nVisibilidade := 1
    LOCAL oNome, oCodigo, oPreco, oAtivo, oStatus, oVisibilidade
    LOCAL oPermitir, oRefresh, oMostrar, oInfo, oGrupo, oQuantidade
    LOCAL nQuantidade := 12, upd := 12, d1 := Date()
 
+   EDITABLELABEL oInline VAR cInline SIZE -1,48 ;
+      VALID {|cValor| !Empty(cValor) }
    GET oNome VAR cNome HINT "Nome" PICTURE "@!" ;
       VALID {|cValor| DemoGetValid( !Empty( cValor ), oInfo, "Informe o nome." ) }
    GET oCodigo VAR cCodigo HINT "Código" PICTURE "@R 999-999" INPUTTYPE "number" ;

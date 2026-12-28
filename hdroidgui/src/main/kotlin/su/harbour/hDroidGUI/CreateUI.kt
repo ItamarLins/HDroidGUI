@@ -211,6 +211,8 @@ internal class CreateUI(internal val screen: HDActivity) {
                     }
                 }
             }
+            "elbl" -> EditableLabel(screen, tag, gets, label).apply {
+            }
             "stp" -> BoundStep(screen, tag, gets, p)
             "che" -> CheckBox(screen).apply {
                 isChecked = p["v"] == "1"
@@ -517,7 +519,8 @@ internal class CreateUI(internal val screen: HDActivity) {
             (0 until options.length()).map { text(options.optString(it)) }
         }.orEmpty()
 
-    private fun spinner(tag: String, p: Map<String, String>): Spinner = Spinner(screen).apply {
+    private fun spinner(tag: String, p: Map<String, String>): Spinner =
+        (if (p["dialog"] == "1") Spinner(screen, Spinner.MODE_DIALOG) else Spinner(screen)).apply {
         val entries = options(p)
         adapter = ArrayAdapter(screen, android.R.layout.simple_spinner_item, entries).apply {
             setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
@@ -534,6 +537,16 @@ internal class CreateUI(internal val screen: HDActivity) {
                 }
             }
         }
+    }
+
+    fun setSpinnerOptions(view: Spinner, entries: org.json.JSONArray) {
+        val labels = (0 until entries.length()).map { text(entries.optString(it)) }
+        val selection = view.selectedItemPosition.coerceIn(0, (labels.size - 1).coerceAtLeast(0))
+        values[view] = if (labels.isEmpty()) "0" else (selection + 1).toString()
+        view.adapter = ArrayAdapter(screen, android.R.layout.simple_spinner_item, labels).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        if (labels.isNotEmpty()) view.setSelection(selection)
     }
 
     private fun picker(kind: String, tag: String, label: String, p: Map<String, String>): Button = Button(screen).apply {

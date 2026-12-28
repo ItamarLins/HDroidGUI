@@ -219,3 +219,40 @@ METHOD ToArray( arr ) CLASS HGridList
    AAdd( arr, "tilew:" + hb_ntos( ::nTileWidth ) )
    AAdd( arr, "tileh:" + hb_ntos( ::nTileHeight ) )
    RETURN arr
+
+/* Single selection with Harbour-side item values and an Android Spinner. */
+CLASS HComboBox INHERIT HListBox
+   DATA lDialog INIT .F.
+   METHOD New( cName, aItems, nWidth, nHeight, bChange, nValue, lDialog )
+   METHOD SendItems()
+   METHOD ToArray( arr )
+ENDCLASS
+
+METHOD New( cName, aItems, nWidth, nHeight, bChange, nValue, lDialog ) CLASS HComboBox
+   ::Super:New( cName, aItems, nWidth, nHeight, bChange )
+   ::cKind := "cmb"
+   ::lDialog := hb_defaultValue( lDialog, .F. )
+   IF HB_ISNUMERIC( nValue )
+      ::xValue := nValue
+   ENDIF
+   RETURN Self
+
+METHOD SendItems() CLASS HComboBox
+   LOCAL aLabels := {}, aEntry
+   FOR EACH aEntry IN ::aEntries
+      AAdd( aLabels, aEntry[ 1 ] )
+   NEXT
+   hd_calljava_s_v( "setoptions:" + ::objName + ":" + hb_jsonEncode( aLabels ) )
+   RETURN NIL
+
+METHOD ToArray( arr ) CLASS HComboBox
+   LOCAL aLabels := {}, aEntry
+   arr := ::Super:ToArray( arr )
+   FOR EACH aEntry IN ::aEntries
+      AAdd( aLabels, aEntry[ 1 ] )
+   NEXT
+   AAdd( arr, "items:" + hb_jsonEncode( aLabels ) )
+   IF ::lDialog
+      AAdd( arr, "dialog:1" )
+   ENDIF
+   RETURN arr

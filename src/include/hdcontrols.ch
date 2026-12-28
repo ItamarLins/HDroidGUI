@@ -30,8 +30,8 @@
    [ TILE <nTileW>,<nTileH> ] [ ON CHANGE <b> ] ;
    => <o> := HGridList():New( <(o)>, <a>, <w>, <h>, <b>, <nCols>, <nTileW>, <nTileH> )
 
-#xcommand COMBOBOX <o> ITEMS <a> [ VALUE <v> ] [ ON CHANGE <b> ] ;
-   => <o> := HDControl():New( "cmb", <(o)>, NIL, <a>, <v>, <b> )
+#xcommand COMBOBOX <o> ITEMS <a> [ VALUE <v> ] [<dialog: DIALOG>] [ ON CHANGE <b> ] ;
+   => <o> := HComboBox():New( <(o)>, <a>, NIL, NIL, <b>, <v>, <.dialog.> )
 
 #xcommand RADIOGROUP <o> ITEMS <a> [ VALUE <v> ] [ ON CHANGE <b> ] ;
    => <o> := HDControl():New( "rad", <(o)>, NIL, <a>, <v>, <b> )
@@ -50,6 +50,11 @@
 
 #xcommand TIMEPICKER <o> [ TEXT <t> ] [ VALUE <v> ] [ ON CHANGE <b> ] ;
    => <o> := HDControl():New( "tim", <(o)>, <t>, NIL, <v>, <b> )
+
+#xcommand EDITABLELABEL <o> VAR <vari> [ SIZE <w>,<h> ] [ WHEN <when> ] [ VALID <valid> ] ;
+   => <o> := HEditableLabel():New( <(o)>, ;
+      {|v,wr| Iif(v == NIL .AND. !hb_defaultValue(wr,.F.), <vari>, <vari> := v)}, ;
+      <when>, <valid>, <w>, <h> )
 
 #xcommand GET CHECKBOX <o> VAR <vari> [ TEXT <t> ] [ WHEN <w> ] [ VALID <v> ] ;
    => <o> := HDBoundCheck():New( <(o)>, {|xValue, lWrite| Iif( xValue == NIL .AND. !hb_defaultValue( lWrite, .F. ), <vari>, <vari> := xValue ) }, <t>, <w>, <v> )

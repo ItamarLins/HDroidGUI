@@ -1,5 +1,6 @@
 #include "hdroidgui.ch"
 #include "hbver.ch"
+#include "dbinfo.ch"
 
 STATIC s_oScanResult, s_oScanStatus
 
@@ -223,15 +224,61 @@ STATIC PROCEDURE DemoFormXml()
 
 STATIC PROCEDURE DemoDbCheck()
    LOCAL oServer, oFile, oAlias, oLocal, oRemote, oResult, oSqlMix
+   LOCAL oPgTest, cPgHost := "", cPgDatabase := "", cPgUser := "", cPgPassword := ""
    EDITBOX oServer HINT "Servidor Leto: //host:2812/"
    EDITBOX oFile HINT "DBF remoto para leitura (opcional)"
    EDITBOX oAlias HINT "Alias SQLite exclusivo de teste (opcional)"
    TEXTVIEW oResult TEXT "Execute os testes quando desejar."
+   GET oPgHost VAR cPgHost HINT "PostgreSQL: host"
+   GET oPgDatabase VAR cPgDatabase HINT "Banco PostgreSQL"
+   GET oPgUser VAR cPgUser HINT "Usuário PostgreSQL"
+   GET oPgPassword VAR cPgPassword HINT "Senha PostgreSQL" PASSWORD
+   BUTTON oPgTest TEXT "Testar PostgreSQL" ON CLICK {|| oResult:SetText( ;
+      DemoPgCheck( cPgHost, cPgDatabase, cPgUser, cPgPassword ) ) }
    BUTTON oSqlMix TEXT "Verificar SQLMIX" ON CLICK {|| oResult:SetText( DemoSqlMixCheck() ) }
    BUTTON oLocal TEXT "Testar DBF local" ON CLICK {|| oResult:SetText( hd_ConnectionCheck( "DBFCDX", hd_HomeDir() ) ) }
    BUTTON oRemote TEXT "Testar Leto / SQLite" ON CLICK {|| oResult:SetText( ;
       hd_ConnectionCheck( "LETO", AllTrim( oServer:GetText() ), AllTrim( oFile:GetText() ), AllTrim( oAlias:GetText() ) ) ) }
    RETURN
+
+/* Read-only PostgreSQL probe. Credentials are supplied at runtime. */
+STATIC FUNCTION DemoPgCheck( cHost, cDatabase, cUser, cPassword )
+   LOCAL nConnection := 0, cResult := "", cConnection, lOpened := .F., oError
+   IF Empty( cHost ) .OR. Empty( cDatabase ) .OR. Empty( cUser )
+      RETURN "Informe host, banco e usuário."
+   ENDIF
+   IF Select( "HDPGTEST" ) != 0
+      RETURN "Alias HDPGTEST em uso."
+   ENDIF
+   cConnection := "host=" + PgQuote( AllTrim( cHost ) ) + ;
+      " port=5432 dbname=" + PgQuote( AllTrim( cDatabase ) ) + ;
+      " user=" + PgQuote( AllTrim( cUser ) ) + " password=" + PgQuote( cPassword ) + ;
+      " sslmode=require connect_timeout=8"
+   BEGIN SEQUENCE WITH {|e| Break( e ) }
+      nConnection := rddInfo( RDDI_CONNECT, { "POSTGRESQL", cConnection }, "SQLMIX" )
+      IF nConnection == 0
+         cResult := "Falha PostgreSQL (" + hb_ntos( rddInfo( RDDI_ERRORNO, NIL, "SQLMIX" ) ) + ;
+            "): " + hb_ValToStr( rddInfo( RDDI_ERROR, NIL, "SQLMIX" ) )
+      ELSE
+         IF !dbUseArea( .T., "SQLMIX", "SELECT 1 AS test_value", "HDPGTEST" )
+            Break( "Falha no SELECT." )
+         ENDIF
+         lOpened := .T.
+         cResult := "PostgreSQL TLS: OK; SELECT: " + hb_ValToStr( HDPGTEST->( FieldGet( 1 ) ) )
+      ENDIF
+   RECOVER USING oError
+      cResult := iif( HB_ISCHAR( oError ), oError, "Erro no SQLMIX." )
+   END SEQUENCE
+   IF lOpened
+      HDPGTEST->( dbCloseArea() )
+   ENDIF
+   IF nConnection > 0
+      rddInfo( RDDI_DISCONNECT, nConnection, "SQLMIX" )
+   ENDIF
+   RETURN cResult
+
+STATIC FUNCTION PgQuote( cValue )
+   RETURN "'" + StrTran( StrTran( cValue, "\", "\\" ), "'", "\'" ) + "'"
 
 STATIC FUNCTION DemoSqlMixCheck()
    LOCAL cResult := "SQLMIX: OK", bError, lOpened := .F.

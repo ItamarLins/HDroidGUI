@@ -3,6 +3,15 @@
    % Optimization  - Removal  ; Comment
 */
 
+2026-12-29 10:11 UTC-0300  Itamar Lins
+  * scripts/patch-sddpg-android.py, scripts/build-harbour.sh
+  * hdroidgui/build.gradle.kts, demo/src/main/harbour/main.prg
+  * docs/manual.md
+    + Add an interactive PostgreSQL SQLMIX connection and SELECT check.
+    ! Preserve the libpq connection error in the Android SDDPG driver.
+    ; Android SQLMIX TLS connection and SELECT 1 passed against local and
+      remote PostgreSQL servers after client access was authorized.
+
 2026-12-29 09:16 UTC-0300  Itamar Lins
   * scripts/build-sql-clients-android.sh, scripts/build-harbour.sh
   * hdroidgui/build.gradle.kts, hdroidgui/src/main/assets/licenses/

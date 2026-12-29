@@ -145,6 +145,7 @@ for abi in "${abis[@]}"; do
     target="$work/$abi-$revision"
     cc="$tools/$triple$api-clang"
     prepare_source "$target"
+    python3 "$project/scripts/patch-sddpg-android.py" "$target/contrib/sddpg/core.c"
     prepare_extras "$target"
     "$make_command" -C "$target/src" -j"$jobs" HB_PLATFORM=android HB_COMPILER=clang HB_CPU="$cpu" \
         HB_BUILD_PARTS=lib HB_BUILD_3RDEXT=no HB_BUILD_DYN=yes HB_BUILD_STRIP=no \

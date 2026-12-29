@@ -170,7 +170,12 @@ ENDIF
 Para MariaDB use `{ "MYSQL", cHost, cUser, cPassword, cDatabase, nPort }`.
 Para Oracle use `{ "OCILIB", cService, cUser, cPassword }`.
 Consulte a documentação dos SDDs do Harbour para opções adicionais.
-A aba de bancos do exemplo oferece uma verificação local do SQLMIX.
+A aba Bancos do exemplo oferece verificação local do SQLMIX e o botão
+**Testar PostgreSQL**. Informe host, banco, usuário e senha. O teste usa a
+porta 5432, exige TLS e executa apenas `SELECT 1`. A senha é informada em
+tempo de execução. Em caso de falha, a mensagem retornada pelo libpq aparece
+na tela. `sslmode=require` cifra a conexão. Para verificar também a identidade
+do servidor, use `sslmode=verify-full` e configure a CA no libpq.
 
 ## Verificação de conexão
 

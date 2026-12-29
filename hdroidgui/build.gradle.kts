@@ -26,6 +26,7 @@ val buildHarbour by tasks.registering(BuildHarbour::class) {
     inputs.file(script)
     inputs.file(rootProject.file("scripts/build-openssl-android.sh"))
     inputs.file(rootProject.file("scripts/build-sql-clients-android.sh"))
+    inputs.file(rootProject.file("scripts/patch-sddpg-android.py"))
     inputs.dir(rootProject.file("scripts/harbour-extras"))
     inputs.dir(rootProject.file("src/prg"))
     inputs.dir(rootProject.file("src/include"))

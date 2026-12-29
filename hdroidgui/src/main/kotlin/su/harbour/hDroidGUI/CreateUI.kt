@@ -296,8 +296,7 @@ internal class CreateUI(internal val screen: HDActivity) {
                 }, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, MATCH_PARENT))
             }
             "tab" -> tabs(tag, p, children)
-            "web" -> WebView(screen).apply {
-                webViewClient = WebViewClient()
+            "web" -> LocationMapView(screen).apply {
                 settings.allowFileAccess = false
                 settings.allowContentAccess = false
                 settings.javaScriptEnabled = "js" in p

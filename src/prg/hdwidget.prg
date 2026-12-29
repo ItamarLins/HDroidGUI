@@ -577,6 +577,7 @@ CLASS HDWebView INHERIT HDWidget
 
    METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, lZoom, lJS )
    METHOD Navigate( cUrl )
+   METHOD ShowLocation( nLatitude, nLongitude )
    METHOD ToArray( arr )
 
 ENDCLASS
@@ -593,6 +594,14 @@ METHOD Navigate( cUrl ) CLASS HDWebView
    IF ValType( cUrl ) == "C"
       ::cText := cUrl
       hd_calljava_s_v( "weburl:" + ::objName + ":" + cUrl )
+   ENDIF
+   RETURN Self
+
+METHOD ShowLocation( nLatitude, nLongitude ) CLASS HDWebView
+   IF HB_ISNUMERIC( nLatitude ) .AND. HB_ISNUMERIC( nLongitude )
+      IF Abs( nLatitude ) <= 90 .AND. Abs( nLongitude ) <= 180
+         hd_calljava_s_v( "webpos:" + ::objName + ":" + hb_ntos( nLatitude ) + "," + hb_ntos( nLongitude ) )
+      ENDIF
    ENDIF
    RETURN Self
 

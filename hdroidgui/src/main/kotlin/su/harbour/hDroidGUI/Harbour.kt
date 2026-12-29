@@ -286,6 +286,7 @@ class Harbour(context: Context) {
                                 }.start()
                             }
                         }
+                        "webpos" -> (view as? LocationMapView)?.showPosition(value)
                         "weburl" -> (view as? android.webkit.WebView)?.let {
                             val uri = android.net.Uri.parse(value)
                             if (uri.scheme in setOf("https", "http") && !uri.host.isNullOrBlank()) it.loadUrl(value)

@@ -396,17 +396,20 @@ FUNCTION DemoScanResult( cCode )
    RETURN ""
 
 STATIC PROCEDURE DemoGps()
-   LOCAL oInfo, oStart, oStop
-   TEXTVIEW oInfo TEXT "GPS parado. Inicie para solicitar permissão."
+   LOCAL oInfo, oStart, oStop, oMap, oExample
+   TEXTVIEW oInfo TEXT "GPS parado. O mapa aparece ao receber uma posição."
+   WEBVIEW oMap SIZE -1,280 BACKCOLOR "#FFFFFF" ZOOMTOOL JSCRIPT
    LOCATION s_oDemoLocation ON CHANGE {|o, h| oInfo:SetText( ;
       "Latitude: " + hb_ntos( h["latitude"] ) + Chr(10) + ;
       "Longitude: " + hb_ntos( h["longitude"] ) + Chr(10) + ;
       "Precisão (m): " + hb_ValToStr( h["accuracy"] ) + Chr(10) + ;
-      "GPS ativo · posição recebida" ) } ;
+      "GPS ativo · posição recebida" ), oMap:ShowLocation( h["latitude"], h["longitude"] ) } ;
       ON ERROR {|o, cError| oInfo:SetText( "GPS: " + cError ) } ;
       ON STATUS {|o, cStatus| oInfo:SetText( DemoGpsState( cStatus ) ) }
    BUTTON oStart TEXT "Iniciar GPS" ON CLICK {|| DemoGpsStart( oInfo ) }
    BUTTON oStop TEXT "Parar GPS" ON CLICK {|| s_oDemoLocation:Stop(), oInfo:SetText( "GPS parado." ) }
+   BUTTON oExample TEXT "Ver mapa de exemplo" ON CLICK {|| ;
+      oMap:ShowLocation( -23.5505, -46.6333 ), oInfo:SetText( "Mapa de exemplo · São Paulo" ) }
    RETURN
 
 STATIC PROCEDURE DemoGpsStart( oInfo )

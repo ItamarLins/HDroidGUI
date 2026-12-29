@@ -51,3 +51,20 @@ not restart after process death.
 
 The GPS tab in the demo provides start and stop controls. Position upload,
 authentication, access control and map rendering belong to the application.
+
+## Displaying a position on a map
+
+Create a `WEBVIEW` and call `ShowLocation( nLatitude, nLongitude )` when
+a position arrives. Repeated calls move the existing marker.
+
+```harbour
+WEBVIEW oMap SIZE -1,280 ZOOMTOOL JSCRIPT
+// In the ON CHANGE callback
+oMap:ShowLocation( hPos["latitude"], hPos["longitude"] )
+```
+
+The GPS demo tab includes this map. Leaflet is bundled with the library;
+OpenStreetMap tiles require internet access. Tile requests reveal the viewed
+map area to the tile provider. For remote tracking, send positions to an
+authenticated server and call the same method with authorized updates on
+the viewer. The demo displays the device's own position.

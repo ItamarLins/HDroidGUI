@@ -3,6 +3,11 @@
    % Optimization  - Removal  ; Comment
 */
 
+2026-12-29 11:40 UTC-0300  Itamar Lins
+  + Add HDWebView:ShowLocation() with a movable Leaflet map marker.
+  + Display GPS positions and a sample map in the demo using OpenStreetMap tiles.
+  * Document map usage in English and Portuguese.
+
 2026-12-29 10:45 UTC-0300  Itamar Lins
   + Add HDLocation with Android GPS and network location providers.
   + Add a user-started foreground location service and Harbour callbacks.

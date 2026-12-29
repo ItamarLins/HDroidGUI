@@ -399,6 +399,23 @@ A classe entrega posições à aplicação. O envio autenticado ao servidor,
 a autorização de entregas e o mapa devem ser implementados pela aplicação.
 A aba **GPS** da demo mostra o início e a parada da captura.
 
+## Mapa da posição
+
+Crie um `WEBVIEW` e chame `ShowLocation( nLatitude, nLongitude )` ao receber
+uma posição. As chamadas seguintes movem o marcador existente.
+
+```harbour
+WEBVIEW oMap SIZE -1,280 ZOOMTOOL JSCRIPT
+// No callback ON CHANGE
+oMap:ShowLocation( hPos["latitude"], hPos["longitude"] )
+```
+
+A aba GPS exibe o mapa do próprio dispositivo. O Leaflet acompanha a biblioteca
+e os mapas do OpenStreetMap exigem internet. As solicitações de mapas informam
+a região visualizada ao provedor. Para acompanhar outro dispositivo, a
+aplicação deve enviar posições a um servidor autenticado e fornecer as
+atualizações autorizadas à tela do observador.
+
 ## Problemas comuns
 
 - **NDK incorreto** — confira `ANDROID_NDK_HOME` e a versão em `source.properties`.

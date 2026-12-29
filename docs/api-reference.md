@@ -79,6 +79,67 @@ oMedia:Stop()
 
 See the [control reference](controles-hdroidgui.md) and the demo's Mídia tab.
 
+## WEBVIEW
+
+Creates an Android WebView as an `HDWebView` object.
+
+```harbour
+WEBVIEW oWeb TEXT "https://example.org" SIZE -1,360 ;
+   BACKCOLOR "#FFFFFF" ZOOMTOOL
+```
+
+| Parameter | Meaning |
+| --- | --- |
+| `oWeb` | Receives the `HDWebView` object. |
+| `TEXT` | Initial HTTP or HTTPS URL. Other values do not load a page. |
+| `SIZE` | Width and height in dp. Layout sizing rules apply. |
+| `BACKCOLOR` | Background color, as a Harbour color number or a color string. |
+| `ZOOMTOOL` | Enables built-in zoom support. Android's on-screen zoom buttons are hidden. |
+| `JSCRIPT` | Enables JavaScript. Disabled by default. Enable only for trusted pages. |
+
+File and content access are disabled in the WebView. HTTP access is subject
+to the application's Android network security policy. Prefer HTTPS.
+
+`HDWebView` inherits the visibility and sizing methods of `HDWidget`.
+Use `Navigate( cUrl )` to load an HTTP or HTTPS URL after activation.
+
+```harbour
+WEBVIEW oWeb SIZE -1,360 ZOOMTOOL
+BUTTON oOpen TEXT "Open" ON CLICK {|| oWeb:Navigate( "https://example.org" ) }
+```
+
+To enable JavaScript for a trusted application page
+
+```harbour
+WEBVIEW oAppWeb TEXT "https://app.example.org" SIZE -1,360 JSCRIPT
+```
+
+Replace the example URL with your application's trusted HTTPS address.
+
+The demo includes a WebView tab. Inherited `SetText()` does not navigate
+the WebView.
+
+### Delivery route example
+
+The WebView demo opens a Google Maps directions URL between two public
+locations. Maps URLs do not require an API key. The page may require
+JavaScript and network access. Google Maps may redirect to its app or browser
+depending on the device and service behavior.
+
+```harbour
+LOCAL cRoute := "https://www.google.com/maps/dir/?api=1&" + ;
+   "origin=Pra%C3%A7a+da+S%C3%A9%2C+S%C3%A3o+Paulo&" + ;
+   "destination=Mercado+Municipal+de+S%C3%A3o+Paulo&travelmode=driving"
+WEBVIEW oMap SIZE -1,360 JSCRIPT ZOOMTOOL
+BUTTON oRoute TEXT "Delivery route" ON CLICK {|| oMap:Navigate( cRoute ) }
+```
+
+For live courier tracking, collect location with the courier's permission
+in a separate mobile application, send updates to your backend and display
+authorized positions on a map. Google Maps Platform APIs can provide map
+rendering and route calculations under their own credentials and billing
+requirements. The demo shows directions and does not collect location.
+
 ## Command syntax
 
 The patterns below come from the current preprocessor headers. Optional clauses appear in square brackets. See the linked header for the expansion and compatibility forms.
@@ -895,6 +956,7 @@ Source [hdwidget.prg:520](../src/prg/hdwidget.prg#L520) · Inherits `HDWidget`
 Source [hdwidget.prg:573](../src/prg/hdwidget.prg#L573) · Inherits `HDWidget`
 
 - `New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, lZoom, lJS )`
+- `Navigate( cUrl )`
 - `ToArray( arr )`
 
 ### HDImageView

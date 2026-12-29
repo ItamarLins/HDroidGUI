@@ -576,6 +576,7 @@ CLASS HDWebView INHERIT HDWidget
    DATA lJS INIT .F.
 
    METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, lZoom, lJS )
+   METHOD Navigate( cUrl )
    METHOD ToArray( arr )
 
 ENDCLASS
@@ -586,6 +587,13 @@ METHOD New( cName, cText, nWidth, nHeight, tcolor, bcolor, oFont, lZoom, lJS ) C
    ::lZoom := lZoom
    ::lJS := lJS
 
+   RETURN Self
+
+METHOD Navigate( cUrl ) CLASS HDWebView
+   IF ValType( cUrl ) == "C"
+      ::cText := cUrl
+      hd_calljava_s_v( "weburl:" + ::objName + ":" + cUrl )
+   ENDIF
    RETURN Self
 
 METHOD ToArray( arr ) CLASS HDWebView

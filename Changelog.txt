@@ -1,3 +1,19 @@
+2026-12-28 23:34 UTC-0300  Itamar Lins
+  * demo/src/main/harbour/main.prg, docs/api-reference.md
+    Demonstrate delivery directions in Google Maps using WebView.
+    Document route URLs and requirements for live courier tracking.
+
+2026-12-28 23:30 UTC-0300  Itamar Lins
+  * src/prg/hdwidget.prg, Harbour.kt
+    Add HDWebView:Navigate() for HTTP and HTTPS URLs.
+  * demo/src/main/harbour/main.prg, docs/api-reference.md
+    Add an interactive WebView example and document navigation.
+    Verify HTTPS loading on the Android tablet.
+
+2026-12-28 23:24 UTC-0300  Itamar Lins
+  * docs/api-reference.md
+    Explain WEBVIEW parameters, zoom and JavaScript behavior with an example.
+
 2026-12-28 23:20 UTC-0300  Itamar Lins
   * docs/api-reference.md, docs/images/, README.md
     Add an English API reference with command syntax, class methods,

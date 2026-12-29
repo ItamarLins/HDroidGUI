@@ -13,7 +13,7 @@ FUNCTION HDroidMain( lFirst )
    LOCAL oFade, oFadeShow, oFadeHide, oLevel, oSearch
    LOCAL oEmail, oStatus, oCombo, oSwitch, oRadio, oSlider, oProgress, oDate, oTime, oButton
 
-   LOCAL oScanGtin, oScanQr, oScanPage, oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage, oSidePage, oDrawerPage, oTreePage, oScrollPage, oMediaPage
+   LOCAL oScanGtin, oScanQr, oScanPage, oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage, oSidePage, oDrawerPage, oTreePage, oScrollPage, oMediaPage, oWebPage
 
    HB_SYMBOL_UNUSED( lFirst )
 
@@ -25,7 +25,7 @@ FUNCTION HDroidMain( lFirst )
          BEGIN LAYOUT oForm
             SET oForm PADDING LEFT 16 TOP 12 RIGHT 16 BOTTOM 16
             TEXTVIEW oStatus TEXT "Harbour no Android"
-            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "Lateral", "Menu", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "TreeView", "Rolagem", "GTIN / QR", "Sobre", "Mídia" } VALUE 1 DRAGGABLE ;
+            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "Lateral", "Menu", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "TreeView", "Rolagem", "GTIN / QR", "Sobre", "Mídia", "WebView" } VALUE 1 DRAGGABLE ;
                ON REORDER {|o, nFrom, nTo| oStatus:SetText( "Aba " + hb_ntos(nFrom) + " movida para " + hb_ntos(nTo) ) }
                BEGIN LAYOUT oPage
                   TEXTVIEW oFade TEXT "Visibilidade animada"
@@ -95,6 +95,9 @@ FUNCTION HDroidMain( lFirst )
                BEGIN LAYOUT oMediaPage
                   DemoMedia()
                END LAYOUT oMediaPage
+               BEGIN LAYOUT oWebPage
+                  DemoWebView()
+               END LAYOUT oWebPage
             END TABS oTabs
          END LAYOUT oForm
       END SCROLL oScroll
@@ -309,4 +312,16 @@ STATIC PROCEDURE DemoMedia()
    BUTTON oPlay TEXT "Reproduzir" ON CLICK {|| oMedia:Play() }
    BUTTON oPause TEXT "Pausar" ON CLICK {|| oMedia:Pause() }
    BUTTON oStop TEXT "Parar" ON CLICK {|| oMedia:Stop() }
+   RETURN
+
+STATIC PROCEDURE DemoWebView()
+   LOCAL oWeb, oOpen, oInfo, oRoute
+   LOCAL cRoute := "https://www.google.com/maps/dir/?api=1&" + ;
+      "origin=Pra%C3%A7a+da+S%C3%A9%2C+S%C3%A3o+Paulo&" + ;
+      "destination=Mercado+Municipal+de+S%C3%A3o+Paulo&travelmode=driving"
+
+   TEXTVIEW oInfo TEXT "Exemplo de navegação e rota de entrega"
+   WEBVIEW oWeb SIZE -1,360 BACKCOLOR "#FFFFFF" ZOOMTOOL JSCRIPT
+   BUTTON oOpen TEXT "Abrir exemplo HTTPS" ON CLICK {|| oWeb:Navigate( "https://example.org" ) }
+   BUTTON oRoute TEXT "Ver rota de entrega no Google Maps" ON CLICK {|| oWeb:Navigate( cRoute ) }
    RETURN

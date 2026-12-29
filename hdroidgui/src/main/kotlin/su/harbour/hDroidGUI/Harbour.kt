@@ -270,6 +270,10 @@ class Harbour(context: Context) {
                                 }.start()
                             }
                         }
+                        "weburl" -> (view as? android.webkit.WebView)?.let {
+                            val uri = android.net.Uri.parse(value)
+                            if (uri.scheme in setOf("https", "http") && !uri.host.isNullOrBlank()) it.loadUrl(value)
+                        }
                         "mediasrc" -> (view as? MediaView)?.setSource(value)
                         "mediaact" -> (view as? MediaView)?.action(value)
                         "searchtext" -> (view as? android.widget.SearchView)?.let {

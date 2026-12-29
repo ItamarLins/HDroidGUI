@@ -3,6 +3,23 @@
    % Optimization  - Removal  ; Comment
 */
 
+2026-12-29 00:39 UTC-0300  Itamar Lins
+  * src/prg/hd-dbcheck.prg, tests/database_check.prg
+  * demo/src/main/harbour/main.prg, docs/manual.md
+    + Add HD_ConnectionCheck for DBFCDX, DBFNTX and LETO diagnostics.
+    - Replace the two public database check functions with the unified API.
+    ; Local DBFCDX/DBFNTX and remote DBF access over TLS passed.
+      SQLite remote checks were not run. Android build passed.
+
+
+2026-12-29 00:34 UTC-0300  Itamar Lins
+  * src/prg/hdlocale.prg, src/prg/hd-dbcheck.prg
+  * demo/src/dbf/harbour/browse_dbf.prg, tests/locale_dbf_test.prg
+  * docs/manual.md, docs/controles-hdroidgui.md
+    - Remove redundant HD_DBCREATE and HD_DBUSEAREA wrappers.
+    * Use native Harbour database calls with explicit codepages.
+
+
 2026-12-29 00:08 UTC-0300  Itamar Lins
   * demo/src/main/res/drawable/hdroid_foreground.xml
   * demo/src/main/res/mipmap-anydpi/ic_launcher.xml, docs/images/hdroidgui-logo.svg

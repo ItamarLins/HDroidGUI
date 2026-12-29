@@ -117,6 +117,18 @@ de inclusão para módulos adicionais. Use `VALID`, `WHEN` e `ON CLICK` para as 
 Harbour. Consulte [Controles](controles-hdroidgui.md) para exemplos de
 Browse, GET, estilos, painel, TreeView e formulários XML.
 
+## Verificação de conexão
+
+```harbour
+cResult := hd_ConnectionCheck( "DBFCDX", cDirectory )
+cResult := hd_ConnectionCheck( "LETO", "//servidor:2812/", cFile )
+```
+
+O quarto argumento opcional de LETO é um alias SQLite exclusivo de teste.
+A verificação local cria e remove um DBF temporário. A verificação SQLite
+cria, consulta e remove uma tabela de teste. Use um destino de testes.
+Também há suporte a `DBFNTX` para a verificação local.
+
 ## DBF local
 
 O RDD DBFCDX está incluído. O arquivo deve ficar no armazenamento privado
@@ -127,10 +139,10 @@ informe a página de código real ao abrir. A interface usa UTF-8.
 hd_SetLocale( "pt-BR" )
 cFile := hd_HomeDir() + "produtos.dbf"
 IF ! File( cFile )
-   hd_DbCreate( cFile, { { "CODIGO", "C", 8, 0 }, ;
-      { "NOME", "C", 40, 0 }, { "PRECO", "N", 12, 2 } }, "DBFCDX", "PTISO" )
+   dbCreate( cFile, { { "CODIGO", "C", 8, 0 }, ;
+      { "NOME", "C", 40, 0 }, { "PRECO", "N", 12, 2 } }, "DBFCDX", NIL, NIL, NIL, "PTISO" )
 ENDIF
-IF hd_DbUseArea( .T., "DBFCDX", cFile, "PROD", .T., .F., "PTISO" )
+IF dbUseArea( .T., "DBFCDX", cFile, "PROD", .T., .F., "PTISO" )
    // Use dbAppend(), RLock(), dbCommit() e dbUnlock() conforme a operação.
    PROD->( dbCloseArea() )
 ENDIF

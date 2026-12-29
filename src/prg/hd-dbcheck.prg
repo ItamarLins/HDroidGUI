@@ -4,9 +4,24 @@ REQUEST LETO_DBDRIVER, LETO_NEEDRESYNC, LETO_FILEREAD
 REQUEST LETO_SQLT_OPEN, LETO_SQLT_EXEC, LETO_SQLT_SELECT, LETO_SQLT_COLUMN_INT, LETO_SQLT_CLOSE
 #endif
 
-/* Smoke tests. Remote tests require a dedicated server and SQLite alias. */
-FUNCTION hd_DbCheckLocal( cDir )
-   LOCAL cFile := cDir + "hdtest_" + hb_ntos( hb_RandomInt( 100000, 999999 ) ) + ".dbf"
+/* DBFCDX/DBFNTX: target is a directory. LETO: target is a server URL,
+ * followed by an optional DBF path and an optional test SQLite alias. */
+FUNCTION hd_ConnectionCheck( cRDD, cTarget, cFile, cSqlAlias )
+   IF !HB_ISCHAR( cRDD ) .OR. !HB_ISCHAR( cTarget ) .OR. Empty( cTarget )
+      RETURN "Erro: informe o RDD e o destino"
+   ENDIF
+   cRDD := Upper( AllTrim( cRDD ) )
+   DO CASE
+   CASE cRDD == "DBFCDX" .OR. cRDD == "DBFNTX"
+      RETURN CheckLocal( cRDD, cTarget )
+   CASE cRDD == "LETO"
+      RETURN CheckRemote( cTarget, cSqlAlias, cFile )
+   ENDCASE
+   RETURN "Erro: RDD não suportado: " + cRDD
+
+/* Smoke tests. Remote SQLite checks require a dedicated test alias. */
+STATIC FUNCTION CheckLocal( cRDD, cDir )
+   LOCAL cFile := hb_DirSepAdd( cDir ) + "hdtest_" + hb_ntos( hb_RandomInt( 100000, 999999 ) ) + ".dbf"
    LOCAL cResult := "", oError
 
    IF Select( "HDTEST" ) != 0
@@ -16,8 +31,10 @@ FUNCTION hd_DbCheckLocal( cDir )
       RETURN "DBF: arquivo de teste já existe"
    ENDIF
    BEGIN SEQUENCE WITH {|e| Break( e ) }
-      hd_DbCreate( cFile, { { "ID", "N", 8, 0 }, { "NAME", "C", 30, 0 } }, "DBFCDX", "PTISO" )
-      IF !hd_DbUseArea( .T., "DBFCDX", cFile, "HDTEST", .F., .F., "PTISO" )
+      IF !dbCreate( cFile, { { "ID", "N", 8, 0 }, { "NAME", "C", 30, 0 } }, cRDD, NIL, NIL, NIL, "PTISO" )
+         Break( "falha ao criar" )
+      ENDIF
+      IF !dbUseArea( .T., cRDD, cFile, "HDTEST", .F., .F., "PTISO" )
          Break( "falha ao abrir" )
       ENDIF
       HDTEST->( dbAppend() )
@@ -25,7 +42,7 @@ FUNCTION hd_DbCheckLocal( cDir )
       HDTEST->NAME := "ação"
       HDTEST->( dbCommit() )
       HDTEST->( dbCloseArea() )
-      IF !hd_DbUseArea( .T., "DBFCDX", cFile, "HDTEST", .F., .T., "PTISO" )
+      IF !dbUseArea( .T., cRDD, cFile, "HDTEST", .F., .T., "PTISO" )
          Break( "falha ao reabrir" )
       ENDIF
       IF HDTEST->ID == 1 .AND. AllTrim( HDTEST->NAME ) == "ação"
@@ -43,7 +60,7 @@ FUNCTION hd_DbCheckLocal( cDir )
    RETURN cResult
 
 /* cServer is //host:port/. No remote files are created by this probe. */
-FUNCTION hd_DbCheckRemote( cServer, cSqlAlias, cRemoteFile )
+STATIC FUNCTION CheckRemote( cServer, cSqlAlias, cRemoteFile )
    LOCAL cResult := "", oError, pDb := NIL, lConnected := .F., cOldRDD := rddSetDefault()
    LOCAL cTable := "hdtest_" + hb_ntos( hb_RandomInt( 100000, 999999 ) ), lCreated := .F.
 
@@ -60,7 +77,7 @@ FUNCTION hd_DbCheckRemote( cServer, cSqlAlias, cRemoteFile )
       lConnected := .T.
       cResult := "LETO: conexão OK"
       IF !Empty( cRemoteFile )
-         IF !hd_DbUseArea( .T., "LETO", cServer + cRemoteFile, "HDREMOTE", .T., .T., "PTISO" )
+         IF !dbUseArea( .T., "LETO", cServer + cRemoteFile, "HDREMOTE", .T., .T., "PTISO" )
             Break( "falha ao abrir DBF remoto" )
          ENDIF
          cResult += Chr( 10 ) + "DBF remoto: " + hb_ntos( HDREMOTE->( LastRec() ) ) + " registros"

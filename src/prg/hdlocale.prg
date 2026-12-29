@@ -28,21 +28,6 @@ FUNCTION hd_SetLocale( cLocale )
 FUNCTION hd_IsPortuguese()
    RETURN Left( s_cLocale, 2 ) == "pt"
 
-/* Pass a separate codepage to each RDD work area. Harbour translates between
- * the VM codepage and the table codepage on field reads and writes. */
-FUNCTION hd_DbUseArea( lNew, cRDD, cFile, cAlias, lShared, lReadOnly, cCodepage, nConnection )
-   IF !HB_ISCHAR( cCodepage ) .OR. !hb_cdpExists( cCodepage )
-      RETURN .F.
-   ENDIF
-   RETURN dbUseArea( lNew, cRDD, cFile, cAlias, lShared, lReadOnly, cCodepage, nConnection )
-
-FUNCTION hd_DbCreate( cFile, aStruct, cRDD, cCodepage )
-   IF !HB_ISCHAR( cCodepage ) .OR. !hb_cdpExists( cCodepage )
-      RETURN .F.
-   ENDIF
-   dbCreate( cFile, aStruct, cRDD, NIL, NIL, NIL, cCodepage )
-   RETURN .T.
-
 /* Accept decimal input and validate grouping when both separators occur. */
 FUNCTION hd_ParseNumber( cText )
    LOCAL c := AllTrim( cText ), cSign := "", nComma, nDot

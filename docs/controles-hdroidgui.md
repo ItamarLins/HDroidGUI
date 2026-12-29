@@ -350,8 +350,8 @@ do idioma do Android. Passe a mesma página ao criar e ao abrir o arquivo.
 ```harbour
 hd_SetLocale( "pt-BR" )
 // A interface permanece UTF-8. Escolha PTISO, PT850 ou outra página registrada.
-hd_DbCreate( "produtos.dbf", { { "NOME", "C", 40, 0 } }, "DBFCDX", "PTISO" )
-IF hd_DbUseArea( .T., "DBFCDX", "produtos.dbf", "PROD", .T., .F., "PTISO" )
+dbCreate( "produtos.dbf", { { "NOME", "C", 40, 0 } }, "DBFCDX", NIL, NIL, NIL, "PTISO" )
+IF dbUseArea( .T., "DBFCDX", "produtos.dbf", "PROD", .T., .F., "PTISO" )
    PROD->( dbAppend() )
    PROD->NOME := "Ação"
    PROD->( dbCloseArea() )

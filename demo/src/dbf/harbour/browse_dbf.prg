@@ -49,10 +49,10 @@ STATIC FUNCTION OpenDemoDbf()
    bPrevious := ErrorBlock( {|oError| Break( oError ) } )
    BEGIN SEQUENCE
       IF ! File( cFile )
-         hd_DbCreate( cFile, { { "CODIGO", "C", 8, 0 }, ;
+         dbCreate( cFile, { { "CODIGO", "C", 8, 0 }, ;
             { "DESCRICAO", "C", 40, 0 }, { "PRECO", "N", 10, 2 }, ;
-            { "VALIDADE", "D", 8, 0 }, { "ATIVO", "L", 1, 0 } }, "DBFCDX", "PTISO" )
-         hd_DbUseArea( .T., "DBFCDX", cFile, "DEMODBF", .F., .F., "PTISO" )
+            { "VALIDADE", "D", 8, 0 }, { "ATIVO", "L", 1, 0 } }, "DBFCDX", NIL, NIL, NIL, "PTISO" )
+         dbUseArea( .T., "DBFCDX", cFile, "DEMODBF", .F., .F., "PTISO" )
          FOR EACH aRow IN { { "001", "Argamassa", 39.72 }, { "002", "Rejunte", 12.50 }, ;
             { "003", "Tinta branca", 89.90 }, { "004", "Rolo para pintura", 18.75 } }
             DEMODBF->( dbAppend() )
@@ -64,7 +64,7 @@ STATIC FUNCTION OpenDemoDbf()
          NEXT
          DEMODBF->( dbCloseArea() )
       ENDIF
-      hd_DbUseArea( .T., "DBFCDX", cFile, "DEMODBF", .T., .F., "PTISO" )
+      dbUseArea( .T., "DBFCDX", cFile, "DEMODBF", .T., .F., "PTISO" )
       lReady := Used( "DEMODBF" )
    RECOVER
       IF Used( "DEMODBF" )

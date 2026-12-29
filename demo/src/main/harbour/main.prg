@@ -227,9 +227,9 @@ STATIC PROCEDURE DemoDbCheck()
    EDITBOX oFile HINT "DBF remoto para leitura (opcional)"
    EDITBOX oAlias HINT "Alias SQLite exclusivo de teste (opcional)"
    TEXTVIEW oResult TEXT "Execute os testes quando desejar."
-   BUTTON oLocal TEXT "Testar DBF local" ON CLICK {|| oResult:SetText( hd_DbCheckLocal( hd_HomeDir() ) ) }
+   BUTTON oLocal TEXT "Testar DBF local" ON CLICK {|| oResult:SetText( hd_ConnectionCheck( "DBFCDX", hd_HomeDir() ) ) }
    BUTTON oRemote TEXT "Testar Leto / SQLite" ON CLICK {|| oResult:SetText( ;
-      hd_DbCheckRemote( AllTrim( oServer:GetText() ), AllTrim( oAlias:GetText() ), AllTrim( oFile:GetText() ) ) ) }
+      hd_ConnectionCheck( "LETO", AllTrim( oServer:GetText() ), AllTrim( oFile:GetText() ), AllTrim( oAlias:GetText() ) ) ) }
    RETURN
 
 STATIC PROCEDURE DemoPanels()

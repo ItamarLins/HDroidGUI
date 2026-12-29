@@ -7,6 +7,8 @@ Os fontes PRG, os comandos de `hdroidgui.ch` e o ponto de entrada
 
 [Architecture and Android overview — credits to Alexander Kresin](docs/architecture-and-android.md)
 
+[API reference and Android examples](docs/api-reference.md)
+
 [Manual de instalação, compilação e bancos de dados](docs/manual.md)
 
 [Controles do HDroidGUI e portabilidade da HwGUI GTK4/WinAPI](docs/controles-hdroidgui.md)

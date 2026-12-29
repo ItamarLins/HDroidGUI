@@ -643,3 +643,62 @@ METHOD ToArray( arr ) CLASS HDImageView
 
 
    RETURN ::Super:ToArray( arr )
+
+/* Native Android audio/video playback within the application view. */
+CLASS HMediaPlayer INHERIT HDWidget
+   DATA cUri, lControls, bEnd, bError
+   METHOD New( cName, cUri, nWidth, nHeight, lControls, bEnd, bError )
+   METHOD ToArray( arr )
+   METHOD SetSource( cUri )
+   METHOD Play()
+   METHOD Pause()
+   METHOD Stop()
+   METHOD Seek( nMilliseconds )
+   METHOD Position()
+   METHOD Duration()
+ENDCLASS
+
+METHOD New( cName, cUri, nWidth, nHeight, lControls, bEnd, bError ) CLASS HMediaPlayer
+   ::Super:New( cName,, nWidth, nHeight )
+   ::cUri := hb_defaultValue( cUri, "" )
+   ::lControls := hb_defaultValue( lControls, .T. )
+   ::bEnd := bEnd
+   ::bError := bError
+   RETURN Self
+
+METHOD ToArray( arr ) CLASS HMediaPlayer
+   arr := { "media:" + ::objName, "uri:" + ::cUri, "controls:" + Iif( ::lControls, "1", "0" ) }
+   IF HB_ISBLOCK( ::bEnd )
+      AAdd( arr, "done:1" )
+   ENDIF
+   IF HB_ISBLOCK( ::bError )
+      AAdd( arr, "err:1" )
+   ENDIF
+   RETURN ::Super:ToArray( arr )
+
+METHOD SetSource( cUri ) CLASS HMediaPlayer
+   ::cUri := hb_defaultValue( cUri, "" )
+   hd_calljava_s_v( "mediasrc:" + ::objName + ":" + ::cUri )
+   RETURN Self
+
+METHOD Play() CLASS HMediaPlayer
+   hd_calljava_s_v( "mediaact:" + ::objName + ":play" )
+   RETURN Self
+
+METHOD Pause() CLASS HMediaPlayer
+   hd_calljava_s_v( "mediaact:" + ::objName + ":pause" )
+   RETURN Self
+
+METHOD Stop() CLASS HMediaPlayer
+   hd_calljava_s_v( "mediaact:" + ::objName + ":stop" )
+   RETURN Self
+
+METHOD Seek( nMilliseconds ) CLASS HMediaPlayer
+   hd_calljava_s_v( "mediaact:" + ::objName + ":" + hb_ntos( Max( 0, Int( nMilliseconds ) ) ) )
+   RETURN Self
+
+METHOD Position() CLASS HMediaPlayer
+   RETURN Val( hd_calljava_s_s( "mediatime:" + ::objName + ":position" ) )
+
+METHOD Duration() CLASS HMediaPlayer
+   RETURN Val( hd_calljava_s_s( "mediatime:" + ::objName + ":duration" ) )

@@ -612,3 +612,25 @@ BEGIN LAYOUT oRow HORIZONTAL SIZE -1, -1
    END LAYOUT oRight
 END LAYOUT oRow
 ```
+
+## Audio and video
+
+`HMediaPlayer` uses Android VideoView and MediaController. It supports local
+paths, content URIs and HTTPS sources. Relative paths are resolved in private
+application storage. Copy bundled assets with `hd_cpFromAsset()` first.
+Playback is scoped to the visible activity and pauses when it stops.
+
+```harbour
+MEDIAPLAYER oMedia SOURCE "clip.mp4" SIZE -1,240 CONTROLS .T. ;
+   ON END {|o| oStatus:SetText( "Finished" ) } ;
+   ON ERROR {|o, nWhat, nExtra| oStatus:SetText( "Playback error" ) }
+oMedia:Play()
+oMedia:Pause()
+oMedia:Seek( 1500 )
+oMedia:Stop()
+```
+
+`:SetSource()` changes the source. `:Position()` and `:Duration()` return
+milliseconds. Supported codecs depend on the device. The demo's **Mídia**
+tab includes a local test video. HTTP cleartext access depends on the
+application's Android network security policy.

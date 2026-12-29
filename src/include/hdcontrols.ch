@@ -7,6 +7,10 @@
 #define CHART_PIE  3
 #endif
 
+#xcommand MEDIAPLAYER <o> SOURCE <uri> [ SIZE <w>,<h> ] [ CONTROLS <controls> ] ;
+   [ ON END <end> ] [ ON ERROR <error> ] ;
+   => <o> := HMediaPlayer():New( <(o)>, <uri>, <w>, <h>, <controls>, <end>, <error> )
+
 #xcommand CHART <o> TYPE <nType> DATA <aData> [ TITLE <cTitle> ] [ SIZE <w>,<h> ] ;
    [ COLORS <aColors> ] => <o> := HChart():New( <(o)>, <nType>, <aData>, <cTitle>, <w>, <h>, <aColors> )
 

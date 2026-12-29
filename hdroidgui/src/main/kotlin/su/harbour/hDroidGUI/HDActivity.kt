@@ -81,6 +81,17 @@ open class HDActivity : Activity() {
         Harbour.attach(this)
     }
 
+    override fun onStop() {
+        fun pauseMedia(view: View) {
+            when (view) {
+                is MediaView -> view.pauseForBackground()
+                is android.view.ViewGroup -> for (index in 0 until view.childCount) pauseMedia(view.getChildAt(index))
+            }
+        }
+        root?.let(::pauseMedia)
+        super.onStop()
+    }
+
     override fun onDestroy() {
         if (Build.VERSION.SDK_INT >= 33) backCallback?.let(onBackInvokedDispatcher::unregisterOnBackInvokedCallback)
         if (windowInitialized) Harbour.call("HD_CLOSEACT", id)

@@ -13,18 +13,19 @@ FUNCTION HDroidMain( lFirst )
    LOCAL oFade, oFadeShow, oFadeHide, oLevel, oSearch
    LOCAL oEmail, oStatus, oCombo, oSwitch, oRadio, oSlider, oProgress, oDate, oTime, oButton
 
-   LOCAL oScanGtin, oScanQr, oScanPage, oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage, oSidePage, oDrawerPage, oTreePage, oScrollPage
+   LOCAL oScanGtin, oScanQr, oScanPage, oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage, oSidePage, oDrawerPage, oTreePage, oScrollPage, oMediaPage
 
    HB_SYMBOL_UNUSED( lFirst )
 
    hd_cpFromAsset( "levels.svg", "levels.svg" )
+   hd_cpFromAsset( "test-video.mp4", "test-video.mp4" )
    INIT WINDOW oWindow TITLE "HDroidGUI"
    BEGIN LAYOUT oRoot SIZE -1, -1
       BEGIN SCROLL oScroll
          BEGIN LAYOUT oForm
             SET oForm PADDING LEFT 16 TOP 12 RIGHT 16 BOTTOM 16
             TEXTVIEW oStatus TEXT "Harbour no Android"
-            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "Lateral", "Menu", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "TreeView", "Rolagem", "GTIN / QR", "Sobre" } VALUE 1 DRAGGABLE ;
+            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "Lateral", "Menu", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "TreeView", "Rolagem", "GTIN / QR", "Sobre", "Mídia" } VALUE 1 DRAGGABLE ;
                ON REORDER {|o, nFrom, nTo| oStatus:SetText( "Aba " + hb_ntos(nFrom) + " movida para " + hb_ntos(nTo) ) }
                BEGIN LAYOUT oPage
                   TEXTVIEW oFade TEXT "Visibilidade animada"
@@ -91,6 +92,9 @@ FUNCTION HDroidMain( lFirst )
                   TEXTVIEW oAbout TEXT "Interface Kotlin com Harbour 3.2.0"
                   IMAGEVIEW oSvg URI "levels.svg" SIZE 240,120
                END LAYOUT oDetails
+               BEGIN LAYOUT oMediaPage
+                  DemoMedia()
+               END LAYOUT oMediaPage
             END TABS oTabs
          END LAYOUT oForm
       END SCROLL oScroll
@@ -295,3 +299,14 @@ FUNCTION DemoScanStatus( cMessage )
 FUNCTION DemoScanResult( cCode )
    s_oScanResult:SetText( cCode )
    RETURN ""
+
+STATIC PROCEDURE DemoMedia()
+   LOCAL oMedia, oInfo, oPlay, oPause, oStop
+   MEDIAPLAYER oMedia SOURCE "test-video.mp4" SIZE -1,240 CONTROLS .T. ;
+      ON END {|o| oInfo:SetText( "Reprodução concluída" ) } ;
+      ON ERROR {|o, nWhat, nExtra| oInfo:SetText( "Erro " + hb_ntos( nWhat ) + "/" + hb_ntos( nExtra ) ) }
+   TEXTVIEW oInfo TEXT "Vídeo de teste"
+   BUTTON oPlay TEXT "Reproduzir" ON CLICK {|| oMedia:Play() }
+   BUTTON oPause TEXT "Pausar" ON CLICK {|| oMedia:Pause() }
+   BUTTON oStop TEXT "Parar" ON CLICK {|| oMedia:Stop() }
+   RETURN

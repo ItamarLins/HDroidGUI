@@ -305,6 +305,9 @@ internal class CreateUI(internal val screen: HDActivity) {
                 settings.displayZoomControls = false
                 if (Uri.parse(label).scheme in setOf("https", "http")) loadUrl(label)
             }
+            "media" -> MediaView(screen, tag, p["controls"] != "0", "done" in p, "err" in p).apply {
+                setSource(p["uri"].orEmpty())
+            }
             "img" -> ImageView(screen).apply { image(this, p["uri"].orEmpty()) }
             "lst", "ckl" -> SelectionList(screen, kind == "ckl", ::text).apply {
                 setEntries(try { JSONArray(p["entries"] ?: "[]") } catch (_: Exception) { JSONArray() })

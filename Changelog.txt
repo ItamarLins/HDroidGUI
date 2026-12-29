@@ -1,3 +1,16 @@
+2026-12-28 23:20 UTC-0300  Itamar Lins
+  * docs/api-reference.md, docs/images/, README.md
+    Add an English API reference with command syntax, class methods,
+    helper signatures, examples and real Android captures. Credit
+    Alexander Kresin for the original reference.
+  * MediaView.kt, HDActivity.kt, Harbour.kt, CreateUI.kt
+  * src/prg/hdwidget.prg, src/prg/hdmain.prg, src/include/hdcontrols.ch
+    Add HMediaPlayer and MEDIAPLAYER for native audio/video playback.
+    Pause playback when the activity stops and report completion/errors.
+  * demo/src/main/harbour/main.prg, demo/src/main/assets/test-video.mp4
+  * docs/controles-hdroidgui.md, docs/hdroidgui-roadmap.md
+    Demonstrate and document playback. Verify video and completion on Android.
+
 2026-12-28 20:15 UTC-0300  Itamar Lins
   * CreateUI.kt, hdroidgui/build.gradle.kts
     Render local and content URI SVG images with AndroidSVG.

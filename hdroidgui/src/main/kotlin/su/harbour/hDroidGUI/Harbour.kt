@@ -270,6 +270,8 @@ class Harbour(context: Context) {
                                 }.start()
                             }
                         }
+                        "mediasrc" -> (view as? MediaView)?.setSource(value)
+                        "mediaact" -> (view as? MediaView)?.action(value)
                         "searchtext" -> (view as? android.widget.SearchView)?.let {
                             screen.renderer.withoutEvents(it) { it.setQuery(value, false) }
                         }
@@ -306,6 +308,7 @@ class Harbour(context: Context) {
             }
             val view = findWidget(parts.getOrNull(1) ?: return "") ?: return ""
             return when (parts[0]) {
+                "mediatime" -> (view as? MediaView)?.time(parts.getOrNull(2) == "duration")?.toString().orEmpty()
                 "gettxt" -> (view as? TextView)?.text?.toString().orEmpty()
                 "getval" -> screen.renderer.value(view)
                 "getsels" -> (view as? EditText)?.selectionStart?.toString().orEmpty()

@@ -567,3 +567,24 @@ FUNCTION event_TreeClick( cCommand )
       ENDIF
    ENDIF
    RETURN ""
+
+FUNCTION event_MediaDone( cName )
+   LOCAL oWindow := hd_getCurrWindow(), oItem
+   IF oWindow != NIL
+      oItem := oWindow:FindByName( cName )
+      IF oItem != NIL .AND. __objHasMsg( oItem, "BEND" ) .AND. HB_ISBLOCK( oItem:bEnd )
+         Eval( oItem:bEnd, oItem )
+      ENDIF
+   ENDIF
+   RETURN ""
+
+FUNCTION event_MediaError( cCommand )
+   LOCAL oWindow := hd_getCurrWindow(), oItem
+   IF oWindow != NIL
+      oItem := oWindow:FindByName( hb_TokenGet( cCommand, 1, ":" ) )
+      IF oItem != NIL .AND. __objHasMsg( oItem, "BERROR" ) .AND. HB_ISBLOCK( oItem:bError )
+         Eval( oItem:bError, oItem, Val( hb_TokenGet( cCommand, 2, ":" ) ), ;
+            Val( hb_TokenGet( cCommand, 3, ":" ) ) )
+      ENDIF
+   ENDIF
+   RETURN ""

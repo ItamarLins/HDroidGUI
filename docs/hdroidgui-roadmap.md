@@ -15,4 +15,4 @@ Evaluate existing classes and methods before adding controls.
 | 8 | Level indicator | HLevelBar with native progress indicator and warning/critical levels |
 | 9 | Menu and search | Native options menu and HSearchView with change/submit callbacks |
 | 10 | Text and SVG display | Native TextView and ImageView with runtime SVG support |
-| 11 | Media playback | Android media playback |
+| 11 | Media playback | HMediaPlayer with native VideoView and playback controls |

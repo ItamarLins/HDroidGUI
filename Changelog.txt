@@ -1,147 +1,152 @@
+/* ChangeLog notation
+   * Change  + Addition  ! Fix
+   % Optimization  - Removal  ; Comment
+*/
+
 2026-12-29 00:08 UTC-0300  Itamar Lins
   * demo/src/main/res/drawable/hdroid_foreground.xml
   * demo/src/main/res/mipmap-anydpi/ic_launcher.xml, docs/images/hdroidgui-logo.svg
-    Center the H and antennae within the Android adaptive icon safe area.
+    * Center the H and antennae within the Android adaptive icon safe area.
 
 2026-12-29 00:03 UTC-0300  Itamar Lins
   * docs/images/hdroidgui-logo.svg, demo/src/main/res/
   * demo/src/main/AndroidManifest.xml
-    Add the HDroidGUI H and Android-inspired logo and launcher icon.
+    + Add the HDroidGUI H and Android-inspired logo and launcher icon.
 
 2026-12-28 23:54 UTC-0300  Itamar Lins
   * src/include/hdroidgui.ch, demo/build.gradle.kts
-    Set HDroidGUI version to 1.0 Build 6 and Android version code to 6.
+    * Set HDroidGUI version to 1.0 Build 6 and Android version code to 6.
 
 2026-12-28 23:52 UTC-0300  Itamar Lins
   * scripts/build-harbour.sh, scripts/harbour-revision.txt
   * hdroidgui/build.gradle.kts, demo/build.gradle.kts
-    Build the Android runtime and compiler from the pinned Harbour fork.
+    * Build the Android runtime and compiler from the pinned Harbour fork.
     Isolate generated builds by revision to avoid stale native objects.
   * README.md, docs/manual.md, demo/src/main/harbour/main.prg
-    Document the fork revision and display Harbour version, ChangeLog ID,
+    * Document the fork revision and display Harbour version, ChangeLog ID,
     compiler, CPU, Android version and device information on the About tab.
     Place About after the other demo tabs.
 
 2026-12-28 23:34 UTC-0300  Itamar Lins
   * demo/src/main/harbour/main.prg, docs/api-reference.md
-    Demonstrate delivery directions in Google Maps using WebView.
+    + Demonstrate delivery directions in Google Maps using WebView.
     Document route URLs and requirements for live courier tracking.
 
 2026-12-28 23:30 UTC-0300  Itamar Lins
   * src/prg/hdwidget.prg, Harbour.kt
-    Add HDWebView:Navigate() for HTTP and HTTPS URLs.
+    + Add HDWebView:Navigate() for HTTP and HTTPS URLs.
   * demo/src/main/harbour/main.prg, docs/api-reference.md
-    Add an interactive WebView example and document navigation.
+    + Add an interactive WebView example and document navigation.
     Verify HTTPS loading on the Android tablet.
 
 2026-12-28 23:24 UTC-0300  Itamar Lins
   * docs/api-reference.md
-    Explain WEBVIEW parameters, zoom and JavaScript behavior with an example.
+    * Explain WEBVIEW parameters, zoom and JavaScript behavior with an example.
 
 2026-12-28 23:20 UTC-0300  Itamar Lins
   * docs/api-reference.md, docs/images/, README.md
-    Add an English API reference with command syntax, class methods,
+    + Add an English API reference with command syntax, class methods,
     helper signatures, examples and real Android captures. Credit
     Alexander Kresin for the original reference.
   * MediaView.kt, HDActivity.kt, Harbour.kt, CreateUI.kt
   * src/prg/hdwidget.prg, src/prg/hdmain.prg, src/include/hdcontrols.ch
-    Add HMediaPlayer and MEDIAPLAYER for native audio/video playback.
+    + Add HMediaPlayer and MEDIAPLAYER for native audio/video playback.
     Pause playback when the activity stops and report completion/errors.
   * demo/src/main/harbour/main.prg, demo/src/main/assets/test-video.mp4
   * docs/controles-hdroidgui.md, docs/hdroidgui-roadmap.md
-    Demonstrate and document playback. Verify video and completion on Android.
+    + Demonstrate and document playback. Verify video and completion on Android.
 
 2026-12-28 20:15 UTC-0300  Itamar Lins
   * CreateUI.kt, hdroidgui/build.gradle.kts
-    Render local and content URI SVG images with AndroidSVG.
+    * Render local and content URI SVG images with AndroidSVG.
   * demo/src/main/assets/levels.svg, demo/src/main/harbour/main.prg
-    Demonstrate SVG loading from application assets.
+    + Demonstrate SVG loading from application assets.
   * docs/controles-hdroidgui.md, docs/hdroidgui-roadmap.md
-    Document runtime SVG support and size limits.
+    * Document runtime SVG support and size limits.
 
 2026-12-28 20:10 UTC-0300  Itamar Lins
   * docs/architecture-and-android.md, README.md
-    Credit Alexander Kresin and link his original articles and illustrations.
+    * Credit Alexander Kresin and link his original articles and illustrations.
     Document the current Kotlin, JNI and Gradle build, Android architecture,
     controls and database support in this fork.
 
 2026-12-28 20:06 UTC-0300  Itamar Lins
   * src/prg/hdcontrols.prg, src/prg/hdmain.prg, src/include/hdcontrols.ch
-    Add HSearchView and SEARCHVIEW with query change and submit callbacks.
+    + Add HSearchView and SEARCHVIEW with query change and submit callbacks.
   * CreateUI.kt, Harbour.kt, demo/src/main/harbour/main.prg
-    Use the native Android search control and support setting its query.
+    * Use the native Android search control and support setting its query.
     Verify typing and submission on the tablet.
   * docs/hdroidgui-roadmap.md
-    Record native options menu and search support.
+    * Record native options menu and search support.
 
 2026-12-28 20:01 UTC-0300  Itamar Lins
   * src/prg/hdcontrols.prg, src/include/hdcontrols.ch
-    Add HLevelBar and LEVELBAR with configurable thresholds and colors.
+    + Add HLevelBar and LEVELBAR with configurable thresholds and colors.
   * LevelBar.kt, CreateUI.kt, demo/src/main/harbour/main.prg
-    Update the native indicator when its value changes and demonstrate
+    * Update the native indicator when its value changes and demonstrate
     the level ranges. Update the HDroidGUI roadmap.
 
 2026-12-28 19:53 UTC-0300  Itamar Lins
   * src/prg/hdwidget.prg, Harbour.kt, docs/hdroidgui-roadmap.md
-    Add optional fade visibility to widgets through SetVisible, Show
+    + Add optional fade visibility to widgets through SetVisible, Show
     and Hide. Visibility changes remain immediate by default.
 
 2026-12-28 19:48 UTC-0300  Itamar Lins
   * src/prg/hdwidget.prg, src/prg/hdtabs.prg
-    Add drawer navigation to tab pages. Keep the drawer open when
+    + Add drawer navigation to tab pages. Keep the drawer open when
     navigation is rejected or the page is disabled.
   * demo/src/main/harbour/main.prg, docs/hdroidgui-roadmap.md
-    Demonstrate navigation to pages with hidden tabs.
+    + Demonstrate navigation to pages with hidden tabs.
 
 2026-12-28 19:44 UTC-0300  Itamar Lins
   * src/prg/hdtabs.prg, src/include/hdcontrols.ch
-    Add optional hidden tabs, visibility control and next/previous page
+    + Add optional hidden tabs, visibility control and next/previous page
     navigation that skips disabled pages.
   * Tabs.kt, CreateUI.kt, Harbour.kt, docs/hdroidgui-roadmap.md
-    Support the native tab strip visibility setting.
+    + Support the native tab strip visibility setting.
 
 2026-12-28 19:33 UTC-0300  Itamar Lins
   * src/prg/hdget.prg, src/include/hdcontrols.ch
-    Add HEditableLabel with Harbour binding and validation.
+    + Add HEditableLabel with Harbour binding and validation.
   * EditableLabel.kt, BoundGet.kt, CreateUI.kt, Harbour.kt
-    Switch between a label and the native editor in place, with
+    * Switch between a label and the native editor in place, with
     keyboard confirmation and cancellation.
   * docs/hdroidgui-roadmap.md
-    Record the inline editing implementation.
+    * Record the inline editing implementation.
 
 2026-12-28 19:31 UTC-0300  Itamar Lins
   * src/prg/hdlists.prg, src/include/hdcontrols.ch
-    Add HComboBox with Harbour-side item values and selection methods.
+    + Add HComboBox with Harbour-side item values and selection methods.
     Support the DIALOG option in COMBOBOX.
   * CreateUI.kt, Harbour.kt, docs/hdroidgui-roadmap.md
-    Update native Spinner entries and record the selection roadmap item.
+    * Update native Spinner entries and record the selection roadmap item.
 
 2026-12-28 19:29 UTC-0300  Itamar Lins
   * src/prg/hdlists.prg, src/include/hdcontrols.ch, SelectionGrid.kt
-    Add HGridList and GRIDLIST with native Android GridView, recyclable
+    + Add HGridList and GRIDLIST with native Android GridView, recyclable
     cells, configurable columns and tile dimensions.
   * CreateUI.kt, Harbour.kt, docs/hdroidgui-roadmap.md
-    Connect selection, change events and item updates to Harbour.
+    + Connect selection, change events and item updates to Harbour.
 
 2026-12-28 18:13 UTC-0300  Itamar Lins
   * src/prg/hdchart.prg, src/include/hdcontrols.ch, ChartView.kt
-    Add HChart with native Canvas bar, line and pie charts, data and color
+    + Add HChart with native Canvas bar, line and pie charts, data and color
     updates, titles and optional grid and value labels.
   * SplitterView.kt, CreateUI.kt, Harbour.kt
-    Add HSplitter for resizing adjacent children in horizontal or vertical
+    + Add HSplitter for resizing adjacent children in horizontal or vertical
     LinearLayouts. Notify Harbour when dragging ends.
 
 2026-12-28 18:09 UTC-0300  Itamar Lins
   * src/prg/hdtabs.prg, hdget.prg, hdcontrols.prg, src/include/hdcontrols.ch
-    Add HTab and HTabPage methods for selection, moving, disabling and
+    + Add HTab and HTabPage methods for selection, moving, disabling and
     deleting pages. Keep Harbour page order synchronized after dragging.
   * src/prg/hdtree.prg, TreeList.kt, CreateUI.kt, Harbour.kt, Tabs.kt
-    Add tree selection, expansion, node deletion, text updates and visible
+    + Add tree selection, expansion, node deletion, text updates and visible
     node navigation. Synchronize expansion with the Android control.
 
 2026-12-28 18:03 UTC-0300  Itamar Lins
   * src/prg/hdlists.prg, src/include/hdcontrols.ch
-    Add HCheckList and HListBox with item management, selection and
+    + Add HCheckList and HListBox with item management, selection and
     Harbour-side application values.
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/SelectionList.kt,
     CreateUI.kt, Harbour.kt
@@ -149,7 +154,7 @@
 
 2026-12-26 19:09 UTC-0300  Itamar Lins
   * src/include/hdcontrols.ch, src/prg/hdcontrols.prg
-    Add optional DRAGGABLE tabs and an ON REORDER callback with 1-based
+    + Add optional DRAGGABLE tabs and an ON REORDER callback with 1-based
     source and destination positions. Tabs remain fixed by default.
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/Tabs.kt,
     TabOrder.kt, CreateUI.kt
@@ -162,42 +167,42 @@
 
 2026-12-26 18:46 UTC-0300  Itamar Lins
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/Tabs.kt
-    Use native Android TabHost and TabWidget with a selected-tab indicator.
+    * Use native Android TabHost and TabWidget with a selected-tab indicator.
     Avoid theme-dependent layout resources and preserve tab change validation.
   * src/prg/hd-leto-exports.prg
-    Register LetoDBf server time and transaction functions for dynamic
+    + Register LetoDBf server time and transaction functions for dynamic
     Harbour modules on Android.
 
 2026-12-26 09:44 UTC-0300  Itamar Lins
   * src/prg/hdbrowse.prg, src/prg/hdmain.prg, src/include/hdroidgui.ch
-    Unify array and database browses through HBrowse with editing, column
+    * Unify array and database browses through HBrowse with editing, column
     selection and keyboard navigation.
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/BrowseAdapter.kt
-    Cache browse row counts, support keyboard navigation and position the
+    % Cache browse row counts, support keyboard navigation and position the
     enlarged cell editor within the visible area when the keyboard opens.
     Add localized editor actions and icons.
   * src/prg/hdlocale.prg, src/prg/hdwidget.prg, src/include/hdroidgui.ch
-    Format and parse Portuguese numeric values and add optional password reveal.
+    * Format and parse Portuguese numeric values and add optional password reveal.
   * hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/CreateUI.kt, Tabs.kt
-    Support password visibility controls and fill-height tab pages.
+    + Support password visibility controls and fill-height tab pages.
   * hdroidgui/src/main/res, demo/src/main/res/values/styles.xml, docs/tema-android.md
-    Follow the Android light or dark theme and provide localized editor labels.
+    * Follow the Android light or dark theme and provide localized editor labels.
   * src/prg/hd-dbcheck.prg, tests/browse_dbf_test.prg
-    Register LetoDBf file access and connection helpers and extend browse tests.
+    + Register LetoDBf file access and connection helpers and extend browse tests.
 
 2026-12-26 09:45 UTC-0300  Itamar Lins
   * src/prg/hd-argon2.c, hdroidgui/src/main/kotlin/su/harbour/hDroidGUI/NativeArgon2.kt
-    Add native Argon2id v1.3 verification using OpenSSL with bounded parameters
+    + Add native Argon2id v1.3 verification using OpenSSL with bounded parameters
     and constant-time comparison.
   * scripts/build-harbour.sh, hdroidgui/consumer-rules.pro
-    Link the native verifier into the Android bridge and preserve its JNI entry point.
+    + Link the native verifier into the Android bridge and preserve its JNI entry point.
 
 2026-12-26 01:53 UTC-0300  Itamar Lins
   * scripts/build-harbour.sh, scripts/build-openssl-android.sh
-    Build the LetoDBf TLS client with OpenSSL 3.5.10 for Android. Pin the
+    * Build the LetoDBf TLS client with OpenSSL 3.5.10 for Android. Pin the
     LetoDBf client to eee4fa4 and verify the OpenSSL source revision.
   * hdroidgui/build.gradle.kts
-    Track the OpenSSL build script as a native build input.
+    * Track the OpenSSL build script as a native build input.
 
 2026-12-23  Local maintenance
   * src/prg/hdbrowse.prg, src/prg/hdmain.prg

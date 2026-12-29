@@ -2,6 +2,10 @@ plugins {
     id("com.android.library")
 }
 
+dependencies {
+    implementation("com.caverock:androidsvg-aar:1.4")
+}
+
 abstract class BuildHarbour : Exec() {
     @get:OutputDirectory
     abstract val generatedDirectory: DirectoryProperty

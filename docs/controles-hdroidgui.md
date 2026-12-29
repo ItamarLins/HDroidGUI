@@ -120,6 +120,23 @@ Aceita caminhos simples, cores sólidas, traço e atributos de estilo inline.
 Grupos, transformações, gradientes e folhas CSS externas ficam fora do conversor.
 O Android carrega o XML compilado como recurso.
 
+Para SVG em tempo de execução, use `IMAGEVIEW` ou `:SetImage()` com um
+arquivo local ou URI `content:` de tipo `image/svg+xml`. Caminhos relativos
+são resolvidos no armazenamento privado do aplicativo. A demo copia
+`levels.svg` dos assets com `hd_cpFromAsset()` e o exibe na aba Sobre.
+
+```harbour
+IMAGEVIEW oImagem URI "levels.svg" SIZE 240,120
+oImagem:SetImage( "outro.svg" )
+```
+
+O carregamento aceita até 2 MiB de XML UTF-8 e rejeita DTD e entidades.
+O SVG é renderizado com AndroidSVG em bitmap de até 1024 pixels por lado
+máximo. Para ícones estáticos, VectorDrawable continua disponível.
+Ao distribuir o AAR diretamente, inclua a dependência
+`com.caverock:androidsvg-aar:1.4` no aplicativo.
+
+
 ## Formulários XML e CSS
 
 O conversor `scripts/xml-to-prg.py` gera código Harbour a partir do XML e do

@@ -794,6 +794,40 @@ internal class CreateUI(internal val screen: HDActivity) {
             }
             else -> return
         }
+        val isSvg = local.path?.substringAfterLast('.')?.equals("svg", ignoreCase = true) == true ||
+            (local.scheme == "content" && screen.contentResolver.getType(local) == "image/svg+xml")
+        if (isSvg) {
+            runCatching {
+                val bytes = screen.contentResolver.openInputStream(local)?.use { input ->
+                    val output = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        require(output.size() + count <= 2 * 1024 * 1024) { "SVG exceeds 2 MiB" }
+                        output.write(buffer, 0, count)
+                    }
+                    output.toByteArray()
+                } ?: error("Cannot open SVG")
+                val xml = bytes.toString(Charsets.UTF_8)
+                require(!xml.contains("<!DOCTYPE", ignoreCase = true) &&
+                    !xml.contains("<!ENTITY", ignoreCase = true)) { "SVG DTD is not supported" }
+                val svg = com.caverock.androidsvg.SVG.getFromString(xml)
+                val ratio = svg.documentAspectRatio.takeIf { it.isFinite() && it > 0f } ?: 1f
+                val width = (1024 * minOf(1f, ratio)).roundToInt().coerceIn(1, 1024)
+                val height = (1024 / ratio.coerceAtLeast(1f)).roundToInt().coerceIn(1, 1024)
+                val picture = svg.renderToPicture(width, height)
+                val bitmap = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
+                android.graphics.Canvas(bitmap).apply {
+                    drawPicture(picture, android.graphics.Rect(0, 0, width, height))
+                }
+                bitmap
+            }.onSuccess(view::setImageBitmap).onFailure { error ->
+                Harbour.hlog(error.toString())
+                view.setImageDrawable(null)
+            }
+            return
+        }
         if (Build.VERSION.SDK_INT >= 28) {
             val decode = ImageDecoder.createSource(screen.contentResolver, local)
             runCatching {

@@ -9,7 +9,7 @@ STATIC s_oScanResult, s_oScanStatus
 
 FUNCTION HDroidMain( lFirst )
 
-   LOCAL oWindow, oRoot, oScroll, oForm, oTabs, oPage, oDetails, oAbout
+   LOCAL oWindow, oRoot, oScroll, oForm, oTabs, oPage, oDetails, oAbout, oSvg
    LOCAL oFade, oFadeShow, oFadeHide, oLevel, oSearch
    LOCAL oEmail, oStatus, oCombo, oSwitch, oRadio, oSlider, oProgress, oDate, oTime, oButton
 
@@ -17,6 +17,7 @@ FUNCTION HDroidMain( lFirst )
 
    HB_SYMBOL_UNUSED( lFirst )
 
+   hd_cpFromAsset( "levels.svg", "levels.svg" )
    INIT WINDOW oWindow TITLE "HDroidGUI"
    BEGIN LAYOUT oRoot SIZE -1, -1
       BEGIN SCROLL oScroll
@@ -88,6 +89,7 @@ FUNCTION HDroidMain( lFirst )
                END LAYOUT oScanPage
                BEGIN LAYOUT oDetails
                   TEXTVIEW oAbout TEXT "Interface Kotlin com Harbour 3.2.0"
+                  IMAGEVIEW oSvg URI "levels.svg" SIZE 240,120
                END LAYOUT oDetails
             END TABS oTabs
          END LAYOUT oForm

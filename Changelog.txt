@@ -1,3 +1,11 @@
+2026-12-28 20:15 UTC-0300  Itamar Lins
+  * CreateUI.kt, hdroidgui/build.gradle.kts
+    Render local and content URI SVG images with AndroidSVG.
+  * demo/src/main/assets/levels.svg, demo/src/main/harbour/main.prg
+    Demonstrate SVG loading from application assets.
+  * docs/controles-hdroidgui.md, docs/hdroidgui-roadmap.md
+    Document runtime SVG support and size limits.
+
 2026-12-28 20:10 UTC-0300  Itamar Lins
   * docs/architecture-and-android.md, README.md
     Credit Alexander Kresin and link his original articles and illustrations.

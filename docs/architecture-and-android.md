@@ -55,7 +55,8 @@ sources to `main.hrb` and packages them as Android assets. The old
 `utils/newproject.prg`, `jni/` and `static/` files remain in the repository
 for reference. Use the Gradle demo as the template for new applications.
 
-The build includes DBFCDX, LetoDBf client support and OpenSSL for TLS.
+The build includes DBFCDX, SQLMIX, PostgreSQL and MariaDB/MySQL clients,
+LetoDBf client support and OpenSSL for TLS. Oracle requires an external SDK.
 The client revision is pinned by default; `LETO_SOURCE` can select a local
 checkout. A LetoDBf server is required for remote data. SQLite operations
 through LetoDBf require the server's SQLite extension.

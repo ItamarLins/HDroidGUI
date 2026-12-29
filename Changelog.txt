@@ -3,6 +3,14 @@
    % Optimization  - Removal  ; Comment
 */
 
+2026-12-29 10:29 UTC-0300  Itamar Lins
+  * README.md, docs/manual.md, docs/api-reference.md
+  * docs/controles-hdroidgui.md, docs/architecture-and-android.md
+  * docs/hdroidgui-roadmap.md, docs/images/
+    + Refresh Android captures for About and editable DBF Browse.
+    ! Document current Browse editing, SQLMIX support and roadmap status.
+    ; Captures were taken from the current Android demo.
+
 2026-12-29 10:11 UTC-0300  Itamar Lins
   * scripts/patch-sddpg-android.py, scripts/build-harbour.sh
   * hdroidgui/build.gradle.kts, demo/src/main/harbour/main.prg

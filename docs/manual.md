@@ -227,6 +227,24 @@ A demonstração não implementa numeração única concorrente.
 
 O exemplo visual está em
 [browse_dbf.prg](../demo/src/dbf/harbour/browse_dbf.prg).
+Na aba DBF local, toque em Preço, Validade ou Ativo para editar.
+O Browse bloqueia o registro durante a gravação e libera o bloqueio
+que adquiriu. Consulte [os controles](controles-hdroidgui.md#colunas-e-edição-com-sintaxe-hwgui)
+para configurar EDITABLE, VALID, alinhamento e busca.
+
+![Browse DBF](images/browse-dbf.png)
+![Editor de preço](images/browse-edit.png)
+
+## Aba Sobre
+
+A demonstração mostra a versão do HDroidGUI, a revisão do Harbour,
+a última entrada e o ID do ChangeLog, o compilador e os dados de
+arquitetura e Android do dispositivo.
+
+![Aba Sobre](images/about.png)
+
+O [roadmap](hdroidgui-roadmap.md) registra os recursos implementados
+e os pontos que permanecem em avaliação.
 
 ## LetoDBf remoto
 

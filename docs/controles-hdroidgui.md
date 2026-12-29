@@ -51,23 +51,24 @@ data com calendário do Android. A edição formatada usa o sistema de
 | Imagem, WebView e menu | `IMAGEVIEW`, `WEBVIEW`, `MENU`, `MENUITEM` | Suporte básico de exibição e navegação. |
 | Mensagens, temporizador e notificações | `hd_MsgInfo()`, `hd_MsgYesNo()`, `hd_MsgGet()`, `SET TIMER`, `INIT NOTIFICATION` | As funções de mensagem recebem um bloco de conclusão. |
 
-## Lacunas em relação à HwGUI GTK4 e WinAPI
+## Recursos já disponíveis e pontos a avaliar
 
-- **`OWNERBUTTON` e `TOOLBAR`** — botão com ícone e texto, estados de foco,
-  pressionado e desabilitado, e barras de ações reutilizáveis.
-- **Browse editável e `GRID`** — edição de células, redimensionamento
-  interativo das colunas e seleção múltipla.
-- **Controles de seleção e quantidade** — `LISTBOX`, `CHECKLIST`, `TREE` e
-  `UPDOWN` com botões para aumentar e diminuir a quantidade.
-- **Controles de organização visual** — calendário mensal persistente
-  (`MONTHCALENDAR`), painéis, barra de status, `SPLITTER` e gráficos.
-- **Recursos específicos da WinAPI** — `RICHEDIT`, `REBAR`, `PAGER` e
-  `GET IPADDRESS` precisam de equivalentes Android conforme o uso.
+O Browse oferece edição de texto, números, datas e valores lógicos,
+navegação, busca incremental, filtros, colunas alinhadas, separadores,
+ícones por célula e callbacks. A edição DBF usa bloqueio do registro.
+A demo DBF mostra preço, validade e ativo editáveis.
 
-Para telas comerciais, os próximos passos incluem adicionar botões com ícone
-e oferecer ações por linha no Browse. A leitura pela câmera existe no SCI
-Android como integração do aplicativo e pode servir de ponto de partida para
-um controle reutilizável.
+![Browse DBF no Android](images/browse-dbf.png)
+![Editor de preço no Android](images/browse-edit.png)
+
+Há controles para botões com ícone, barras de ações, listas, checklist,
+árvore, gráficos, divisores e entrada numérica com incremento. A leitura
+GTIN/QR está demonstrada no aplicativo de exemplo.
+
+A equivalência completa com o GRID desktop, incluindo seleção múltipla e
+redimensionamento interativo de colunas, e os controles específicos WinAPI
+como RICHEDIT, REBAR e PAGER permanecem pontos a avaliar conforme a aplicação.
+Consulte o [roadmap](hdroidgui-roadmap.md) para o estado das prioridades.
 
 ### GET para controles de seleção
 
@@ -326,7 +327,7 @@ toque prolongado na célula. Toque em uma célula EDITABLE para abrir a edição
 O bloco editável recebe `NIL` na leitura e o novo valor na escrita.
 A classe Browse gerencia o bloqueio do registro DBF durante a gravação. Use
 `FieldBlock( "PRECO" )` para a coluna editável. A classe bloqueia o registro
-na gravação, confirma a alteração e libera o bloqueio que adquiriu. A edição atual aceita texto e números.
+na gravação, confirma a alteração e libera o bloqueio que adquiriu. A edição aceita texto, números, datas e valores lógicos.
 VALID e WHEN recebem o valor, o browse e a coluna. A demo DBF contém um exemplo
 de gravação com bloqueio.
 
@@ -364,10 +365,11 @@ arquivo existente. Abrir com outra página pode produzir texto incorreto.
 Confira a página efetiva com `dbInfo( DBI_CODEPAGE )` de `dbinfo.ch`.
 
 `DBFCDX`, `DBFNTX`, `DBFFPT`, `DBFDBT` e as páginas `UTF8`,
-`UTF8EX`, `PTISO` e `PT850` são solicitados na biblioteca. Para LetoDBf,
-configure `LETO_SOURCE` no build. `SQLMIX` e `SDDPG` exigem os módulos
-RDD SQL e o cliente PostgreSQL compilados para Android. Eles não são
-incluídos no build padrão.
+`UTF8EX`, `PTISO` e `PT850` são solicitados na biblioteca. O build
+inclui SQLMIX, SDDPG e SDDMY com clientes Android para PostgreSQL e
+MariaDB/MySQL. SDDOCI requer SDK externo compatível. Consulte o
+[manual de bancos](manual.md#sqlmix-e-bancos-sql). O cliente LetoDBf
+é incluído por padrão e `LETO_SOURCE` pode selecionar outro checkout.
 
 Teste da codificação em disco
 

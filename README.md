@@ -15,6 +15,8 @@ Os fontes PRG, os comandos de `hdroidgui.ch` e o ponto de entrada
 
 [Controles do HDroidGUI e portabilidade da HwGUI GTK4/WinAPI](docs/controles-hdroidgui.md)
 
+[Roadmap e estado dos recursos](docs/hdroidgui-roadmap.md)
+
 ## Compilar
 
 Use JDK 17, Git, GNU Make e um compilador C de ambiente (GCC no Linux ou
@@ -37,7 +39,7 @@ Para compilar apenas a arquitetura do aparelho usado no teste, passe
 O build baixa a revisão do [fork Harbour](https://github.com/ItamarLins/harbour-core)
 fixada em `scripts/harbour-revision.txt`. Para usar um checkout
 local dessa mesma revisão, defina `HARBOUR_SOURCE`. O script `./ndkbuild.sh`
-gera somente as bibliotecas nativas em `hdroidgui/build/harbour/jniLibs/`.
+gera as bibliotecas nativas em `hdroidgui/build/harbour/jniLibs-*/`.
 Para limitar o paralelismo nativo, use `JOBS`. Os módulos TIP e cliente
 NETIO usam os fontes da mesma versão do Harbour. O suporte a SSL no TIP
 depende do HBSSL. O build inclui o cliente RDD LetoDBf no AAR e nos APKs e baixa uma revisão
@@ -88,6 +90,19 @@ do usuário e abra a conexão dentro do bloco quando `lLiberado` for
 verdadeiro. O sistema mostra o pedido quando necessário.
 
 ## Exemplos de Browse
+
+O Browse atual suporta edição de células em arrays e DBFs, busca incremental,
+alinhamento, validação e bloqueio de registros DBF. Na demo, abra **DBF local**
+e toque em um preço, data ou campo lógico para editar.
+
+![Browse DBF](docs/images/browse-dbf.png)
+![Edição de preço](docs/images/browse-edit.png)
+
+A aba **Sobre** exibe a versão do HDroidGUI, a revisão e o ChangeLog do
+Harbour, o compilador, a arquitetura e a versão do Android.
+
+![Sobre](docs/images/about.png)
+
 
 - [DBF local](demo/src/dbf/harbour/main.prg) cria e abre um DBF com quatro
   produtos. Gere o APK com `./gradlew :demo:assembleDbfDebug`.

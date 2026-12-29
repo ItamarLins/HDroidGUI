@@ -14,7 +14,11 @@ The following captures show the complete demo on an Android tablet.
 
 ![Controls in the complete demo](images/controls.png)
 
-![SVG in the About tab](images/about.png)
+![Current About tab with Harbour and Android details](images/about.png)
+
+![Editable DBF Browse](images/browse-dbf.png)
+
+![Price cell editor](images/browse-edit.png)
 
 ## Common tasks
 
@@ -580,6 +584,13 @@ Source [hdbrowse.prg:35](../src/prg/hdbrowse.prg#L35) · Inherits `HDColumn`
 - `New( cHeading, bValue, cType, nLength, nDec, lEditable, nHead, nLine, `
 
 ### HDBrowse
+
+The DBF and array variants share column definitions and navigation.
+Set `EDITABLE` on a column with a writable value block such as
+`FieldBlock( "PRECO" )` for a DBF. Tap a cell to edit it. DBF writes
+acquire and release the record lock when needed. See
+[Browse examples](controles-hdroidgui.md#colunas-e-edição-com-sintaxe-hwgui)
+for alignment, validation, pictures and search.
 
 Source [hdbrowse.prg:57](../src/prg/hdbrowse.prg#L57) · Inherits `HDWidget`
 

@@ -3,6 +3,13 @@
    % Optimization  - Removal  ; Comment
 */
 
+2026-12-29 10:45 UTC-0300  Itamar Lins
+  + Add HDLocation with Android GPS and network location providers.
+  + Add a user-started foreground location service and Harbour callbacks.
+  + Add the LOCATION command, GetStatus() and ON STATUS callback.
+  + Add the GPS demo, permissions and English and Portuguese manuals.
+  * Update the roadmap to reflect native GPS availability.
+
 2026-12-29 10:29 UTC-0300  Itamar Lins
   * README.md, docs/manual.md, docs/api-reference.md
   * docs/controles-hdroidgui.md, docs/architecture-and-android.md

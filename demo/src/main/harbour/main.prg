@@ -2,7 +2,7 @@
 #include "hbver.ch"
 #include "dbinfo.ch"
 
-STATIC s_oScanResult, s_oScanStatus
+STATIC s_oScanResult, s_oScanStatus, s_oDemoLocation
 
 #include "browse_rest.prg"
 #include "browse_dbf.prg"
@@ -15,7 +15,7 @@ FUNCTION HDroidMain( lFirst )
    LOCAL oFade, oFadeShow, oFadeHide, oLevel, oSearch
    LOCAL oEmail, oStatus, oCombo, oSwitch, oRadio, oSlider, oProgress, oDate, oTime, oButton
 
-   LOCAL oScanGtin, oScanQr, oScanPage, oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage, oSidePage, oDrawerPage, oTreePage, oScrollPage, oMediaPage, oWebPage
+   LOCAL oScanGtin, oScanQr, oScanPage, oDbPage, oRestPage, oGetPage, oActionsPage, oXmlPage, oBanksPage, oPanelPage, oSidePage, oDrawerPage, oTreePage, oScrollPage, oMediaPage, oWebPage, oGpsPage
 
    HB_SYMBOL_UNUSED( lFirst )
 
@@ -27,7 +27,7 @@ FUNCTION HDroidMain( lFirst )
          BEGIN LAYOUT oForm
             SET oForm PADDING LEFT 16 TOP 12 RIGHT 16 BOTTOM 16
             TEXTVIEW oStatus TEXT "Harbour no Android"
-            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "Lateral", "Menu", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "TreeView", "Rolagem", "GTIN / QR", "Mídia", "WebView", "Sobre" } VALUE 1 DRAGGABLE ;
+            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "Lateral", "Menu", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "TreeView", "Rolagem", "GTIN / QR", "Mídia", "WebView", "GPS", "Sobre" } VALUE 1 DRAGGABLE ;
                ON REORDER {|o, nFrom, nTo| oStatus:SetText( "Aba " + hb_ntos(nFrom) + " movida para " + hb_ntos(nTo) ) }
                BEGIN LAYOUT oPage
                   TEXTVIEW oFade TEXT "Visibilidade animada"
@@ -96,6 +96,9 @@ FUNCTION HDroidMain( lFirst )
                BEGIN LAYOUT oWebPage
                   DemoWebView()
                END LAYOUT oWebPage
+               BEGIN LAYOUT oGpsPage
+                  DemoGps()
+               END LAYOUT oGpsPage
                BEGIN LAYOUT oDetails
                   TEXTVIEW oAbout TEXT DemoAboutInfo()
                   IMAGEVIEW oSvg URI "levels.svg" SIZE 240,120
@@ -391,6 +394,41 @@ FUNCTION DemoScanStatus( cMessage )
 FUNCTION DemoScanResult( cCode )
    s_oScanResult:SetText( cCode )
    RETURN ""
+
+STATIC PROCEDURE DemoGps()
+   LOCAL oInfo, oStart, oStop
+   TEXTVIEW oInfo TEXT "GPS parado. Inicie para solicitar permissão."
+   LOCATION s_oDemoLocation ON CHANGE {|o, h| oInfo:SetText( ;
+      "Latitude: " + hb_ntos( h["latitude"] ) + Chr(10) + ;
+      "Longitude: " + hb_ntos( h["longitude"] ) + Chr(10) + ;
+      "Precisão (m): " + hb_ValToStr( h["accuracy"] ) + Chr(10) + ;
+      "GPS ativo · posição recebida" ) } ;
+      ON ERROR {|o, cError| oInfo:SetText( "GPS: " + cError ) } ;
+      ON STATUS {|o, cStatus| oInfo:SetText( DemoGpsState( cStatus ) ) }
+   BUTTON oStart TEXT "Iniciar GPS" ON CLICK {|| DemoGpsStart( oInfo ) }
+   BUTTON oStop TEXT "Parar GPS" ON CLICK {|| s_oDemoLocation:Stop(), oInfo:SetText( "GPS parado." ) }
+   RETURN
+
+STATIC PROCEDURE DemoGpsStart( oInfo )
+   IF s_oDemoLocation:Start( 5000 )
+      oInfo:SetText( DemoGpsState( s_oDemoLocation:GetStatus() ) )
+   ENDIF
+   RETURN
+
+STATIC FUNCTION DemoGpsState( cStatus )
+   DO CASE
+   CASE cStatus == "permission"
+      RETURN "Aguardando permissão de localização."
+   CASE cStatus == "starting"
+      RETURN "Iniciando serviço GPS..."
+   CASE cStatus == "acquiring"
+      RETURN "GPS ativo · procurando sinal..."
+   CASE cStatus == "active"
+      RETURN "GPS ativo · posição recebida."
+   CASE cStatus == "error"
+      RETURN "GPS com erro."
+   ENDCASE
+   RETURN "GPS parado."
 
 STATIC PROCEDURE DemoMedia()
    LOCAL oMedia, oInfo, oPlay, oPause, oStop

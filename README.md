@@ -17,6 +17,8 @@ Os fontes PRG, os comandos de `hdroidgui.ch` e o ponto de entrada
 
 [Roadmap e estado dos recursos](docs/hdroidgui-roadmap.md)
 
+[GPS e localização Android — PT-BR](docs/manual.md#gps-e-localização-android) · [English guide](docs/location-en.md)
+
 ## Compilar
 
 Use JDK 17, Git, GNU Make e um compilador C de ambiente (GCC no Linux ou

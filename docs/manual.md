@@ -346,6 +346,59 @@ Confira o nome real da biblioteca gerada pelo seu build. O exemplo visual
 `Bancos` da demonstração permite testar DBF local e comunicação remota.
 Não use um alias de produção nos testes de escrita.
 
+## GPS e localização Android
+
+[English guide](location-en.md)
+
+`HDLocation` fornece posições do Android ao Harbour. A aplicação inicia
+a sessão por uma ação do usuário e chama `Stop()` ao terminar. A primeira
+solicitação abre a permissão de localização do Android.
+
+```harbour
+LOCAL oGPS, oInfo
+TEXTVIEW oInfo TEXT "GPS parado"
+LOCATION oGPS ON CHANGE {|o, hPos| oInfo:SetText( ;
+   hb_ValToStr( hPos["latitude"] ) + ", " + hb_ValToStr( hPos["longitude"] ) ) } ;
+   ON ERROR {|o, cErro| oInfo:SetText( cErro ) }
+BUTTON oStart TEXT "Iniciar GPS" ON CLICK {|| oGPS:Start( 5000 ) }
+BUTTON oStop TEXT "Parar GPS" ON CLICK {|| oGPS:Stop() }
+```
+
+Use `ON STATUS {|o, cStatus| ... }` para acompanhar mudanças de estado.
+`GetStatus()` devolve o estado atual como texto.
+
+| Estado | Significado |
+| --- | --- |
+| `stopped` | Serviço parado |
+| `permission` | Aguardando permissão Android |
+| `starting` | Iniciando serviço |
+| `acquiring` | Serviço ativo, aguardando posição |
+| `active` | Posição recebida |
+| `error` | Falha na localização |
+
+O callback de erro informa o motivo. `active` indica que uma posição
+foi recebida nesta sessão. Confira `time_ms` para detectar posições antigas.
+
+`Start( nInterval )` recebe milissegundos, com padrão de 10000 e mínimo de
+1000. O intervalo é uma solicitação ao Android. O sistema pode entregar
+posições em outra frequência. `GetPosition()` devolve a última posição
+como hash ou NIL antes da primeira leitura. O callback recebe as chaves
+`latitude`, `longitude`, `accuracy` (metros), `speed_mps` (m/s),
+`bearing` (graus), `time_ms` (horário Unix em milissegundos) e
+`provider`. Valores indisponíveis podem ser nulos.
+
+Com permissão precisa e GPS habilitado, o serviço usa GPS. Se disponível,
+o provedor de rede pode ser usado quando o GPS preciso não está disponível.
+Enquanto o GPS procura sinal, não há troca automática por tempo limite.
+O serviço em primeiro plano mantém a sessão com a tela apagada e exibe uma
+notificação conforme as regras do Android. A sessão termina com `Stop()`
+ou ao fechar a última atividade da aplicação. O serviço não reinicia
+automaticamente após a morte do processo.
+
+A classe entrega posições à aplicação. O envio autenticado ao servidor,
+a autorização de entregas e o mapa devem ser implementados pela aplicação.
+A aba **GPS** da demo mostra o início e a parada da captura.
+
 ## Problemas comuns
 
 - **NDK incorreto** — confira `ANDROID_NDK_HOME` e a versão em `source.properties`.

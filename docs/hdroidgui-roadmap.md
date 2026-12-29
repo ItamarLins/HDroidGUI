@@ -30,6 +30,15 @@ for usage. Evaluate existing classes and methods before adding controls.
 - To evaluate — desktop GRID parity for multiple selection and interactive
   column resizing, and WinAPI-specific controls as needed.
 
+## GPS and delivery tracking
+
+Implemented in HDroidGUI — HDLocation, Android location permissions,
+GPS/network provider selection, foreground service, position and error callbacks,
+and the GPS demo tab. See the [manual](manual.md#gps-e-localização-android).
+
+Delivery tracking remains an application feature. The application must
+authenticate position uploads, authorize viewers and display the map.
+
 ## Deferred delivery tracking
 
 Evaluate a courier app that sends authorized Android location updates to the
@@ -38,4 +47,4 @@ time and delivery status in LetoDBf. The store map can retrieve the latest
 position and update its marker. Consider limited route history, access control,
 location consent and Android background-location requirements before implementation.
 
-Status: deferred. No implementation planned at this time.
+Status: delivery workflow and server integration deferred. Native GPS is available.

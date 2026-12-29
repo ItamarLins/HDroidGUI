@@ -91,10 +91,21 @@ class Harbour(context: Context) {
             active.add(screen)
         }
 
-        internal fun detach(screen: HDActivity) { active.remove(screen) }
+        internal fun detach(screen: HDActivity) {
+            active.remove(screen)
+            if (active.isEmpty() && screen.isFinishing) LocationTracking.close(screen)
+        }
 
         internal fun call(symbol: String, argument: String = ""): String =
             hbobj?.hrbCall(symbol, argument).orEmpty()
+
+        @JvmStatic fun locationStart(interval: String): String = LocationTracking.start(activity, interval)
+        @JvmStatic fun locationStop(@Suppress("UNUSED_PARAMETER") unused: String): String {
+            LocationTracking.stop(activity)
+            return ""
+        }
+        @JvmStatic fun locationPosition(@Suppress("UNUSED_PARAMETER") unused: String): String = LocationTracking.position()
+        @JvmStatic fun locationStatus(@Suppress("UNUSED_PARAMETER") unused: String): String = LocationTracking.status()
 
         @JvmStatic fun hlog(message: String) {
             Log.i("HDroidGUI", message)

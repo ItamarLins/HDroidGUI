@@ -239,3 +239,7 @@
 #xcommand END TOOLBAR <o> => <o>:End()
 
 #endif
+
+/* Location is a service object, independent of the screen layout. */
+#xcommand LOCATION <oLocation> [ ON CHANGE <bChange> ] [ ON ERROR <bError> ] [ ON STATUS <bStatus> ] ;
+   => <oLocation> := HDLocation():New( <bChange>, <bError>, <bStatus> )

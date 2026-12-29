@@ -207,6 +207,7 @@ open class HDActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, results: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, results)
+        if (LocationTracking.permissionResult(this, requestCode)) return
         if (requestCode == LOCAL_NETWORK) {
             val callback = pendingLocalNetwork
             pendingLocalNetwork = null

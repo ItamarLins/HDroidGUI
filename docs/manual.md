@@ -16,7 +16,8 @@ LetoDBf e consultas SQLite executadas no servidor LetoDBf.
 | Gradle | Use o wrapper `gradlew` do projeto |
 
 Os caminhos usados pelo build nativo devem estar sem espaços. O build baixa
-uma revisão fixa do Harbour 3.2.0 e compila o compilador no computador.
+uma revisão fixa do fork Harbour, indicada em `scripts/harbour-revision.txt`,
+e compila o compilador no computador.
 A compilação do APK não exige um Harbour previamente instalado.
 
 ## Instalar um APK pronto

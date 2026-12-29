@@ -1,7 +1,9 @@
 # HDroidGUI
 
+![Marca HDroidGUI](docs/images/hdroidgui-logo.svg)
+
 Interface Android em Kotlin para aplicações Harbour. O projeto compila e empacota
-a ponte JNI e o runtime Harbour 3.2.0 que antes vinha do libharbour4a.
+a ponte JNI e o runtime do fork Harbour que antes vinha do libharbour4a.
 Os fontes PRG, os comandos de `hdroidgui.ch` e o ponto de entrada
 `HDroidMain()` continuam disponíveis para os aplicativos Harbour.
 
@@ -32,7 +34,8 @@ A biblioteca AAR fica em `hdroidgui/build/outputs/aar/`. O Android mínimo é
 Para compilar apenas a arquitetura do aparelho usado no teste, passe
 `-PhdroidAbis=arm64-v8a`.
 
-O build baixa a revisão oficial fixa do Harbour. Para usar um checkout
+O build baixa a revisão do [fork Harbour](https://github.com/ItamarLins/harbour-core)
+fixada em `scripts/harbour-revision.txt`. Para usar um checkout
 local dessa mesma revisão, defina `HARBOUR_SOURCE`. O script `./ndkbuild.sh`
 gera somente as bibliotecas nativas em `hdroidgui/build/harbour/jniLibs/`.
 Para limitar o paralelismo nativo, use `JOBS`. Os módulos TIP e cliente
@@ -48,7 +51,7 @@ pertencem ao build antigo. Use o módulo Gradle `:demo` como modelo para
 novos aplicativos.
 
 O módulo `:demo` mostra como estender `HDActivity`, compilar um PRG para
-`main.hrb` e empacotá-lo em `assets`. Use o compilador Harbour 3.2.0
+`main.hrb` e empacotá-lo em `assets`. Use o compilador Harbour do fork
 produzido no build também para gerar os módulos HRB do aplicativo.
 
 Os novos comandos estão incluídos por `hdroidgui.ch`:

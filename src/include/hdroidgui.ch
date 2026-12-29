@@ -3,7 +3,7 @@
  * Main header file
  */
 
-#define HDROIDGUI_VERSION         "0.4"
+#define HDROIDGUI_VERSION         "1.0"
 #define HDROIDGUI_BUILD           6
 
 #define MATCH_PARENT   -1

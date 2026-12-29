@@ -1,4 +1,5 @@
 #include "hdroidgui.ch"
+#include "hbver.ch"
 
 STATIC s_oScanResult, s_oScanStatus
 
@@ -25,7 +26,7 @@ FUNCTION HDroidMain( lFirst )
          BEGIN LAYOUT oForm
             SET oForm PADDING LEFT 16 TOP 12 RIGHT 16 BOTTOM 16
             TEXTVIEW oStatus TEXT "Harbour no Android"
-            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "Lateral", "Menu", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "TreeView", "Rolagem", "GTIN / QR", "Sobre", "Mídia", "WebView" } VALUE 1 DRAGGABLE ;
+            BEGIN TABS oTabs ITEMS { "Controles", "GET", "Panel", "Lateral", "Menu", "DBF local", "Bancos", "API HTTPS", "Ações", "XML e CSS", "TreeView", "Rolagem", "GTIN / QR", "Mídia", "WebView", "Sobre" } VALUE 1 DRAGGABLE ;
                ON REORDER {|o, nFrom, nTo| oStatus:SetText( "Aba " + hb_ntos(nFrom) + " movida para " + hb_ntos(nTo) ) }
                BEGIN LAYOUT oPage
                   TEXTVIEW oFade TEXT "Visibilidade animada"
@@ -88,16 +89,16 @@ FUNCTION HDroidMain( lFirst )
                   TEXTVIEW s_oScanStatus TEXT "Toque para iniciar a leitura."
                   TEXTVIEW s_oScanResult TEXT ""
                END LAYOUT oScanPage
-               BEGIN LAYOUT oDetails
-                  TEXTVIEW oAbout TEXT "Interface Kotlin com Harbour 3.2.0"
-                  IMAGEVIEW oSvg URI "levels.svg" SIZE 240,120
-               END LAYOUT oDetails
                BEGIN LAYOUT oMediaPage
                   DemoMedia()
                END LAYOUT oMediaPage
                BEGIN LAYOUT oWebPage
                   DemoWebView()
                END LAYOUT oWebPage
+               BEGIN LAYOUT oDetails
+                  TEXTVIEW oAbout TEXT DemoAboutInfo()
+                  IMAGEVIEW oSvg URI "levels.svg" SIZE 240,120
+               END LAYOUT oDetails
             END TABS oTabs
          END LAYOUT oForm
       END SCROLL oScroll
@@ -105,6 +106,17 @@ FUNCTION HDroidMain( lFirst )
    ACTIVATE WINDOW oWindow
 
    RETURN oWindow
+
+STATIC FUNCTION DemoAboutInfo()
+   RETURN hd_Version() + Chr( 10 ) + ;
+      "Harbour: " + hb_Version( HB_VERSION_HARBOUR ) + Chr( 10 ) + ;
+      "Última entrada do Harbour: " + hb_Version( HB_VERSION_CHANGELOG_LAST ) + Chr( 10 ) + ;
+      "ID do ChangeLog Harbour: " + hb_Version( HB_VERSION_CHANGELOG_ID ) + Chr( 10 ) + ;
+      "Máquina virtual Harbour: " + hb_Version( HB_VERSION_CPU ) + " / " + ;
+      hb_ntos( hb_Version( HB_VERSION_BITWIDTH ) ) + " bits" + Chr( 10 ) + ;
+      "Compilador: " + hb_Version( HB_VERSION_COMPILER ) + Chr( 10 ) + ;
+      "Interface: Kotlin / controles nativos Android" + Chr( 10 ) + ;
+      hd_calljava_s_s( "", "getDeviceInfo" )
 
 STATIC PROCEDURE DemoGet()
    LOCAL cNome := "Produto demo", cCodigo := "123456", nPreco := 15.90

@@ -172,6 +172,11 @@ class Harbour(context: Context) {
             }
         }
 
+        @JvmStatic fun getDeviceInfo(@Suppress("UNUSED_PARAMETER") unused: String): String =
+            "Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n" +
+                "Dispositivo: ${Build.MANUFACTURER} ${Build.MODEL}\n" +
+                "ABIs suportadas: ${Build.SUPPORTED_ABIS.joinToString(", ")}"
+
         @JvmStatic fun getSysDir(type: String): String {
             val screen = activity ?: return cHomePath
             val directory = when (type) {

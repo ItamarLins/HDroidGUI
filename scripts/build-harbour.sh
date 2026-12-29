@@ -2,8 +2,8 @@
 set -euo pipefail
 
 project=$(cd "$(dirname "$0")/.." && pwd)
-version=3.2.0
-revision=a7e5dd2b8c6b53d44c69b351f5fddf9c87854ada
+revision=$(cat "$project/scripts/harbour-revision.txt")
+repository=https://github.com/ItamarLins/harbour-core.git
 ndk_version=30.0.16248370
 ndk=${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}
 if [[ -z "$ndk" && -n ${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}} ]]; then
@@ -47,14 +47,21 @@ fi
 output="$work/jniLibs"
 jobs=${JOBS:-4}
 source="${HARBOUR_SOURCE:-"$work/source"}"
-if [[ ! -d "$source" ]]; then
-    git clone --depth 1 --branch "v$version" https://github.com/harbour/core.git "$source"
+if [[ -z ${HARBOUR_SOURCE:-} ]]; then
+    if [[ ! -d "$source/.git" ]]; then
+        git init -q "$source"
+    fi
+    if [[ $(git -C "$source" rev-parse HEAD 2>/dev/null || true) != "$revision" ]]; then
+        git -C "$source" fetch --depth 1 "$repository" "$revision"
+        git -C "$source" checkout --detach FETCH_HEAD
+    fi
 fi
 [[ $(git -C "$source" rev-parse HEAD) == "$revision" ]] || {
-    echo "HARBOUR_SOURCE deve apontar para o checkout oficial v$version ($revision)." >&2
+    echo "HARBOUR_SOURCE deve apontar para o fork na revisão $revision." >&2
     exit 1
 }
-host="$work/host"
+
+host="$work/host-$revision"
 prepare_source() {
     mkdir -p "$1"
     if [[ ! -f "$1/.hdroid-source" ]]; then
@@ -125,7 +132,7 @@ for abi in "${abis[@]}"; do
         x86) triple=i686-linux-android; cpu=x86 ;;
         *) echo "ABI inválida: $abi" >&2; exit 1 ;;
     esac
-    target="$work/$abi"
+    target="$work/$abi-$revision"
     cc="$tools/$triple$api-clang"
     prepare_source "$target"
     prepare_extras "$target"

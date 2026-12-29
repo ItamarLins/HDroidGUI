@@ -16,3 +16,13 @@ Evaluate existing classes and methods before adding controls.
 | 9 | Menu and search | Native options menu and HSearchView with change/submit callbacks |
 | 10 | Text and SVG display | Native TextView and ImageView with runtime SVG support |
 | 11 | Media playback | HMediaPlayer with native VideoView and playback controls |
+
+## Deferred delivery tracking
+
+Evaluate a courier app that sends authorized Android location updates to the
+store server. Store the delivery and courier IDs, latitude, longitude, update
+time and delivery status in LetoDBf. The store map can retrieve the latest
+position and update its marker. Consider limited route history, access control,
+location consent and Android background-location requirements before implementation.
+
+Status: deferred. No implementation planned at this time.

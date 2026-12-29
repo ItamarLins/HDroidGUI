@@ -1,3 +1,27 @@
+2026-12-29 00:08 UTC-0300  Itamar Lins
+  * demo/src/main/res/drawable/hdroid_foreground.xml
+  * demo/src/main/res/mipmap-anydpi/ic_launcher.xml, docs/images/hdroidgui-logo.svg
+    Center the H and antennae within the Android adaptive icon safe area.
+
+2026-12-29 00:03 UTC-0300  Itamar Lins
+  * docs/images/hdroidgui-logo.svg, demo/src/main/res/
+  * demo/src/main/AndroidManifest.xml
+    Add the HDroidGUI H and Android-inspired logo and launcher icon.
+
+2026-12-28 23:54 UTC-0300  Itamar Lins
+  * src/include/hdroidgui.ch, demo/build.gradle.kts
+    Set HDroidGUI version to 1.0 Build 6 and Android version code to 6.
+
+2026-12-28 23:52 UTC-0300  Itamar Lins
+  * scripts/build-harbour.sh, scripts/harbour-revision.txt
+  * hdroidgui/build.gradle.kts, demo/build.gradle.kts
+    Build the Android runtime and compiler from the pinned Harbour fork.
+    Isolate generated builds by revision to avoid stale native objects.
+  * README.md, docs/manual.md, demo/src/main/harbour/main.prg
+    Document the fork revision and display Harbour version, ChangeLog ID,
+    compiler, CPU, Android version and device information on the About tab.
+    Place About after the other demo tabs.
+
 2026-12-28 23:34 UTC-0300  Itamar Lins
   * demo/src/main/harbour/main.prg, docs/api-reference.md
     Demonstrate delivery directions in Google Maps using WebView.

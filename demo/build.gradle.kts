@@ -34,7 +34,7 @@ android {
         applicationId = namespace
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
+        versionCode = 6
         versionName = "1.0"
     }
 }
@@ -64,12 +64,14 @@ androidComponents.onVariants { variant ->
 
     val compileDemo = tasks.register<CompileDemo>(taskName) {
         dependsOn(":hdroidgui:buildHarbour")
+        inputs.file(rootProject.file("scripts/harbour-revision.txt"))
         inputs.file(source)
         exampleIncludes.forEach { inputs.dir(it) }
         inputs.dir(rootProject.file("src/include"))
         generatedDirectory.set(assets)
         doFirst {
-            val host = native.get().dir("host").asFile
+            val revision = rootProject.file("scripts/harbour-revision.txt").readText().trim()
+            val host = native.get().dir("host-$revision").asFile
             val executable = host.resolve("bin").walkTopDown().first { it.isFile && it.name == "harbour" }
             val dest = assets.get().asFile.apply { mkdirs() }
             commandLine(listOf(executable, source, "-gh", "-n", "-q",

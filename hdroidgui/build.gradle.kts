@@ -20,6 +20,7 @@ val letoSource = providers.environmentVariable("LETO_SOURCE").orElse("")
 
 val buildHarbour by tasks.registering(BuildHarbour::class) {
     val script = rootProject.file("scripts/build-harbour.sh")
+    inputs.file(rootProject.file("scripts/harbour-revision.txt"))
     inputs.file(script)
     inputs.file(rootProject.file("scripts/build-openssl-android.sh"))
     inputs.dir(rootProject.file("scripts/harbour-extras"))
@@ -34,7 +35,7 @@ val buildHarbour by tasks.registering(BuildHarbour::class) {
         })
     }
     generatedDirectory.set(jniLibs)
-    outputs.dir(nativeDir.map { it.dir("host/bin") })
+    outputs.dir(nativeDir.map { it.dir("host-${rootProject.file("scripts/harbour-revision.txt").readText().trim()}/bin") })
     doFirst {
         environment("ANDROID_HOME", sdkDirectory.get().asFile.absolutePath)
         environment("HDROID_NATIVE_BUILD_DIR", nativeDir.get().asFile.absolutePath)

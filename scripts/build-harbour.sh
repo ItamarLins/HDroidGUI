@@ -44,7 +44,6 @@ if [[ -z ${LETO_SOURCE:-} ]]; then
         git -C "$LETO_SOURCE" checkout --detach FETCH_HEAD
     fi
 fi
-output="$work/jniLibs"
 jobs=${JOBS:-4}
 source="${HARBOUR_SOURCE:-"$work/source"}"
 if [[ -z ${HARBOUR_SOURCE:-} ]]; then
@@ -77,6 +76,16 @@ shopt -s nullglob
 mkdir -p "$work/generated"
 generated=()
 prgflags=(-dHDROID_LETO)
+sql_drivers=${HDROID_SQL_DRIVERS-PG,MY}
+sql_sdk=${HDROID_SQL_SDK:-"$work/sql-sdk"}
+IFS=',' read -r -a requested_drivers <<< "$sql_drivers"
+for driver in "${requested_drivers[@]}"; do
+    case "$driver" in
+        "") ;;
+        PG|MY|OCI) prgflags+=("-dHDROID_SDD$driver") ;;
+        *) echo "Driver SQL inválido: $driver (use PG,MY,OCI)." >&2; exit 1 ;;
+    esac
+done
 for input in "$project"/src/prg/*.prg; do
     generated_c="$work/generated/$(basename "${input%.prg}").c"
     "$host_bin/harbour" "$input" "${prgflags[@]}" -n -q -w2 -i"$host/include" -i"$project/src/include" -o"$generated_c"
@@ -124,6 +133,7 @@ abis=(arm64-v8a armeabi-v7a x86_64 x86)
 if (( $# > 0 )); then
     abis=("$@")
 fi
+output="$work/jniLibs-$(IFS=-; echo "${abis[*]}")"
 for abi in "${abis[@]}"; do
     case $abi in
         arm64-v8a) triple=aarch64-linux-android; cpu=arm64 ;;
@@ -147,10 +157,58 @@ for abi in "${abis[@]}"; do
     install -m 755 "$harbour" "$output/$abi/libharbour.so"
     openssl="$work/openssl-3.5.10-$abi"
     "$project/scripts/build-openssl-android.sh" "$work" "$ndk" "$tag" "$abi"
-    "$cc" -shared -fPIC -O2 -I"$target/include" -I"$openssl/include" \
+    if [[ -z ${HDROID_SQL_SDK:-} && ( ",$sql_drivers," == *,PG,* || ",$sql_drivers," == *,MY,* ) ]]; then
+        "$project/scripts/build-sql-clients-android.sh" "$work" "$ndk" "$tag" "$abi"
+    fi
+    # SQLMIX and SQLBASE are part of the Harbour distribution. Native
+    # native SDDs are built only against the supplied Android SDK for this ABI.
+    sql_sources=("$target/contrib/rddsql/sqlbase.c" "$target/contrib/rddsql/sqlmix.c")
+    sql_flags=(-I"$target/contrib/rddsql")
+    sql_libs=()
+    sql_manifest="$work/$abi-sql-libs.txt"
+    if [[ -f "$sql_manifest" ]]; then
+        while IFS= read -r name; do
+            [[ "$name" =~ ^lib[a-zA-Z0-9_+.-]+\.so$ && "$name" != libharbour.so && "$name" != libh4droid.so ]] || exit 1
+            rm -f "$output/$abi/$name"
+        done < "$sql_manifest"
+        rm -f "$sql_manifest"
+    fi
+    if [[ -n "$sql_drivers" ]]; then
+        sdk="$sql_sdk/$abi"
+        sql_flags+=(-I"$sdk/include")
+        for driver in "${requested_drivers[@]}"; do
+            case "$driver" in
+                PG) module=sddpg; library=libpq.so; header=libpq-fe.h ;;
+                MY) module=sddmy; library=libmariadb.so; header=mysql.h ;;
+                OCI) module=sddoci; library=libocilib.so; header=ocilib.h ;;
+                *) echo "Driver SQL inválido: $driver" >&2; exit 1 ;;
+            esac
+            [[ -f "$sdk/include/$header" && -f "$sdk/lib/$library" ]] || {
+                echo "SDK $abi/$driver requer include/$header e lib/$library." >&2; exit 1;
+            }
+            sql_sources+=("$target/contrib/$module/core.c")
+            sql_libs+=("$sdk/lib/$library")
+        done
+        shopt -s nullglob
+        sdk_libs=("$sdk"/lib/*.so)
+        : > "$sql_manifest"
+        for lib in "${sdk_libs[@]}"; do
+            name=$(basename "$lib")
+            [[ "$name" =~ ^lib[a-zA-Z0-9_+.-]+\.so$ && "$name" != libharbour.so && "$name" != libh4droid.so ]] || {
+                echo "Nome de biblioteca SQL inválido: $name" >&2; exit 1;
+            }
+            dynamic=$("$tools/llvm-readelf" -d "$lib")
+            [[ "$dynamic" == *"(SONAME)"*"[$name]"* ]] || {
+                echo "SONAME deve ser $name: $lib" >&2; exit 1;
+            }
+            printf '%s\n' "$name" >> "$sql_manifest"
+            install -m 755 "$lib" "$output/$abi/$name"
+        done
+    fi
+    "$cc" -shared -fPIC -O2 -I"$target/include" "${sql_flags[@]}" "${sql_sources[@]}" -I"$openssl/include" \
         -I"$work/openssl-source-3.5.10/include" "${bridge[@]}" \
         "${generated[@]}" -L"$output/$abi" -lharbour \
-        "$openssl/libssl.a" "$openssl/libcrypto.a" -ldl \
+        "${sql_libs[@]}" "$openssl/libssl.a" "$openssl/libcrypto.a" -ldl \
         -Wl,--no-undefined,-z,max-page-size=16384,-soname,libh4droid.so \
         -o "$output/$abi/libh4droid.so"
 done

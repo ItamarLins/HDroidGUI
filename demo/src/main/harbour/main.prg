@@ -222,15 +222,45 @@ STATIC PROCEDURE DemoFormXml()
    RETURN
 
 STATIC PROCEDURE DemoDbCheck()
-   LOCAL oServer, oFile, oAlias, oLocal, oRemote, oResult
+   LOCAL oServer, oFile, oAlias, oLocal, oRemote, oResult, oSqlMix
    EDITBOX oServer HINT "Servidor Leto: //host:2812/"
    EDITBOX oFile HINT "DBF remoto para leitura (opcional)"
    EDITBOX oAlias HINT "Alias SQLite exclusivo de teste (opcional)"
    TEXTVIEW oResult TEXT "Execute os testes quando desejar."
+   BUTTON oSqlMix TEXT "Verificar SQLMIX" ON CLICK {|| oResult:SetText( DemoSqlMixCheck() ) }
    BUTTON oLocal TEXT "Testar DBF local" ON CLICK {|| oResult:SetText( hd_ConnectionCheck( "DBFCDX", hd_HomeDir() ) ) }
    BUTTON oRemote TEXT "Testar Leto / SQLite" ON CLICK {|| oResult:SetText( ;
       hd_ConnectionCheck( "LETO", AllTrim( oServer:GetText() ), AllTrim( oFile:GetText() ), AllTrim( oAlias:GetText() ) ) ) }
    RETURN
+
+STATIC FUNCTION DemoSqlMixCheck()
+   LOCAL cResult := "SQLMIX: OK", bError, lOpened := .F.
+   IF AScan( rddList(), "SQLMIX" ) == 0
+      RETURN "SQLMIX: indisponível"
+   ENDIF
+   IF Select( "HDMIXTEST" ) != 0
+      RETURN "SQLMIX: alias de teste em uso"
+   ENDIF
+   bError := ErrorBlock( {|e| Break( e ) } )
+   BEGIN SEQUENCE
+      IF !dbCreate( "HDMIXTEST", { { "ID", "N", 8, 0 } }, "SQLMIX", .T., "HDMIXTEST" )
+         Break( "falha ao criar" )
+      ENDIF
+      lOpened := .T.
+      dbAppend()
+      FIELD->ID := 42
+      dbGoTop()
+      IF FIELD->ID != 42
+         Break( "leitura divergente" )
+      ENDIF
+   RECOVER
+      cResult := "SQLMIX: falha no teste"
+   END SEQUENCE
+   IF lOpened
+      HDMIXTEST->( dbCloseArea() )
+   ENDIF
+   ErrorBlock( bError )
+   RETURN cResult
 
 STATIC PROCEDURE DemoPanels()
    LOCAL oPanelDados, oPanelAcoes, oPanelNome, oPanelEmail, oPanelSalvar, oPanelStatus

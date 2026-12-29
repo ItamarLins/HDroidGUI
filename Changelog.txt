@@ -3,6 +3,24 @@
    % Optimization  - Removal  ; Comment
 */
 
+2026-12-29 09:16 UTC-0300  Itamar Lins
+  * scripts/build-sql-clients-android.sh, scripts/build-harbour.sh
+  * hdroidgui/build.gradle.kts, hdroidgui/src/main/assets/licenses/
+  * docs/manual.md, src/prg/hd-sqlmix.prg
+    + Build PostgreSQL and MariaDB Android clients by default for SQLMIX.
+    + Pin and verify client sources and package native libraries and licenses.
+    ; APK built for arm64-v8a, armeabi-v7a, x86_64 and x86.
+      Live SQL connections remain unverified; Oracle requires a separate SDK.
+
+2026-12-29 09:02 UTC-0300  Itamar Lins
+  * scripts/build-harbour.sh, hdroidgui/build.gradle.kts
+  * src/prg/hd-sqlmix.prg, demo/src/main/harbour/main.prg, docs/manual.md
+    + Bundle SQLMIX and SQLBASE in the Android runtime.
+    + Support optional Android SDKs for SDDPG, SDDMY and SDDOCI.
+    ; SQLMIX create, append and read passed on the ARM Android tablet.
+      External SQL drivers require their respective Android SDKs.
+
+
 2026-12-29 00:39 UTC-0300  Itamar Lins
   * src/prg/hd-dbcheck.prg, tests/database_check.prg
   * demo/src/main/harbour/main.prg, docs/manual.md

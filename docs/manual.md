@@ -117,6 +117,61 @@ de inclusão para módulos adicionais. Use `VALID`, `WHEN` e `ON CLICK` para as 
 Harbour. Consulte [Controles](controles-hdroidgui.md) para exemplos de
 Browse, GET, estilos, painel, TreeView e formulários XML.
 
+## SQLMIX e bancos SQL
+
+O runtime inclui SQLMIX e SQLBASE em todas as arquiteturas. Para uma consulta,
+informe o RDD explicitamente ou selecione-o com `rddSetDefault( "SQLMIX" )`.
+O build padrão inclui SDDPG (PostgreSQL) e SDDMY (MariaDB/MySQL).
+Os clientes nativos PostgreSQL 18.7 e MariaDB Connector/C 3.4.11 são
+compilados para cada ABI Android com TLS. A primeira compilação baixa os
+fontes fixados e verifica seus hashes SHA-256. São necessários `curl`,
+`tar`, `python3`, `bison`, `flex`, `cmake`, `make`, Perl e o NDK
+indicado no projeto. As licenças acompanham a biblioteca Android em
+`assets/licenses/`.
+
+Para compilar sem conectores externos, defina `HDROID_SQL_DRIVERS` como
+uma cadeia vazia. Para selecionar apenas um, use `PG` ou `MY`.
+O SDDOCI (Oracle via OCILIB) exige um SDK Android fornecido separadamente.
+
+Para usar um SDK próprio, configure
+
+```sh
+export HDROID_SQL_DRIVERS=PG,MY,OCI
+export HDROID_SQL_SDK=/caminho/sdk-sql-android
+./gradlew :demo:assembleCompletaDebug
+```
+
+Cada diretório `$HDROID_SQL_SDK/<abi>/` deve conter `include/` e `lib/`.
+Os cabeçalhos esperados são `libpq-fe.h`, `mysql.h` e `ocilib.h`.
+As bibliotecas são `libpq.so`, `libmariadb.so` e `libocilib.so`,
+respectivamente. Inclua em `lib/` as dependências compartilhadas Android
+necessárias, com SONAME igual ao nome do arquivo `lib*.so`. O build empacota
+essas bibliotecas no APK/AAR. O Oracle Instant Client comum para Linux
+não funciona no Android.
+
+Exemplo PostgreSQL, com credenciais obtidas pela aplicação
+
+```harbour
+#include "dbinfo.ch"
+REQUEST SQLMIX
+
+rddSetDefault( "SQLMIX" )
+nConnection := rddInfo( RDDI_CONNECT, ;
+   { "POSTGRESQL", cConnectionString }, "SQLMIX" )
+IF nConnection > 0
+   IF dbUseArea( .T., "SQLMIX", "SELECT id, nome FROM produtos", "PROD" )
+      // Leia os campos com PROD->ID e PROD->NOME.
+      PROD->( dbCloseArea() )
+   ENDIF
+   rddInfo( RDDI_DISCONNECT, nConnection, "SQLMIX" )
+ENDIF
+```
+
+Para MariaDB use `{ "MYSQL", cHost, cUser, cPassword, cDatabase, nPort }`.
+Para Oracle use `{ "OCILIB", cService, cUser, cPassword }`.
+Consulte a documentação dos SDDs do Harbour para opções adicionais.
+A aba de bancos do exemplo oferece uma verificação local do SQLMIX.
+
 ## Verificação de conexão
 
 ```harbour
@@ -303,3 +358,9 @@ END TABS oTabs
 `ON CHANGE` continua recebendo a posição da página selecionada e é
 executado quando essa posição muda. O aplicativo pode usar o evento de
 reordenação para persistir a ordem.
+
+Fontes dos clientes distribuídos
+- PostgreSQL 18.7 — https://www.postgresql.org/ftp/source/v18.7/
+- MariaDB Connector/C 3.4.11 — https://github.com/mariadb-corporation/mariadb-connector-c/tree/v3.4.11
+Os scripts de build contêm os hashes e a adaptação do PostgreSQL para
+Android anterior à API 26.

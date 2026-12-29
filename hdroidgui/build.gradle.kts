@@ -12,22 +12,30 @@ abstract class BuildHarbour : Exec() {
 }
 
 val nativeDir = layout.buildDirectory.dir("harbour")
-val jniLibs = nativeDir.map { it.dir("jniLibs") }
 val androidAbis = providers.gradleProperty("hdroidAbis")
     .orElse("arm64-v8a,armeabi-v7a,x86_64,x86").map { it.split(',') }
+val jniLibs = nativeDir.map { it.dir("jniLibs-" + androidAbis.get().joinToString("-")) }
 val sdkDirectory = androidComponents.sdkComponents.sdkDirectory
 val letoSource = providers.environmentVariable("LETO_SOURCE").orElse("")
+val sqlDrivers = providers.environmentVariable("HDROID_SQL_DRIVERS").orElse("PG,MY")
+val sqlSdk = providers.environmentVariable("HDROID_SQL_SDK").orElse("")
 
 val buildHarbour by tasks.registering(BuildHarbour::class) {
     val script = rootProject.file("scripts/build-harbour.sh")
     inputs.file(rootProject.file("scripts/harbour-revision.txt"))
     inputs.file(script)
     inputs.file(rootProject.file("scripts/build-openssl-android.sh"))
+    inputs.file(rootProject.file("scripts/build-sql-clients-android.sh"))
     inputs.dir(rootProject.file("scripts/harbour-extras"))
     inputs.dir(rootProject.file("src/prg"))
     inputs.dir(rootProject.file("src/include"))
     inputs.property("abis", androidAbis)
     inputs.property("letoSource", letoSource)
+    inputs.property("sqlDrivers", sqlDrivers)
+    inputs.property("sqlSdk", sqlSdk)
+    if (sqlSdk.get().isNotEmpty()) {
+        inputs.files(fileTree(sqlSdk.get()) { include("*/include/**", "*/lib/*.so") })
+    }
     val leto = letoSource.get()
     if (leto.isNotEmpty()) {
         inputs.files(fileTree(leto) {
